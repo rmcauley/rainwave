@@ -1,7 +1,0 @@
-.playlist-list {
-  display: none;
-
-  &.playlist-list--open {
-    display: block;
-  }
-}

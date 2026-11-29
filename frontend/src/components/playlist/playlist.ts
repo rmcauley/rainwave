@@ -6,7 +6,6 @@ import { AlbumList } from './lists/albumList';
 import { ArtistList } from './lists/artistList';
 import { GroupList } from './lists/groupList';
 import { RequestLineList } from './lists/requestLineList';
-import { playlistTemplate } from './playlist.template';
 import { playlistHeaderTemplate } from './playlistHeader/playlistHeader.template';
 
 const routeToList = {
@@ -14,18 +13,15 @@ const routeToList = {
   artist: 'artistList',
   group: 'groupList',
   request_line: 'requestLineList',
-} as const satisfies Partial<
-  Record<keyof Routes, keyof ReturnType<typeof playlistTemplate> | undefined>
->;
+} as const satisfies Partial<Record<keyof Routes, string>>;
 
 const routeToTab = {
   album: 'albumTab',
   artist: 'artistTab',
   group: 'groupTab',
   request_line: 'requestLineTab',
-} as const satisfies Record<
-  keyof typeof routeToList,
-  keyof ReturnType<typeof playlistHeaderTemplate> | undefined
+} as const satisfies Partial<
+  Record<keyof typeof routeToList, keyof ReturnType<typeof playlistHeaderTemplate> | undefined>
 >;
 
 const firstTab = 'album';
@@ -54,27 +50,18 @@ class Playlist extends Panel {
   private artistList: ArtistList;
   private groupList: GroupList;
   private requestLineList: RequestLineList;
-  public template: ReturnType<typeof playlistTemplate>;
   private headerTemplate: ReturnType<typeof playlistHeaderTemplate>;
 
   constructor() {
     super('playlist');
 
-    this.template = playlistTemplate();
     this.headerTemplate = playlistHeaderTemplate();
     this.addHeader(this.headerTemplate.$root);
 
     this.albumList = new AlbumList();
-    this.template.albumList.appendChild(this.albumList.template.$root);
-
     this.artistList = new ArtistList();
-    this.template.artistList.appendChild(this.artistList.template.$root);
-
     this.groupList = new GroupList();
-    this.template.groupList.appendChild(this.groupList.template.$root);
-
     this.requestLineList = new RequestLineList();
-    this.template.requestLineList.appendChild(this.requestLineList.template.$root);
 
     router.addEventListener('album', this.onRoute);
     router.addEventListener('artist', this.onRoute);
@@ -85,8 +72,6 @@ class Playlist extends Panel {
       window.addEventListener('keydown', this.onKeyDown, { capture: true });
       window.addEventListener('keypress', this.onKeyPress, { capture: true });
     }
-
-    this.addBody(this.template.$root);
 
     document.getElementById('playlist-link')!.addEventListener('click', () => {
       this.toggle();
@@ -99,18 +84,17 @@ class Playlist extends Panel {
     keyof typeof routeToList,
     itemId: number | undefined,
   ]): void => {
-    if (this.currentRoute) {
-      const currentTabKey = routeToTab[this.currentRoute];
-      if (currentTabKey) {
-        this.headerTemplate[currentTabKey].classList.add('playlist-header-tab--open');
+    if (this.currentRoute !== newRoute) {
+      if (this.currentRoute) {
+        const currentTabKey = routeToTab[this.currentRoute];
+        if (currentTabKey) {
+          this.headerTemplate[currentTabKey].classList.remove('playlist-header-tab--open');
+        }
       }
-      const currentListKey = routeToList[this.currentRoute];
-      if (currentListKey) {
-        this.template[currentListKey].classList.remove('playlist-list--open');
-      }
+      this.headerTemplate[routeToTab[newRoute]].classList.add('playlist-header-tab--open');
+      this.replaceBody(this[routeToList[newRoute]].element);
     }
-    this.headerTemplate[routeToTab[newRoute]].classList.add('playlist-header-tab--open');
-    this.template[routeToList[newRoute]].classList.add('playlist-list--open');
+
     this.currentRoute = newRoute;
     if (itemId) {
       this[routeToList[newRoute]].setOpenItem(itemId);

@@ -400,7 +400,9 @@ function parseHtmlNode(node: Element, appendTo: string | null, varCount: number)
     const attrVal = attrValRaw.trim();
     // Valueless attributes (`disabled`) parse as an empty string.
     const attrExpression = parseVal(attrVal) || "''";
-    if (attrName === 'bind') {
+    if (attrName === 'classname') {
+      throw new Error(`classname found in HTML instead of class: ${attrVal}`);
+    } else if (attrName === 'bind') {
       checkBindName(node, attrVal);
       binds.set(attrVal, { varName, tsType: elementTsType(tag), optional: false });
     } else if (attrName === 'class' && tag !== 'svg') {

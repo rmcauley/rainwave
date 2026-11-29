@@ -16,17 +16,14 @@ type SearchListRenderElement = { el: HTMLElement; itemId: number };
 // to enable smoother scrolling
 const OVERDRAW_ITEM_COUNT = 2;
 
-// 26px is a default from CSS, but recalculated at page load by initSearchList
-// by a placeholder element measurement that happens on first paint before JS is loaded
-let searchListItemHeight = 26;
-
-function initSearchList(): void {
-  searchListItemHeight = document.getElementById('measure-list-item')!.offsetHeight;
-}
+// 26px comes from searchList.css
+const searchListItemHeight = 26;
 
 abstract class SearchList<T extends SearchListItem> {
   private currentOpenItem: T | undefined;
-  private height = 0;
+  private fullHeight = 0;
+  private visibleHeight = 0;
+  private itemHeight = searchListItemHeight;
   private keyNavCurrentItem: T | undefined;
   private keyNavItemBeforeSearch: T | undefined;
   private onLoadOpenItemId: number | undefined;
@@ -38,10 +35,9 @@ abstract class SearchList<T extends SearchListItem> {
   private searchString = '';
 
   protected itemById: Map<number, T> = new Map();
-  protected itemHeight: number;
   protected items: Array<T> = [];
   protected loaded = false;
-  protected renderElements: Array<SearchListRenderElement> = [];
+  protected renderElements: Map<number, SearchListRenderElement> = new Map();
 
   public element: HTMLElement;
   public template: ReturnType<typeof searchListTemplate>;
@@ -50,8 +46,6 @@ abstract class SearchList<T extends SearchListItem> {
   constructor() {
     this.template = searchListTemplate();
     this.element = this.template.$root;
-
-    this.itemHeight = searchListItemHeight;
 
     this.template.searchCancelButton.addEventListener('click', this.onSearchCancelClick);
     if (!preferences.store.powerUserMode) {
@@ -80,7 +74,12 @@ abstract class SearchList<T extends SearchListItem> {
     this.items = this.items.concat(newItems);
     newItems.forEach((item) => this.itemById.set(item.id, item));
     this.sortItems();
-    this.redrawDecoupled();
+    if (this.searchString) {
+      this.doSearch(this.searchString);
+    } else {
+      this.visibleItems = this.items;
+      this.redrawDecoupled();
+    }
   };
 
   upsertItems = (newItems: Array<T>): void => {
@@ -117,7 +116,7 @@ abstract class SearchList<T extends SearchListItem> {
   };
 
   private getNumItemsToDisplay = (): number => {
-    return Math.ceil(this.height / this.itemHeight);
+    return Math.ceil(this.visibleHeight / this.itemHeight);
   };
 
   protected redrawDecoupled = (): void => {
@@ -133,28 +132,44 @@ abstract class SearchList<T extends SearchListItem> {
 
   private redraw = (): void => {
     const fullHeight = this.itemHeight * this.visibleItems.length;
-    if (fullHeight !== this.height) {
+    if (fullHeight !== this.fullHeight) {
+      // TODO: this needs to go on 1st paint somewhere
+      this.visibleHeight = this.template.list.offsetHeight;
+      // this needs to stay here
       this.template.stretcher.style.height = `${fullHeight}px`;
-      this.height = fullHeight;
     }
 
-    const topVisibleIndex = Math.floor(this.scrollTop / this.itemHeight) - OVERDRAW_ITEM_COUNT;
-    const bottomVisibleIndex = topVisibleIndex + this.getNumItemsToDisplay() + OVERDRAW_ITEM_COUNT;
-    const visibleItems = this.visibleItems.slice(topVisibleIndex, bottomVisibleIndex);
+    const topVisibleIndex = Math.max(
+      0,
+      Math.floor(this.scrollTop / this.itemHeight) - OVERDRAW_ITEM_COUNT,
+    );
+    const bottomVisibleIndex = Math.min(
+      this.visibleItems.length,
+      topVisibleIndex + this.getNumItemsToDisplay() + OVERDRAW_ITEM_COUNT,
+    );
+    const currentlyVisibleItems = this.visibleItems.slice(topVisibleIndex, bottomVisibleIndex);
 
-    const elementMap = new Map<number, SearchListRenderElement>();
-    elementMap.forEach((el) => elementMap.set(el.itemId, el));
-
-    const newRenderElements: Array<SearchListRenderElement> = visibleItems.map((item, index) => {
-      const existingElement = elementMap.get(item.id);
+    const oldRenderedElements: Set<SearchListRenderElement> = new Set(this.renderElements.values());
+    const newRenderElements: typeof this.renderElements = new Map();
+    currentlyVisibleItems.forEach((item, index) => {
+      const existingElement = this.renderElements.get(item.id);
       if (existingElement) {
         this.renderItemUpdate(item, existingElement.el);
         existingElement.el.style.transform = `translateY(${index * this.itemHeight}px)`;
+        oldRenderedElements.delete(existingElement);
+        newRenderElements.set(item.id, existingElement);
         return existingElement;
       }
       const el = this.renderItem(item);
+      el.classList.add('search-list-item');
       el.style.transform = `translateY(${index * this.itemHeight}px)`;
+      this.template.listContents.appendChild(el);
+      newRenderElements.set(item.id, { el, itemId: item.id });
       return { itemId: item.id, el };
+    });
+
+    oldRenderedElements.forEach((oldEl) => {
+      oldEl.el.remove();
     });
 
     this.template.listContents.style.transform = `translateY(${topVisibleIndex * this.itemHeight}px)`;
@@ -171,7 +186,8 @@ abstract class SearchList<T extends SearchListItem> {
   };
 
   private onResize = (): void => {
-    this.height = this.template.list.scrollHeight;
+    this.fullHeight = this.template.list.scrollHeight;
+    this.visibleHeight = this.template.list.offsetHeight;
     this.redrawDecoupled();
   };
 
@@ -194,9 +210,7 @@ abstract class SearchList<T extends SearchListItem> {
     if (keyNavCurrentItem === undefined) {
       return;
     }
-    const visibleHighlightedElement = this.renderElements.find(
-      (el) => el.itemId === keyNavCurrentItem.id,
-    );
+    const visibleHighlightedElement = this.renderElements.get(keyNavCurrentItem.id);
     visibleHighlightedElement?.el.classList.remove('hover');
   };
 
@@ -217,7 +231,7 @@ abstract class SearchList<T extends SearchListItem> {
 
     this.keyNavItemBeforeSearch = undefined;
     this.keyNavCurrentItem = newKeyNavItem;
-    const visibleElement = this.renderElements.find((el) => el.itemId === newKeyNavItem.id);
+    const visibleElement = this.renderElements.get(newKeyNavItem.id);
     visibleElement?.el.classList.add('hover');
     this.scrollTo(newKeyNavItem);
   };
@@ -335,22 +349,22 @@ abstract class SearchList<T extends SearchListItem> {
       this.scrollTopBeforeSearch = this.scrollTop;
     }
 
-    if (this.searchString.length >= newValue.length) {
-      // If user is backspacing, we have to recalculate the
-      // visible list of items from scratch instead of narrowing down
-      // from the currently visible list.
-      this.visibleItems = this.items;
-    } else if (!this.searchString.startsWith(newValue)) {
-      // If the user replaced their search string, detected by the new
-      // search not being an extended version of the previous search,
-      // we must restart the list filter from scratch instead of narrowing
-      // down from the currently visible list.
-      this.visibleItems = this.items;
+    let filteredList: typeof this.visibleItems;
+    if (newValue !== this.searchString && newValue.startsWith(this.searchString)) {
+      // If the new search string starts with the old, we can narrow
+      // down the currently visible list based off the existing visible list.
+      filteredList = this.visibleItems;
+    } else {
+      // Other conditions require a full reset:
+      // - `items` contains new items
+      // - user is backspacing
+      // - user has replaced the entire search string (e.g. via a paste)
+      filteredList = this.items;
     }
 
     this.searchString = newValue;
 
-    this.visibleItems = this.visibleItems.filter((item) =>
+    this.visibleItems = filteredList.filter((item) =>
       item.nameSearchable.includes(useSearchString),
     );
     const scrollToItem = this.visibleItems[0];
@@ -482,7 +496,9 @@ abstract class SearchList<T extends SearchListItem> {
       return;
     }
 
-    const visibleOpenedElement = this.renderElements.find((el) => el.el.classList.contains('open'));
+    const visibleOpenedElement = Array.from(this.renderElements.values()).find((el) =>
+      el.el.classList.contains('open'),
+    );
     visibleOpenedElement?.el.classList.add('open');
 
     const newItem = this.itemById.get(itemId);
@@ -490,7 +506,7 @@ abstract class SearchList<T extends SearchListItem> {
       return;
     }
 
-    const visibleOpenToElement = this.renderElements.find((el) => el.itemId === itemId);
+    const visibleOpenToElement = this.renderElements.get(itemId);
     visibleOpenToElement?.el.classList.add('open');
     this.keyNavCurrentItem = newItem;
     this.keyNavItemBeforeSearch = undefined;
@@ -501,5 +517,5 @@ abstract class SearchList<T extends SearchListItem> {
   abstract navigateToItem(item: T): void;
 }
 
-export { SearchList, initSearchList };
+export { SearchList };
 export type { SearchListItem };

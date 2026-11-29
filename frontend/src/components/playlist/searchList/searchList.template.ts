@@ -19,7 +19,6 @@ function searchListTemplate() {
   v4.setAttribute('autocapitalize', `off`);
   v4.setAttribute('spellcheck', `false`);
   v4.className = 'search-list-search-box';
-  v4.setAttribute('disabled', '');
   v2.appendChild(v4);
   const v5 = _svg('rw-cancel');
   v5.setAttribute('class', `search-list-search-box-cancel`);
@@ -28,22 +27,22 @@ function searchListTemplate() {
   v6.setAttribute('class', `search-list-search-box-submit`);
   v2.appendChild(v6);
   const v7 = document.createElement('div');
-  v7.appendChild(document.createTextNode($l('empty_list')));
-  v7.className = 'search-list-no-result-message';
+  v7.className = 'search-list-list';
   v1.appendChild(v7);
   const v8 = document.createElement('div');
-  v8.appendChild(document.createTextNode($l('no_search_results')));
+  v8.appendChild(document.createTextNode($l('empty_list')));
   v8.className = 'search-list-no-result-message';
-  v1.appendChild(v8);
+  v7.appendChild(v8);
   const v9 = document.createElement('div');
-  v9.className = 'search-list-list';
-  v1.appendChild(v9);
+  v9.appendChild(document.createTextNode($l('no_search_results')));
+  v9.className = 'search-list-no-result-message';
+  v7.appendChild(v9);
   const v10 = document.createElement('div');
-  v10.setAttribute('classname', `search-list-list-stretcher`);
-  v9.appendChild(v10);
+  v10.className = 'search-list-list-contents';
+  v7.appendChild(v10);
   const v11 = document.createElement('div');
-  v11.setAttribute('classname', `search-list-list-contents`);
-  v9.appendChild(v11);
+  v11.className = 'search-list-list-stretcher';
+  v7.appendChild(v11);
   return {
     $root: v1,
     boxContainer: v2,
@@ -51,11 +50,11 @@ function searchListTemplate() {
     searchBox: v4,
     searchCancelButton: v5,
     searchButton: v6,
-    noResultMessage: v7,
-    noResultSearchActiveMessage: v8,
-    list: v9,
-    stretcher: v10,
-    listContents: v11,
+    list: v7,
+    noResultMessage: v8,
+    noResultSearchActiveMessage: v9,
+    listContents: v10,
+    stretcher: v11,
   };
 }
 export { searchListTemplate };

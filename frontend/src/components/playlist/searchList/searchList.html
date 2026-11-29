@@ -10,19 +10,19 @@
       autocapitalize="off"
       spellcheck="false"
       class="search-list-search-box"
-      disabled
     />
     <svg use="rw-cancel" class="search-list-search-box-cancel" bind="searchCancelButton"></svg>
     <svg use="rw-search" class="search-list-search-box-submit" bind="searchButton"></svg>
   </div>
 
-  <div class="search-list-no-result-message" bind="noResultMessage">{{ $l("empty_list") }}</div>
-  <div class="search-list-no-result-message" bind="noResultSearchActiveMessage">
-    {{ $l("no_search_results") }}
-  </div>
-
   <div bind="list" class="search-list-list">
-    <div className="search-list-list-stretcher" bind="stretcher"></div>
-    <div className="search-list-list-contents" bind="listContents"></div>
+    <div class="search-list-no-result-message" bind="noResultMessage">{{ $l("empty_list") }}</div>
+    <div class="search-list-no-result-message" bind="noResultSearchActiveMessage">
+      {{ $l("no_search_results") }}
+    </div>
+
+    <div class="search-list-list-contents" bind="listContents"></div>
+
+    <div class="search-list-list-stretcher" bind="stretcher"></div>
   </div>
 </div>

@@ -28,10 +28,17 @@ abstract class Panel {
   };
 
   addBody = (content: HTMLElement | DocumentFragment): void => {
-    const body = document.createElement('div');
-    body.className = 'panel-body';
-    body.appendChild(content);
-    this.el.appendChild(body);
+    if (content instanceof HTMLElement) {
+      content.classList.add('panel-body');
+    }
+    this.el.appendChild(content);
+  };
+
+  replaceBody = (content: HTMLElement | DocumentFragment): void => {
+    this.el.querySelectorAll('.panel-body').forEach((body) => {
+      body.remove();
+    });
+    this.addBody(content);
   };
 
   open = (): void => {

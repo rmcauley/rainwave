@@ -2,7 +2,7 @@ import { $l } from '../../../language';
 import type { preferencesBooleanContext } from './preferencesBoolean.context';
 function preferencesBooleanTemplate(context: preferencesBooleanContext) {
   const v1 = document.createElement('div');
-  v1.setAttribute('classname', `preferences-boolean`);
+  v1.className = 'preferences-boolean';
   const v2 = document.createElement('label');
   v2.appendChild(document.createTextNode(context.label));
   v1.appendChild(v2);
