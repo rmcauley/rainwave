@@ -11,7 +11,7 @@ import type { RainwaveAction, RainwaveParams, RainwaveResponse, RainwaveUser } f
 
 const DEFAULT_RECONNECT_TIMEOUT = 500;
 const MAX_QUEUED_REQUESTS = 10;
-const STALLED_SOCKET_TIMEOUT = 10_000;
+const STALLED_SOCKET_TIMEOUT = 20_000;
 const SYNC_RETRYING_ERROR = {
   code: 0,
   text: '',
@@ -82,7 +82,7 @@ class RainwaveApi extends RainwaveEventListener<components['schemas'] & Rainwave
     this._userId = 1;
     this._apiKey = '';
     this._sid = 5;
-    this._url = 'wss://core.rainwave.cc/api4/websocket/';
+    this._url = 'wss://rainwave.cc/api4/websocket/';
     this._debug = (): void => {};
     this._externalOnSocketError = (): void => {};
 
@@ -99,7 +99,7 @@ class RainwaveApi extends RainwaveEventListener<components['schemas'] & Rainwave
     this._userId = options.userId;
     this._apiKey = options.apiKey;
     this._sid = options.sid;
-    this._url = options.url || 'wss://core.rainwave.cc/api4/websocket/';
+    this._url = options.url || this._url;
     this._debug = options?.debug || ((): void => {});
     this._externalOnSocketError = options?.onSocketError || ((): void => {});
   }
@@ -335,11 +335,24 @@ class RainwaveApi extends RainwaveEventListener<components['schemas'] & Rainwave
       return;
     }
 
-    const matchingSentRequest = this._sentRequests.find((requestWithKey) =>
-      Object.values(requestWithKey).find(
-        (request) => request.messageId === json.message_id?.message_id,
-      ),
-    );
+    let matchingSentRequest: ReturnType<typeof this._sentRequests.find>;
+    if (!json.message_id) {
+      if (json.wsok || json.wserror) {
+        matchingSentRequest = this._sentRequests.find((requestWithKey) =>
+          Object.values(requestWithKey).find((request) => request.action === 'auth'),
+        );
+      } else if ('pong' in json) {
+        matchingSentRequest = this._sentRequests.find((requestWithKey) =>
+          Object.values(requestWithKey).find((request) => request.action === 'ping'),
+        );
+      }
+    } else {
+      matchingSentRequest = this._sentRequests.find((requestWithKey) =>
+        Object.values(requestWithKey).find(
+          (request) => request.messageId === json.message_id?.message_id,
+        ),
+      );
+    }
 
     if (matchingSentRequest) {
       this._sentRequests = this._sentRequests.filter(
@@ -356,6 +369,8 @@ class RainwaveApi extends RainwaveEventListener<components['schemas'] & Rainwave
           req.resolve(json as never);
         });
       }
+    } else {
+      this._debug(`No matching message for (${Object.keys(json).join(',')})`);
     }
 
     if (json.sync_result) {
@@ -367,6 +382,7 @@ class RainwaveApi extends RainwaveEventListener<components['schemas'] & Rainwave
     }
 
     this.processPayload(json);
+    this._socketIsBusy = false;
     this._nextRequest();
   }
 
@@ -392,16 +408,6 @@ class RainwaveApi extends RainwaveEventListener<components['schemas'] & Rainwave
   }
 
   private _nextRequest(): void {
-    const firstQueued = this._requestQueue[0];
-    if (!firstQueued) {
-      return;
-    }
-
-    // This if always allows auth requests through to the server.
-    if (firstQueued.auth === undefined && !this._hasAuthorized) {
-      return;
-    }
-
     if (!this._socket || this._socket.readyState !== WebSocket.OPEN) {
       return;
     }
@@ -414,10 +420,21 @@ class RainwaveApi extends RainwaveEventListener<components['schemas'] & Rainwave
       return;
     }
 
+    if (this._socketIsBusy) {
+      return;
+    }
+
+    // This if always allows auth requests through to the server.
+    if (!this._hasAuthorized && requestWithKey.auth === undefined) {
+      this._requestQueue.push(requestWithKey);
+
+      return;
+    }
+
     this._socketIsBusy = true;
 
     // The way RequestWithKey is built, there'll always
-    // be 1 and only 1 value we can extract that safely.
+    // be 1 and only 1 value we can extract.
     const request = Object.values(requestWithKey)[0];
     if (!request) {
       throw new RainwaveSDKInternalError('Matching request for a request ID was not found.');
@@ -427,6 +444,7 @@ class RainwaveApi extends RainwaveEventListener<components['schemas'] & Rainwave
     if (this._sentRequests.length > MAX_QUEUED_REQUESTS) {
       this._sentRequests.splice(0, this._sentRequests.length - MAX_QUEUED_REQUESTS);
     }
+    this._sentRequests.push(requestWithKey);
 
     if (this._socketActivityTimeoutTimer) {
       clearTimeout(this._socketActivityTimeoutTimer);
@@ -437,7 +455,7 @@ class RainwaveApi extends RainwaveEventListener<components['schemas'] & Rainwave
 
     if (typeof request.params === 'object') {
       this._socketSend({
-        action: `/api4${request.action}`,
+        action: request.action,
         message_id: request.messageId,
         sid: this._sid,
         ...request.params,
@@ -449,7 +467,6 @@ class RainwaveApi extends RainwaveEventListener<components['schemas'] & Rainwave
         sid: this._sid,
       });
     }
-    this._sentRequests.push(requestWithKey);
   }
 
   private _onActivityTimeout(request: RainwaveRequestWithKey): void {

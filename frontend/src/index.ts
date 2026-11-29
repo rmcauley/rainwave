@@ -7,6 +7,7 @@ import { syncClock } from './helpers/serverTime';
 import { stations } from './helpers/stations';
 import { updateSiteMode } from './helpers/viewportSizeAndLayout';
 import { api } from './rainwaveApi/api';
+import { router } from './router/router';
 
 import './index.css';
 
@@ -17,7 +18,16 @@ function rainwaveInit(): void {
     apiKey: window.BOOTSTRAP.user.api_key,
     sid: window.BOOTSTRAP.user.sid,
     userId: window.BOOTSTRAP.user.id,
+    debug: (...data) => {
+      // oxlint-disable-next-line no-console typescript/no-unsafe-argument
+      console.log(...data);
+    },
   });
+
+  api.startWebSocketSync().catch((_err: unknown) => {
+    showModal('authFailure');
+  });
+
   api.processPayload({ api_info: window.BOOTSTRAP.api_info });
   api.processPayload({ user: window.BOOTSTRAP.user });
 
@@ -45,6 +55,8 @@ function rainwaveInit(): void {
   }
 
   api.processPayload(window.BOOTSTRAP);
+
+  router.detectUrlChange();
 }
 
 if (window.BOOTSTRAP) {

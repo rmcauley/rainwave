@@ -7,6 +7,7 @@ import { ArtistList } from './lists/artistList';
 import { GroupList } from './lists/groupList';
 import { RequestLineList } from './lists/requestLineList';
 import { playlistTemplate } from './playlist.template';
+import { playlistHeaderTemplate } from './playlistHeader/playlistHeader.template';
 
 const routeToList = {
   album: 'albumList',
@@ -24,7 +25,7 @@ const routeToTab = {
   request_line: 'requestLineTab',
 } as const satisfies Record<
   keyof typeof routeToList,
-  keyof ReturnType<typeof playlistTemplate> | undefined
+  keyof ReturnType<typeof playlistHeaderTemplate> | undefined
 >;
 
 const firstTab = 'album';
@@ -54,11 +55,14 @@ class Playlist extends Panel {
   private groupList: GroupList;
   private requestLineList: RequestLineList;
   public template: ReturnType<typeof playlistTemplate>;
+  private headerTemplate: ReturnType<typeof playlistHeaderTemplate>;
 
   constructor() {
     super('playlist');
 
     this.template = playlistTemplate();
+    this.headerTemplate = playlistHeaderTemplate();
+    this.addHeader(this.headerTemplate.$root);
 
     this.albumList = new AlbumList();
     this.template.albumList.appendChild(this.albumList.template.$root);
@@ -82,7 +86,13 @@ class Playlist extends Panel {
       window.addEventListener('keypress', this.onKeyPress, { capture: true });
     }
 
-    this.el.appendChild(this.template.$root);
+    this.addBody(this.template.$root);
+
+    document.getElementById('playlist-link')!.addEventListener('click', () => {
+      this.toggle();
+    });
+
+    this.open();
   }
 
   private onRoute = ([newRoute, itemId]: [
@@ -92,14 +102,14 @@ class Playlist extends Panel {
     if (this.currentRoute) {
       const currentTabKey = routeToTab[this.currentRoute];
       if (currentTabKey) {
-        this.template[currentTabKey].classList.add('playlist-header-tabs-tab--open');
+        this.headerTemplate[currentTabKey].classList.add('playlist-header-tab--open');
       }
       const currentListKey = routeToList[this.currentRoute];
       if (currentListKey) {
         this.template[currentListKey].classList.remove('playlist-list--open');
       }
     }
-    this.template[routeToTab[newRoute]].classList.add('playlist-header-tabs-tab--open');
+    this.headerTemplate[routeToTab[newRoute]].classList.add('playlist-header-tab--open');
     this.template[routeToList[newRoute]].classList.add('playlist-list--open');
     this.currentRoute = newRoute;
     if (itemId) {

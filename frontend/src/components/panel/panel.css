@@ -1,14 +1,47 @@
 .panel {
-  body.simple & {
-    position: absolute;
-    z-index: 100;
-    width: 450px;
-    max-width: 100%;
+  body.normal & {
     background: var(--panel-background);
     border-left: solid 1px var(--panel-border);
-    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    height: 100%;
+    margin: 0;
+    max-width: 100%;
     opacity: 0;
-    visibility: hidden;
+    overflow: hidden;
+    padding: 0;
+    place-content: stretch flex-start;
+    position: absolute;
+    right: 0;
+    top: 0;
+    transform: translateX(100%);
     transition-property: transform, opacity, visibility;
+    visibility: hidden;
+    width: 450px;
+    z-index: 100;
+
+    &.panel--open {
+      transform: translateX(0);
+      opacity: 1;
+      visibility: visible;
+    }
   }
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  place-content: center space-between;
+  border-bottom: solid 1px var(--panel-border);
+}
+
+.panel-body {
+  flex-grow: 2;
+  height: 100%;
+  overflow: hidden;
+}
+
+.panel-header-close-icon {
+  padding: 8px;
 }

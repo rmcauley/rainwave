@@ -30,10 +30,10 @@ class RouterClass extends RainwaveEventListener<
     window.addEventListener('hashchange', this.detectUrlChange);
   }
 
-  private detectUrlChange = (): void => {
+  detectUrlChange = (): void => {
     const deepLink = decodeURI(location.hash);
     if (deepLink.startsWith('#!/')) {
-      const [route, id] = deepLink.split('/');
+      const [route, id] = deepLink.slice(3).split('/');
       if (route && routeKeys.has(route as keyof Routes)) {
         this.currentRoute = route as keyof Routes;
         if (id && !Number.isNaN(Number(id))) {

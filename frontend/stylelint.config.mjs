@@ -5,5 +5,6 @@ export default {
   referenceFiles: ['src/theme.css'],
   rules: {
     'no-unknown-custom-properties': true,
+    'selector-class-pattern': undefined,
   },
 };

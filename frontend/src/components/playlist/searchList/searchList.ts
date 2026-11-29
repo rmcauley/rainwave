@@ -43,7 +43,7 @@ abstract class SearchList<T extends SearchListItem> {
   protected loaded = false;
   protected renderElements: Array<SearchListRenderElement> = [];
 
-  public element: DocumentFragment;
+  public element: HTMLElement;
   public template: ReturnType<typeof searchListTemplate>;
   public visibleItems: Array<T> = [];
 
@@ -53,7 +53,7 @@ abstract class SearchList<T extends SearchListItem> {
 
     this.itemHeight = searchListItemHeight;
 
-    this.template.cancel.addEventListener('click', this.onSearchCancelClick);
+    this.template.searchCancelButton.addEventListener('click', this.onSearchCancelClick);
     if (!preferences.store.powerUserMode) {
       this.template.searchBox.addEventListener('input', this.onSearchInput);
     }

@@ -80,6 +80,7 @@
   --panel-background: hsl(from var(--background) h s calc(l + 4));
   --panel-background-dark: hsl(from var(--panel-background) h s calc(l - 3));
   --panel-border: hsl(from var(--panel-background) h s calc(l + 19));
+  --panel-border-dark: hsl(from var(--panel-background) h s calc(l + 10));
   --search-error-border: hsl(from var(--error-background) h s calc(l + 40));
   --search-active-border: hsl(from var(--blue) h s calc(l - 35));
   --row-bkg: transparent;

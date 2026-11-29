@@ -178,6 +178,35 @@
           height: 1em;
         }
       }
+
+      #rainwave {
+        display: flex;
+        flex-direction: column;
+        place-content: stretch flex-start;
+        align-items: center;
+        gap: 0;
+        height: 100%;
+        width: 100%;
+        overflow: hidden;
+        margin: 0;
+        padding: 0;
+      }
+
+      #main {
+        position: relative;
+        flex-grow: 2;
+        width: 1024px;
+        max-width: 100%;
+
+        body.power & {
+          width: 100%;
+        }
+
+        svg {
+          width: 1em;
+          height: 1em;
+        }
+      }
     </style>
 
     <script vite-ignore src="/api4/bootstrap" async></script>
@@ -221,7 +250,7 @@
   <body>
     <div
       id="measure-box"
-      style="top: -300px; position: absolute; visibility: hidden; width: 300px"
+      style="top: -1000px; position: absolute; visibility: hidden; width: 300px"
       aria-hidden="true"
     >
       <div>
@@ -237,12 +266,17 @@
     </div>
 
     <svg style="display: none" aria-hidden="true">
-      <symbol id="rw-close" viewBox="0 0 100 100">
+      <symbol id="rw-close" viewBox="0 0 24 24">
         <path
-          d="M50,0.005c-0.432,0-0.858-0.011-1.287,0C21.695,0.689,0,22.821,0,50.002C0,77.615,22.386,100,50,100 s50-22.385,50-49.997C100,22.39,77.614,0.005,50,0.005z M50,90c-22.091,0-40-17.906-40-39.997c0-22.09,17.909-39.998,40-39.998 c22.092,0,40,17.908,40,39.998C90,72.093,72.092,90,50,90z"
+          d="M8.00191 9.41621C7.61138 9.02569 7.61138 8.39252 8.00191 8.002C8.39243 7.61147 9.0256 7.61147 9.41612 8.002L12.0057 10.5916L14.5896 8.00771C14.9801 7.61719 15.6133 7.61719 16.0038 8.00771C16.3943 8.39824 16.3943 9.0314 16.0038 9.42193L13.4199 12.0058L16.0039 14.5897C16.3944 14.9803 16.3944 15.6134 16.0039 16.004C15.6133 16.3945 14.9802 16.3945 14.5896 16.004L12.0057 13.42L9.42192 16.0038C9.03139 16.3943 8.39823 16.3943 8.00771 16.0038C7.61718 15.6133 7.61718 14.9801 8.00771 14.5896L10.5915 12.0058L8.00191 9.41621Z"
+          fill="currentColor"
         />
-        <line stroke-width="10" x1="30" y1="30" x2="69" y2="69" />
-        <line stroke-width="10" x1="69" y1="30" x2="30" y2="69" />
+        <path
+          fill-rule="evenodd"
+          clip-rule="evenodd"
+          d="M23 4C23 2.34315 21.6569 1 20 1H4C2.34315 1 1 2.34315 1 4V20C1 21.6569 2.34315 23 4 23H20C21.6569 23 23 21.6569 23 20V4ZM21 4C21 3.44772 20.5523 3 20 3H4C3.44772 3 3 3.44772 3 4V20C3 20.5523 3.44772 21 4 21H20C20.5523 21 21 20.5523 21 20V4Z"
+          fill="currentColor"
+        />
       </symbol>
       <symbol id="rw-info" viewBox="0 0 24 24">
         <path
@@ -536,7 +570,7 @@
 
       <div id="messages" style="position: absolute"></div>
 
-      <main id="main" style="flex-grow: 2">
+      <main id="main">
         <div id="timeline"></div>
         <div id="playlist"></div>
         <div id="detail-panel"></div>

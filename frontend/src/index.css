@@ -40,28 +40,6 @@ a:visited,
   }
 }
 
-#rainwave {
-  display: flex;
-  flex-direction: column;
-  place-content: stretch flex-start;
-  align-items: center;
-  gap: 0;
-  height: 100%;
-  width: 100%;
-  overflow: hidden;
-  margin: 0;
-  padding: 0;
-}
-
-#main {
-  width: 1024px;
-  max-width: 100%;
-
-  body.power & {
-    width: 100%;
-  }
-}
-
 .touchable {
   @media (hover: none) and (pointer: coarse) {
     transform: scale(0.97);

@@ -1,0 +1,11 @@
+#playlist-header {
+  display: flex;
+}
+
+.playlist-header-tab {
+  padding: 8px;
+
+  &.playlist-header-tab--open {
+    border-bottom: solid 1px var(--orange);
+  }
+}
