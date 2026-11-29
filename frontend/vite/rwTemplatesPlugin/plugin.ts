@@ -10,7 +10,6 @@ import { compileTemplate } from './compiler.ts';
 const TEMPLATE_SUFFIX = '.template.ts';
 
 interface RainwaveTemplatesOptions {
-  /** Directory (relative to the Vite root) holding the .html templates. */
   templateDir?: string;
 }
 
@@ -24,12 +23,6 @@ function findHtmlFiles(dir: string): string[] {
   });
 }
 
-/**
- * Compiles component .html templates to sibling .template.ts files, formatted
- * with oxfmt.  Everything is compiled when Vite starts or builds; in dev, the
- * affected template is recompiled whenever its .html is written, and Vite's
- * normal TS update takes it from there.
- */
 export function rainwaveTemplates(options: RainwaveTemplatesOptions = {}): Plugin {
   let root = process.cwd();
   let templateDir = path.join(root, options.templateDir ?? 'src/components');

@@ -36,7 +36,7 @@ uv run black src/api/rainwave_dto.py
 uv run datamodel-codegen --input src/api/rainwave-openapi.json --input-file-type openapi --output src/api/rainwave_typeddicts.py --output-model-type typing.TypedDict --target-python-version 3.14 --formatters builtin --remove-special-field-name-prefix
 uv run black src/api/rainwave_typeddicts.py
 
-npx oxfmt --write ./src/api/rainwave-openapi.json
+(cd frontend && npx oxfmt --write ./src/api/rainwave-openapi.json)
 
 npx openapi-typescript ./src/api/rainwave-openapi.json -o ./frontend/src/rainwaveApi/rainwave-openapi.d.ts
 (cd frontend && npx oxfmt --write ./src/rainwaveApi/rainwave-openapi.d.ts)
