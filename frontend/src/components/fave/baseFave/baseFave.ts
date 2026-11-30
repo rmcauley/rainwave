@@ -8,7 +8,6 @@ type FaveableObject = { fave: boolean | null };
 
 abstract class BaseFave extends HTMLElement {
   private faveHighlightElement: HTMLElement | undefined;
-  private itemObject: FaveableObject | undefined;
 
   static observedAttributes = ['fave'];
 
@@ -30,7 +29,6 @@ abstract class BaseFave extends HTMLElement {
     }
 
     this.faveHighlightElement = faveHighlightElement;
-    this.itemObject = itemObject;
 
     this.fave = itemObject.fave || false;
   }
@@ -38,17 +36,11 @@ abstract class BaseFave extends HTMLElement {
   attributeChangedCallback(name: string, _old: string | null, value: string | null): void {
     if (name === 'fave') {
       if (value === 'true') {
-        if (this.itemObject) {
-          this.itemObject.fave = true;
-        }
         this.classList.add('fave--faved');
         if (this.faveHighlightElement) {
           this.faveHighlightElement.classList.add('fave-highlight');
         }
       } else {
-        if (this.itemObject) {
-          this.itemObject.fave = false;
-        }
         this.classList.remove('fave--faved');
         if (this.faveHighlightElement) {
           this.faveHighlightElement.classList.remove('fave-highlight');

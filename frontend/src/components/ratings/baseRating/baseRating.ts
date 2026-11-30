@@ -6,7 +6,6 @@ type RatableObject = { rating: number | null; rating_user: number | null };
 
 abstract class BaseRating extends HTMLElement {
   private ratingNumber: HTMLElement | undefined;
-  protected ratingObject: RatableObject | undefined;
 
   static observedAttributes = ['user-rating', 'global-rating', 'hover-rating'];
 
@@ -61,13 +60,8 @@ abstract class BaseRating extends HTMLElement {
     this.ratingNumber = document.createElement('div');
     this.ratingNumber.classList.add('rating-number');
     this.appendChild(this.ratingNumber);
-    if (itemId === 2575) {
-      console.log(ratingObject.rating, ratingObject);
-    }
-    this.ratingObject = ratingObject;
     this.userRating = ratingObject.rating_user;
     this.globalRating = ratingObject.rating;
-    console.log(this.globalRating);
   };
 
   attributeChangedCallback(_name: string, _old: string | null, _value: string | null): void {
@@ -87,17 +81,11 @@ abstract class BaseRating extends HTMLElement {
       if (this.ratingNumber) {
         this.ratingNumber.textContent = formatRating(this.userRating);
       }
-      if (this.ratingObject !== undefined) {
-        this.ratingObject.rating_user = this.userRating;
-      }
     } else {
       this.classList.remove('rating--user');
       this.style.setProperty('--rating', (this.globalRating || 0).toString());
       if (this.ratingNumber) {
         this.ratingNumber.textContent = '';
-      }
-      if (this.ratingObject && this.globalRating !== undefined) {
-        this.ratingObject.rating = this.globalRating;
       }
     }
   }
