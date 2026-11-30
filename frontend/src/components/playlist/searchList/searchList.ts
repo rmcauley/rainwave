@@ -16,14 +16,11 @@ type SearchListRenderElement = { el: HTMLElement; itemId: number };
 // to enable smoother scrolling
 const OVERDRAW_ITEM_COUNT = 2;
 
-// 26px comes from searchList.css
-const searchListItemHeight = 26;
-
 abstract class SearchList<T extends SearchListItem> {
   private currentOpenItem: T | undefined;
   private fullHeight = 0;
   private visibleHeight = 0;
-  private itemHeight = searchListItemHeight;
+  private itemHeight = 0;
   private keyNavCurrentItem: T | undefined;
   private keyNavItemBeforeSearch: T | undefined;
   private onLoadOpenItemId: number | undefined;
@@ -56,6 +53,10 @@ abstract class SearchList<T extends SearchListItem> {
     window.addEventListener('resize', this.onResize, { passive: true });
   }
 
+  setItemHeight = (): void => {
+    this.itemHeight = document.getElementById('measure-list-item')!.offsetHeight;
+  };
+
   startLoad = (): void => {
     if (!this.loaded) {
       this.template.loadingBar.style.display = 'block';
@@ -78,23 +79,6 @@ abstract class SearchList<T extends SearchListItem> {
       this.doSearch(this.searchString);
     } else {
       this.visibleItems = this.items;
-      this.redrawDecoupled();
-    }
-  };
-
-  upsertItems = (newItems: Array<T>): void => {
-    const toAdd: Array<T> = [];
-    newItems.forEach((item) => {
-      const existing = this.itemById.get(item.id);
-      if (existing) {
-        Object.assign(existing, item);
-      } else {
-        toAdd.push(item);
-      }
-    });
-    if (toAdd.length) {
-      this.addItems(toAdd);
-    } else {
       this.redrawDecoupled();
     }
   };
@@ -131,6 +115,9 @@ abstract class SearchList<T extends SearchListItem> {
   };
 
   private redraw = (): void => {
+    if (!this.itemHeight) {
+      this.setItemHeight();
+    }
     const fullHeight = this.itemHeight * this.visibleItems.length;
     if (fullHeight !== this.fullHeight) {
       // TODO: this needs to go on 1st paint somewhere
@@ -145,7 +132,7 @@ abstract class SearchList<T extends SearchListItem> {
     );
     const bottomVisibleIndex = Math.min(
       this.visibleItems.length,
-      topVisibleIndex + this.getNumItemsToDisplay() + OVERDRAW_ITEM_COUNT,
+      topVisibleIndex + this.getNumItemsToDisplay() + OVERDRAW_ITEM_COUNT + OVERDRAW_ITEM_COUNT,
     );
     const currentlyVisibleItems = this.visibleItems.slice(topVisibleIndex, bottomVisibleIndex);
 

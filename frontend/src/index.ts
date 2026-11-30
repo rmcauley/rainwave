@@ -30,10 +30,9 @@ function rainwaveInit(): void {
 
   api.processPayload({ api_info: window.BOOTSTRAP.api_info });
   api.processPayload({ user: window.BOOTSTRAP.user });
+  syncClock(window.BOOTSTRAP.api_info);
 
   updateSiteMode();
-
-  syncClock(window.BOOTSTRAP.api_info);
 
   initMenu();
   initRatingPreferences();

@@ -4,11 +4,16 @@
   initial-value: 0;
 }
 
-item-rating {
+.rating {
+  background-size: var(--rating-background-size);
+  background-image: var(--global-rating);
   background-position: 0 calc(round(var(--rating) * 5, 1) * -28px + 3px);
+  background-repeat: no-repeat;
   transition: --rating var(--transition-duration) var(--transition-timing-function);
+  width: var(--rating-width);
+  height: var(--rating-height);
 }
 
-item-rating:hover {
+.rating:hover {
   transition: none;
 }

@@ -49,6 +49,7 @@
   top: 0;
   left: 0;
   right: 0;
+  transition: none;
 }
 
 .search-list-item {
@@ -61,7 +62,9 @@
   word-break: break-all;
   white-space: nowrap;
   text-overflow: ellipsis;
-  height: 26px;
+  transition: none;
+  width: 100%;
+  padding: 4px;
 
   &:hover {
     color: var(--link);

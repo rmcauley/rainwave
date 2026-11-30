@@ -1,12 +1,17 @@
-import { getServerTime } from '../../../helpers/serverTime';
-import { makeSearchableString } from '../../../language/get-searchable-name';
-import { preferences } from '../../../preferences/preferences';
-import { api } from '../../../rainwaveApi/api';
-import type { components } from '../../../rainwaveApi/rainwave-openapi';
-import { navigateTo } from '../../../router/navigateTo';
-import { AlbumFave } from '../../fave/albumFave/albumFave';
-import { isPlaylistItemNew } from '../isPlaylistItemNew';
-import { SearchList } from '../searchList/searchList';
+import { getServerTime } from '../../../../helpers/serverTime';
+import { makeSearchableString } from '../../../../language/get-searchable-name';
+import { preferences } from '../../../../preferences/preferences';
+import { api } from '../../../../rainwaveApi/api';
+import type { components } from '../../../../rainwaveApi/rainwave-openapi';
+import { navigateTo } from '../../../../router/navigateTo';
+import { AlbumFave } from '../../../fave/albumFave/albumFave';
+import { updateFaveElements } from '../../../fave/updateFaveElements';
+import { AlbumRating } from '../../../ratings/albumRating/albumRating';
+import { updateRatingElements } from '../../../ratings/updateRatings';
+import { isPlaylistItemNew } from '../../isPlaylistItemNew';
+import { SearchList } from '../../searchList/searchList';
+
+import './albumList.css';
 
 type AlbumListItem = components['schemas']['all_albums_paginated']['data'][number] & {
   nameSearchable: string;
@@ -103,61 +108,58 @@ class AlbumList extends SearchList<AlbumListItem> {
   };
 
   #onAlbumDiff = (payload: components['schemas']['album_diff']): void => {
-    const toUpsert: AlbumListItem[] = [];
     payload.forEach((albumDiff) => {
       const listItem = this.itemById.get(albumDiff.id);
       if (listItem) {
-        toUpsert.push({
-          ...listItem,
-          cool: albumDiff.cool,
-          cool_lowest: albumDiff.cool_lowest,
-          newest_song_time: albumDiff.newest_song_time,
-        });
+        listItem.cool = albumDiff.cool;
+        listItem.cool_lowest = albumDiff.cool_lowest;
+        listItem.newest_song_time = albumDiff.newest_song_time;
+        const renderedItem = this.renderElements.get(listItem.id);
+        if (renderedItem) {
+          this.renderItemUpdate(listItem, renderedItem.el);
+        }
       }
     });
-    this.upsertItems(toUpsert);
   };
 
   updateRating = (payload: components['schemas']['rate_result']): void => {
-    const toUpsert: AlbumListItem[] = [];
     payload.updated_album_ratings.forEach((albumRating) => {
       const listItem = this.itemById.get(albumRating.id);
       if (listItem) {
-        toUpsert.push({
-          ...listItem,
-          rating_complete: albumRating.rating_complete,
-          rating_user: albumRating.rating_user,
-        });
+        listItem.rating_complete = albumRating.rating_complete;
+        listItem.rating_user = albumRating.rating_user;
       }
     });
-    this.upsertItems(toUpsert);
+    updateRatingElements(payload, this.template.listContents);
   };
 
   updateFave = (payload: components['schemas']['fave_album_result']): void => {
     const listItem = this.itemById.get(payload.id);
     if (listItem) {
-      this.upsertItems([
-        {
-          ...listItem,
-          fave: payload.fave,
-        },
-      ]);
+      listItem.fave = payload.fave;
     }
+    updateFaveElements('album-fave', payload, this.template.listContents);
   };
 
   renderItem = (item: AlbumListItem): HTMLElement => {
     const element = document.createElement('div');
-    element.classList.add('item');
+    element.classList.add('album-list-item');
     if (isPlaylistItemNew(item.newest_song_time)) {
-      element.classList.add('has_new');
+      element.classList.add('album-list-item--has-new');
     }
 
-    const span = document.createElement('span');
-    span.className = 'name';
-    span.textContent = item.name;
-    element.appendChild(span);
+    const fave = AlbumFave.create(item.id, item, element);
+    fave.classList.add('album-list-item-fave');
+    element.appendChild(fave);
 
-    element.appendChild(AlbumFave.create(item.id, item, element));
+    const name = document.createElement('div');
+    name.className = 'album-list-item-name';
+    name.textContent = item.name;
+    element.appendChild(name);
+
+    const rating = AlbumRating.create(item.id, item);
+    rating.classList.add('album-list-item-rating');
+    element.appendChild(rating);
 
     this.renderItemUpdate(item, element);
 
@@ -165,40 +167,10 @@ class AlbumList extends SearchList<AlbumListItem> {
   };
 
   renderItemUpdate = (item: AlbumListItem, element: HTMLElement): void => {
-    // If you look above at renderItem, faveEl is the first appended child of the div.
-    const faveEl = element.firstChild as HTMLElement;
-
-    faveEl.classList.remove('fave-clicked');
-    if (item.fave) {
-      element.classList.add('album-fave-highlight');
-      faveEl.classList.add('is-fave');
-    } else {
-      element.classList.remove('album-fave-highlight');
-      faveEl.classList.remove('is-fave');
-    }
-
     if (item.cool && item.cool_lowest > getServerTime()) {
-      element.classList.add('cool');
+      element.classList.add('album-list-item--cool');
     } else {
-      element.classList.remove('cool');
-    }
-
-    if (item.rating_complete) {
-      element.classList.remove('rating-incomplete');
-    } else {
-      element.classList.add('rating-incomplete');
-    }
-
-    if (item.rating_user) {
-      element.classList.add('rating-user');
-      element.style.backgroundPosition = `right ${-(Math.round(Math.round(item.rating_user * 10) / 2) * 28) + 6}px`;
-    } else {
-      element.classList.remove('rating-user');
-      if (preferences.store.hideGlobalRatings || !item.rating) {
-        element.style.backgroundPosition = 'right 6px';
-      } else {
-        element.style.backgroundPosition = `right ${-(Math.round(Math.round(item.rating * 10) / 2) * 28) + 6}px`;
-      }
+      element.classList.remove('album-list-item--cool');
     }
   };
 

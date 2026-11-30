@@ -1,0 +1,35 @@
+.album-list-item--cool {
+  background: var(--item-cooldown-background);
+
+  &:hover {
+    background: var(--item-cooldown-hover-background);
+    border-color: var(--item-cooldown-hover-border);
+  }
+}
+
+.album-list-item {
+  display: flex;
+  align-items: center;
+}
+
+.album-list-item-name {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.album-list-item-rating {
+  flex: 0 0 auto;
+  width: var(--rating-width);
+}
+
+.album-list-item-fave {
+  flex: 0 0 auto;
+  width: var(--fave-width);
+}
+
+/* .album-list-item-has-new {
+
+} */

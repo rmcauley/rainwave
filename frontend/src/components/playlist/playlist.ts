@@ -2,7 +2,7 @@ import { preferences } from '../../preferences/preferences';
 import { navigateTo } from '../../router/navigateTo';
 import { router, type Routes } from '../../router/router';
 import { Panel } from '../panel/panel';
-import { AlbumList } from './lists/albumList';
+import { AlbumList } from './lists/albumList/albumList';
 import { ArtistList } from './lists/artistList';
 import { GroupList } from './lists/groupList';
 import { RequestLineList } from './lists/requestLineList';
