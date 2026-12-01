@@ -1,3 +1,4 @@
+import { isCurrentlyPowerUserMode } from '../../helpers/viewportSizeAndLayout';
 import { preferences } from '../../preferences/preferences';
 import { navigateTo } from '../../router/navigateTo';
 import { router, type Routes } from '../../router/router';
@@ -121,6 +122,10 @@ class Playlist extends Panel {
   // KEY NAV ***********************************
 
   private shouldProcessKeyboardEvent = (evt: KeyboardEvent): boolean => {
+    if (!isCurrentlyPowerUserMode()) {
+      return false;
+    }
+
     if (evt.ctrlKey || evt.altKey || evt.metaKey) {
       return false;
     }

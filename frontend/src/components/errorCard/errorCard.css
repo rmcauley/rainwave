@@ -1,0 +1,12 @@
+.error-card {
+  position: fixed;
+  z-index: 1;
+  width: 100%;
+}
+
+.error-card-contents {
+  border: solid 1px var(--error-border);
+  background: var(--error-background);
+  padding: 16px;
+  margin: 16px;
+}

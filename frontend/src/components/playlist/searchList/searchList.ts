@@ -1,7 +1,8 @@
 import { removeElement } from '../../../helpers/removeElement.js';
 import { isCurrentlyPowerUserMode } from '../../../helpers/viewportSizeAndLayout.js';
 import { makeSearchableString } from '../../../language/get-searchable-name.js';
-import { preferences } from '../../../preferences/preferences.js';
+import { $l } from '../../../language/index.js';
+import { errorCard } from '../../errorCard/errorCard.js';
 import { searchListTemplate } from './searchList.template.js';
 
 type SearchListItem = {
@@ -45,9 +46,7 @@ abstract class SearchList<T extends SearchListItem> {
     this.element = this.template.$root;
 
     this.template.searchCancelButton.addEventListener('click', this.onSearchCancelClick);
-    if (!preferences.store.powerUserMode) {
-      this.template.searchBox.addEventListener('input', this.onSearchInput);
-    }
+    this.template.searchBox.addEventListener('input', this.onSearchInput);
     this.template.list.addEventListener('scroll', this.onScroll, { passive: true });
 
     window.addEventListener('resize', this.onResize, { passive: true });
@@ -109,9 +108,9 @@ abstract class SearchList<T extends SearchListItem> {
     }
   };
 
-  protected showApiError = (_apiError: unknown): void => {
-    // TODO: show api error
-    // TODO: lock component
+  protected showApiError = (apiError: unknown): void => {
+    this.template.list.insertBefore(errorCard(apiError), this.template.list.firstChild);
+    this.template.listContents.style.opacity = '0.6';
   };
 
   private redraw = (): void => {
@@ -120,9 +119,7 @@ abstract class SearchList<T extends SearchListItem> {
     }
     const fullHeight = this.itemHeight * this.visibleItems.length;
     if (fullHeight !== this.fullHeight) {
-      // TODO: this needs to go on 1st paint somewhere
       this.visibleHeight = this.template.list.offsetHeight;
-      // this needs to stay here
       this.template.stretcher.style.height = `${fullHeight}px`;
     }
 
@@ -184,6 +181,8 @@ abstract class SearchList<T extends SearchListItem> {
     if (this.onLoadOpenItemId) {
       this.setOpenItem(this.onLoadOpenItemId);
     }
+    this.doSearchbarStyle();
+    this.template.searchBox.placeholder = $l('Filter...');
   };
 
   protected abstract renderItem(item: T): HTMLElement;
@@ -198,7 +197,7 @@ abstract class SearchList<T extends SearchListItem> {
       return;
     }
     const visibleHighlightedElement = this.renderElements.get(keyNavCurrentItem.id);
-    visibleHighlightedElement?.el.classList.remove('hover');
+    visibleHighlightedElement?.el.classList.remove('search-list-item--hover');
   };
 
   private keyNavSetCurrentItem = (newKeyNavItem: T | undefined): void => {
@@ -219,7 +218,7 @@ abstract class SearchList<T extends SearchListItem> {
     this.keyNavItemBeforeSearch = undefined;
     this.keyNavCurrentItem = newKeyNavItem;
     const visibleElement = this.renderElements.get(newKeyNavItem.id);
-    visibleElement?.el.classList.add('hover');
+    visibleElement?.el.classList.add('search-list-item--hover');
     this.scrollTo(newKeyNavItem);
   };
 
@@ -322,7 +321,7 @@ abstract class SearchList<T extends SearchListItem> {
       return;
     }
 
-    const useSearchString = makeSearchableString(this.searchString);
+    const useSearchString = makeSearchableString(newValue);
 
     if (!useSearchString) {
       this.clearSearch();
@@ -364,8 +363,8 @@ abstract class SearchList<T extends SearchListItem> {
   };
 
   clearSearch = (): void => {
+    this.visibleItems = this.items;
     this.searchString = '';
-
     this.template.searchBox.value = '';
     this.doSearchbarStyle();
 
@@ -393,22 +392,18 @@ abstract class SearchList<T extends SearchListItem> {
 
   private doSearchbarStyle = (): void => {
     if (this.searchString && this.visibleItems.length === 0) {
-      this.template.searchBox.classList.add('error');
-      this.template.boxContainer.classList.add('search-error');
+      this.template.boxContainer.classList.add('search-list-search-box-container--error');
     } else {
-      this.template.searchBox.classList.remove('error');
-      this.template.boxContainer.classList.remove('search-error');
+      this.template.boxContainer.classList.remove('search-list-search-box-container--error');
     }
 
     if (this.searchString.length > 0) {
-      if (!isCurrentlyPowerUserMode()) {
+      if (isCurrentlyPowerUserMode()) {
         this.template.searchBox.value = this.searchString;
       }
-      this.template.searchBox.classList.add('active');
-      this.template.boxContainer.classList.add('active');
+      this.template.boxContainer.classList.add('search-list-search-box-container--searching');
     } else {
-      this.template.searchBox.classList.remove('active');
-      this.template.boxContainer.classList.remove('active');
+      this.template.boxContainer.classList.remove('search-list-search-box-container--searching');
     }
 
     this.doSearchMessage();

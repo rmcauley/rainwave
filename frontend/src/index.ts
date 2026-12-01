@@ -18,10 +18,10 @@ function rainwaveInit(): void {
     apiKey: window.BOOTSTRAP.user.api_key,
     sid: window.BOOTSTRAP.user.sid,
     userId: window.BOOTSTRAP.user.id,
-    debug: (...data) => {
-      // oxlint-disable-next-line no-console typescript/no-unsafe-argument
-      console.log(...data);
-    },
+    // debug: (...data) => {
+    //   // oxlint-disable-next-line no-console typescript/no-unsafe-argument
+    //   console.log(...data);
+    // },
   });
 
   api.startWebSocketSync().catch((_err: unknown) => {

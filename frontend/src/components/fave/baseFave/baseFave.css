@@ -1,0 +1,4 @@
+.fave {
+  width: var(--fave-width);
+  height: var(--fave-width);
+}
