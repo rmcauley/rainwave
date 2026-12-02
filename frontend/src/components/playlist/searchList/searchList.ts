@@ -316,6 +316,13 @@ abstract class SearchList<T extends SearchListItem> {
 
   // SEARCHING ****************************
 
+  getSearchFilteredItems = (
+    list: typeof this.visibleItems,
+    searchString: string,
+  ): typeof this.visibleItems => {
+    return list.filter((item) => item.nameSearchable.includes(searchString));
+  };
+
   private doSearch = (newValue: string): void => {
     if (newValue === this.searchString) {
       return;
@@ -350,9 +357,7 @@ abstract class SearchList<T extends SearchListItem> {
 
     this.searchString = newValue;
 
-    this.visibleItems = filteredList.filter((item) =>
-      item.nameSearchable.includes(useSearchString),
-    );
+    this.visibleItems = this.getSearchFilteredItems(filteredList, useSearchString);
     const scrollToItem = this.visibleItems[0];
 
     this.doSearchbarStyle();
