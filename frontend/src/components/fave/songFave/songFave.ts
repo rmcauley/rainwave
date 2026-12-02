@@ -1,4 +1,5 @@
 import { api } from '../../../rainwaveApi/api';
+import type { operations } from '../../../rainwaveApi/rainwave-openapi';
 import type { FaveableObject } from '../baseFave/baseFave';
 import { BaseFave } from '../baseFave/baseFave';
 
@@ -9,7 +10,10 @@ class SongFave extends BaseFave {
     return el;
   }
 
-  async doFaveApiCall(itemId: number, setTo: boolean): Promise<unknown> {
+  async doFaveApiCall(
+    itemId: number,
+    setTo: boolean,
+  ): Promise<operations['faveSong']['responses']['default']['content']['application/json']> {
     return api.fetch('fave_song', { fave: setTo, song_id: itemId });
   }
 }

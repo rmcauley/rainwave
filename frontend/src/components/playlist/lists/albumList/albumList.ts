@@ -5,8 +5,10 @@ import { api } from '../../../../rainwaveApi/api';
 import type { components } from '../../../../rainwaveApi/rainwave-openapi';
 import { navigateTo } from '../../../../router/navigateTo';
 import { AlbumFave } from '../../../fave/albumFave/albumFave';
+import { FakeFave } from '../../../fave/fakeFave/fakeFave';
 import { updateFaveElements } from '../../../fave/updateFaveElements';
 import { AlbumRating } from '../../../ratings/albumRating/albumRating';
+import { FakeRating } from '../../../ratings/fakeRating/fakeRating';
 import { updateRatingElements } from '../../../ratings/updateRatings';
 import { isPlaylistItemNew } from '../../isPlaylistItemNew';
 import { SearchList } from '../../searchList/searchList';
@@ -18,8 +20,14 @@ type AlbumListItem = components['schemas']['all_albums_paginated']['data'][numbe
 };
 
 class AlbumList extends SearchList<AlbumListItem> {
+  private filterToFave: boolean;
+  private filterToRating: number | null;
+
   constructor() {
     super();
+    this.filterToFave = true;
+    this.filterToRating = null;
+
     this.template.list.classList.add('album-list-core');
 
     preferences.addEventListener('playlistAvailableFirst', this.prefsUpdate);
@@ -32,6 +40,16 @@ class AlbumList extends SearchList<AlbumListItem> {
     api.addEventListener('album_diff', this.#onAlbumDiff);
     api.addEventListener('fave_album_result', this.updateFave);
     api.addEventListener('rate_result', this.updateRating);
+
+    const faveFilter = FakeFave.create((setTo) => {
+      this.filterToFave = setTo;
+    });
+    this.template.boxContainer.insertBefore(faveFilter, this.template.searchBox);
+
+    const ratingFilter = FakeRating.create((newRating) => {
+      this.filterToRating = newRating;
+    });
+    this.template.boxContainer.insertBefore(ratingFilter, this.template.searchCancelButton);
   }
 
   sortItems = (): void => {

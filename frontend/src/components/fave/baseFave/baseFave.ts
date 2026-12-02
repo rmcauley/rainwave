@@ -18,7 +18,11 @@ abstract class BaseFave extends HTMLElement {
     this.setAttribute('fave', value ? 'true' : 'false');
   }
 
-  render(itemId: number, itemObject: FaveableObject, faveHighlightElement: HTMLElement): void {
+  render(
+    itemId: number,
+    itemObject: FaveableObject,
+    faveHighlightElement: HTMLElement | undefined,
+  ): void {
     this.dataset.itemId = itemId.toString();
     this.classList.add('fave');
     this.appendChild(svgIcon('#rw-fave-empty'));
@@ -58,6 +62,8 @@ abstract class BaseFave extends HTMLElement {
     }
     this.classList.add('fave--clicked');
     this.doFaveApiCall(itemId, !this.fave)
+      // There is no need to handle the `then` case in here - the updateFaveElements.ts
+      // function will handle flipping this element to the correct value.
       .catch((err: unknown) => {
         showErrorTooltip(err, this);
       })

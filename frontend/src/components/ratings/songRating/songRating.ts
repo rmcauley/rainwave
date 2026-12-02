@@ -8,23 +8,18 @@ import { BaseRating } from '../baseRating/baseRating';
 import { startTouchRating } from '../touchRating/touchRating';
 import { getPreciseRatingFromMouse, getRatingFromMouse } from './getRatingFromMouse';
 
-class SongRating extends BaseRating {
-  static create(itemId: number, ratingObject: RatableObject): SongRating {
-    const element = document.createElement('song-rating');
-    element.render(itemId, ratingObject);
-
+abstract class BaseSongRating extends BaseRating {
+  addRatingEventListeners = (): void => {
     if (api.user.id > 1) {
       if (hasTouchInput) {
-        element.addEventListener('pointerdown', element.onRatingPointerDown);
+        this.addEventListener('pointerdown', this.onRatingPointerDown);
       }
 
-      element.addEventListener('click', element.onRatingClick);
-      element.addEventListener('mousemove', element.onRatingMouseMove);
-      element.addEventListener('mouseleave', element.onRatingMouseLeave);
+      this.addEventListener('click', this.onRatingClick);
+      this.addEventListener('mousemove', this.onRatingMouseMove);
+      this.addEventListener('mouseleave', this.onRatingMouseLeave);
     }
-
-    return element;
-  }
+  };
 
   onRatingError = (confirmElement: HTMLElement): void => {
     confirmElement.textContent = '!';
@@ -98,6 +93,15 @@ class SongRating extends BaseRating {
   };
 }
 
+class SongRating extends BaseSongRating {
+  static create(itemId: number, ratingObject: RatableObject): SongRating {
+    const element = document.createElement('song-rating');
+    element.render(itemId, ratingObject);
+    element.addRatingEventListeners();
+    return element;
+  }
+}
+
 customElements.define('song-rating', SongRating);
 
 declare global {
@@ -106,4 +110,4 @@ declare global {
   }
 }
 
-export { SongRating };
+export { BaseSongRating, SongRating };
