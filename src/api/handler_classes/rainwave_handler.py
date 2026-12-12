@@ -7,7 +7,7 @@ import traceback
 from typing import Any, Type, TypedDict, cast
 from urllib.parse import urlencode
 
-import orjson
+import fastsimdjson
 import pydantic
 from tornado import httputil
 from tornado.web import Application, HTTPError, RequestHandler
@@ -318,7 +318,7 @@ class RainwaveHandler(RequestHandler, ABC):
             "exectime": int(exectime),
             "time": int(timestamp()),
         }
-        self.write(orjson.dumps(self.response))
+        self.write(fastsimdjson.dumpb(self.response))
 
     def write_error(self, status_code: int, **kwargs: Any) -> None:
         if (
@@ -326,7 +326,7 @@ class RainwaveHandler(RequestHandler, ABC):
             or self.content_type == "text/javascript"
         ):
             self.write(
-                orjson.dumps(self.get_json_error_response(status_code, **kwargs))
+                fastsimdjson.dumpb(self.get_json_error_response(status_code, **kwargs))
             )
         else:
             self._write_error_html(status_code, **kwargs)

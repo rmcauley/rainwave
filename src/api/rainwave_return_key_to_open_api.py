@@ -78,6 +78,7 @@ class RainwaveResponse(TypedDict, total=False):
     power_hours: rainwave_typeddicts.PowerHours
     playback_history: rainwave_typeddicts.PlaybackHistory
     rate_result: rainwave_typeddicts.RateResult
+    ratings_export: rainwave_typeddicts.RatingsExport
     redownload_m3u: rainwave_typeddicts.RedownloadM3u
     relays: rainwave_typeddicts.Relays
     request_favorited_songs_result: rainwave_typeddicts.RequestFavoritedSongsResult
@@ -154,6 +155,7 @@ RainwaveResponseKey = Literal[
     "playback_history",
     "power_hours",
     "rate_result",
+    "ratings_export",
     "redownload_m3u",
     "relays",
     "request_favorited_songs_result",

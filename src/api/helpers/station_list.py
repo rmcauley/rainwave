@@ -1,4 +1,4 @@
-import orjson
+import fastsimdjson
 
 from api import rainwave_typeddicts
 from common import config
@@ -17,4 +17,4 @@ for station_id, station in config.stations.items():
     station_mounts[station["stream_filename"] + ".mp3"] = station_id
     station_mounts[station["stream_filename"] + ".ogg"] = station_id
 
-station_list_json = orjson.dumps(station_list)
+station_list_json = fastsimdjson.dumpb(station_list)

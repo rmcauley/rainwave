@@ -2,7 +2,7 @@ import re
 from typing import cast
 import urllib.parse
 
-import orjson
+import fastsimdjson
 
 from api.exceptions import APIException
 from api.handler_classes.rainwave_handler import RainwaveHandler
@@ -73,13 +73,13 @@ class Bootstrap(RainwaveHandler):
         self.set_header("Content-Type", "text/javascript")
         self.write("var BOOTSTRAP=")
         await self._make_payload()
-        self.write(orjson.dumps(self.response))
+        self.write(fastsimdjson.dumpb(self.response))
         self.write(";if(window.rainwaveInit){window.rainwaveInit();}")
 
     async def post(self):
         self.set_header("Content-Type", "application/json")
         await self._make_payload()
-        self.write(orjson.dumps(self.response))
+        self.write(fastsimdjson.dumpb(self.response))
 
     async def _make_payload(self):
         try:

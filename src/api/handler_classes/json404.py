@@ -1,4 +1,4 @@
-import orjson
+import fastsimdjson
 from tornado.web import RequestHandler
 
 
@@ -9,6 +9,6 @@ class Error404Handler(RequestHandler):
     def post(self) -> None:
         self.set_status(404)
         self.write(
-            orjson.dumps({"error": {"tl_key": "http_404", "text": "404 Not Found"}})
+            fastsimdjson.dumpb({"error": {"tl_key": "http_404", "text": "404 Not Found"}})
         )
         self.finish()

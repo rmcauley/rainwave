@@ -1,6 +1,6 @@
 import time
 
-import orjson
+import fastsimdjson
 import datetime
 from typing import Any, cast
 import numbers
@@ -202,7 +202,7 @@ class WebsocketEndpoint(RainwaveWebsocketHandler):
 
     async def on_message(self, message: str | bytes) -> None:
         try:
-            parsed_json = orjson.loads(message)
+            parsed_json = fastsimdjson.loads(message)
         except:
             self.write_rainwave_response(
                 {

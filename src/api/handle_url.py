@@ -40,9 +40,11 @@ class handle_url:
         global api_endpoints
 
         if issubclass(cls, RainwaveHandler) and inspect.isabstract(cls):
+            missing = sorted(cls.__abstractmethods__)
             raise TypeError(
                 f"{cls.__module__}.{cls.__name__} is abstract; "
-                + "missing required implementations such as return_name"
+                + "missing required implementations: "
+                + ", ".join(missing)
             )
 
         if test_mode_only and not config.developer_mode:

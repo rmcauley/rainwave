@@ -1,4 +1,4 @@
-import orjson
+import fastsimdjson
 import typing
 
 from api.websocket.live_voting.live_voting import (
@@ -12,7 +12,7 @@ from common.zeromq import zeromq
 async def websocket_on_zmq(messages: list[typing.Any]) -> None:
     for message in messages:
         try:
-            message = orjson.loads(message)
+            message = fastsimdjson.loads(message)
         except Exception as e:
             log.exception("zeromq", "Error decoding ZeroMQ message.", e)
             return

@@ -1,6 +1,6 @@
 from typing import Any, cast
 
-import orjson
+import fastsimdjson
 
 from api.handler_classes.api_handler import APIHandler
 from api import rainwave_typeddicts
@@ -93,7 +93,7 @@ class PlaybackHistoryHTML(PlaybackHistory):
     def pretty_print_row_special(self, row: dict[str, Any]) -> None:
         self.write("<td>")
         typed_row = cast(rainwave_typeddicts.PlaybackHistoryEntry, row)
-        artists = orjson.loads(typed_row["artist_parseable"])
+        artists = fastsimdjson.loads(typed_row["artist_parseable"])
         for artist in artists:
             self.write("%s" % artist["name"])
             if artist != artists[-1]:

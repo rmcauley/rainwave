@@ -4836,7 +4836,7 @@
         "type": "array",
         "items": {
           "type": "object",
-          "required": ["rating_user", "song_id", "song_title", "album_name"],
+          "required": ["rating_user", "song_id", "song_title", "album_name", "song_fave"],
           "properties": {
             "rating_user": {
               "type": "number"
@@ -4849,6 +4849,9 @@
             },
             "album_name": {
               "type": "string"
+            },
+            "song_fave": {
+              "type": "boolean"
             }
           }
         }

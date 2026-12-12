@@ -1,4 +1,4 @@
-import orjson as json
+import fastsimdjson
 
 import tornado.web
 
@@ -65,9 +65,9 @@ class LocaleMissingLines(HtmlHandler):
 
         self.write("<div class='json'>")
         self.write(
-            json.dumps(
+            fastsimdjson.dumpb(
                 translations[request_locale].missing,
-                option=json.OPT_SORT_KEYS | json.OPT_INDENT_2,
+                option=fastsimdjson.OPT_SORT_KEYS | fastsimdjson.OPT_INDENT_2,
             ).decode()
         )
         self.write("</div>")

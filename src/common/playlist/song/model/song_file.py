@@ -1,4 +1,4 @@
-import orjson
+import fastsimdjson
 import os
 from psycopg import sql
 from typing import TypedDict
@@ -99,7 +99,7 @@ class SongFile:
 
         to_upsert: SongUpdateDict = {
             "album_id": album.id,
-            "song_artist_parseable": orjson.dumps(artist_parseable).decode("utf-8"),
+            "song_artist_parseable": fastsimdjson.dumpb(artist_parseable).decode("utf-8"),
             "song_artist_tag": tags.artist,
             "song_file_mtime": int(os.stat(self.filename)[8]),
             "song_filename": self.filename,

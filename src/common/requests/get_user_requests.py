@@ -1,6 +1,6 @@
 from typing import TypedDict, cast
 
-import orjson
+import fastsimdjson
 
 from api import rainwave_typeddicts
 from common.db.cursor import RainwaveCursor
@@ -130,7 +130,7 @@ def user_requests_to_api(
             "albums": [album],
             "artists": [
                 {"id": artist["name"], "name": artist["name"]}
-                for artist in orjson.loads(song_request["artist_parseable"])
+                for artist in fastsimdjson.loads(song_request["artist_parseable"])
             ],
             "cool": song_request["cool"],
             "cool_end": song_request["cool_end"],

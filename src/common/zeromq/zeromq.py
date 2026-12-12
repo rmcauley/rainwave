@@ -1,4 +1,4 @@
-import orjson
+import fastsimdjson
 import zmq
 from zmq.eventloop.zmqstream import ZMQStream
 from typing import Any, Callable
@@ -50,7 +50,7 @@ def publish(dct: dict[str, Any]) -> None:
     pub = _get_pub()
     if not pub:
         raise APIException("internal_error", status_code=500)
-    pub.send_string(orjson.dumps(dct).decode("utf-8"))
+    pub.send_string(fastsimdjson.dumpb(dct).decode("utf-8"))
 
 
 def run_proxy() -> None:

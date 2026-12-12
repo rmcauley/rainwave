@@ -10,7 +10,6 @@ dependencies = [
   "babel==2.18.0",
   "bcrypt==5.0.0",
   "mutagen==1.48.1",
-  "orjson==3.13.0",
   "pillow==13.0.0",
   "psycopg-pool==3.3.3",
   "psycopg[binary]==3.3.6",
@@ -24,6 +23,7 @@ dependencies = [
   "tornado==6.6.0",
   "types-pytz==2026.5.0.20261006",
   "types-requests==2.33.0.20261006",
+  "fastsimdjson==2.1.1",
 ]
 
 [build-system]

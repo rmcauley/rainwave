@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 from urllib.parse import urlparse
 
 from aiohttp import WebSocketError
-import orjson
+import fastsimdjson
 from tornado.websocket import WebSocketClosedError, WebSocketHandler
 
 from api.helpers.rating_preload import RatingPreload
@@ -25,7 +25,7 @@ class RainwaveWebsocketHandler(WebSocketHandler, ABC):
         raise NotImplementedError
 
     def write_rainwave_response(self, data: RainwaveResponse) -> None:
-        message = orjson.dumps(data)
+        message = fastsimdjson.dumpb(data)
         try:
             self.write_message(message)
         except WebSocketClosedError:
@@ -38,7 +38,7 @@ class RainwaveWebsocketHandler(WebSocketHandler, ABC):
             self.close()
 
     async def write_rainwave_response_async(self, data: RainwaveResponse) -> None:
-        message = orjson.dumps(data)
+        message = fastsimdjson.dumpb(data)
         try:
             await self.write_message(message)
         except WebSocketClosedError:

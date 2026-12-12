@@ -4,7 +4,7 @@ import os
 from typing import Any, Callable, cast
 from unittest.mock import AsyncMock, patch
 
-import orjson
+import fastsimdjson
 from tornado.httpclient import HTTPRequest, HTTPResponse
 from tornado.testing import gen_test  # pyright: ignore[reportUnknownVariableType]
 from tornado.websocket import WebSocketClientConnection, websocket_connect
@@ -358,7 +358,7 @@ class TestWebsocket(RequestClassesTestCase):
             + "handle_live_voting_updated_message",
             new_callable=AsyncMock,
         ) as handle_live_voting_updated_message:
-            await websocket_on_zmq([orjson.dumps(payload)])
+            await websocket_on_zmq([fastsimdjson.dumpb(payload)])
 
         handle_live_voting_updated_message.assert_awaited_once_with(payload)
 

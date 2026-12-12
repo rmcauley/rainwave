@@ -1,4 +1,4 @@
-import orjson
+import fastsimdjson
 import os
 from typing import TypedDict, cast
 
@@ -119,7 +119,7 @@ class SongOnStation:
 
     def get_artists_from_parseable(self) -> list[ArtistParseable]:
         artist_parseable = self.data["song_artist_parseable"] or "[]"
-        return orjson.loads(artist_parseable)
+        return fastsimdjson.loads(artist_parseable)
 
     async def start_cooldown(self, cursor: RainwaveCursor) -> None:
         cool_time = cooldown_config[self.sid]["max_song_cool"]

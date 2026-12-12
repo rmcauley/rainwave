@@ -1,4 +1,4 @@
-import orjson
+import fastsimdjson
 
 from api.handle_url import handle_url
 from api.handler_classes.html_handler import HtmlHandler
@@ -47,7 +47,7 @@ class DebugAuth(HtmlHandler):
 
             if self.optional_user:
                 self.write("<pre>")
-                self.write(orjson.dumps(self.optional_user.private_data))
+                self.write(fastsimdjson.dumpb(self.optional_user.private_data))
                 self.write("</pre>")
 
             self.write(self.render_string("basic_footer.html"))

@@ -1,6 +1,6 @@
 from pathlib import Path
 
-import orjson
+import fastsimdjson
 import tornado.escape
 
 from .locale_types import RainwaveTranslationFile, RainwaveTranslationFileModel
@@ -15,7 +15,7 @@ BASE_TRANSLATION_FILENAME = "en_MAIN.json"
 def get_translation_file(filename: str) -> RainwaveTranslationFile:
     with (LANG_DIR / filename).open("r", encoding="utf-8") as raw_file:
         translation_file = RainwaveTranslationFileModel.model_validate(
-            orjson.loads(raw_file.read())
+            fastsimdjson.loads(raw_file.read())
         )
     return translation_file.root
 
