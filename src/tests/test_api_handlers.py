@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, Mock, patch
 
 import pydantic
 from psycopg import OperationalError
-from tornado.httputil import HTTPServerRequest
+from tornado.httputil import HTTPServerRequest, RequestStartLine
 from tornado.web import Application
 from tornado.web import HTTPError
 
@@ -250,7 +250,7 @@ def test_write_output_and_pretty_print_sort_keys() -> None:
 
 def test_rainwave_handler_init_and_prepare_websocket_branches() -> None:
     app = Application()
-    request = HTTPServerRequest(method="GET", uri="/")
+    request = HTTPServerRequest(start_line=RequestStartLine("GET", "/", "HTTP/1.0"))
     request.connection = Mock()
     request.connection.set_close_callback = Mock()
     locale = _DummyLocale()
@@ -276,7 +276,7 @@ def test_rainwave_handler_init_and_prepare_websocket_branches() -> None:
     assert handler.websocket_uuid == "abc"
     assert handler.sid == 4
 
-    request = HTTPServerRequest(method="GET", uri="/")
+    request = HTTPServerRequest(start_line=RequestStartLine("GET", "/", "HTTP/1.0"))
     request.connection = Mock()
     request.connection.set_close_callback = Mock()
     missing_sid_handler = _DummyAPIHandler(

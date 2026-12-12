@@ -713,6 +713,7 @@ def test_process_album_art_success_and_error_paths() -> None:
         def __init__(self) -> None:
             self.mode = "RGBA"
             self.size = (800, 300)
+            self.format = "PNG"
 
         def convert(self, mode: str) -> "FakeImage":
             self.mode = mode
@@ -721,7 +722,7 @@ def test_process_album_art_success_and_error_paths() -> None:
         def thumbnail(self, size: tuple[int, int], resample: object) -> None:
             self.size = (640, 240)
 
-        def save(self, path: str) -> None:
+        def save(self, path: str, format: str | None = None) -> None:
             self.saved_path = path
 
         def __enter__(self) -> "FakeImage":
@@ -753,8 +754,9 @@ def test_process_album_art_success_and_error_paths() -> None:
         def __init__(self) -> None:
             self.mode = "RGB"
             self.size = (320, 320)
+            self.format = "PNG"
 
-        def save(self, path: str) -> None:
+        def save(self, path: str, format: str | None = None) -> None:
             self.saved_path = path
 
         def __enter__(self) -> "SmallRgbImage":

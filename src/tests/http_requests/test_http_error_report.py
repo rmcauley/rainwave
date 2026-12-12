@@ -12,6 +12,7 @@ class TestErrorReport(RequestClassesTestCase):
             "key": SITE_ADMIN_API_KEY,
             "name": "TestError",
             "message": "Something went wrong",
+            "cause": "Something went wrong",
             "stack": "stack trace",
             "location": "http://localhost/",
             "user_agent": "pytest",

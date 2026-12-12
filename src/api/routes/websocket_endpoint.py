@@ -318,7 +318,9 @@ class WebsocketEndpoint(RainwaveWebsocketHandler):
 
         # Twisting types a little to get an Tornado API handler to behave in our
         # little dual HTTP API-or-Websocket world.
-        request = httputil.HTTPServerRequest(method="POST", uri=message["action"])
+        request = httputil.HTTPServerRequest(
+            start_line=httputil.RequestStartLine("POST", message["action"], "HTTP/1.0")
+        )
         request.connection = cast(HTTPConnection, _WebsocketApiConnectionBridge())
 
         endpoint = endpoint_class(
