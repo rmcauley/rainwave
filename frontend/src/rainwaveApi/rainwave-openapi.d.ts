@@ -1711,6 +1711,7 @@ export interface components {
       song_id: number;
       song_title: string;
       album_name: string;
+      song_fave: boolean;
     }[];
     /** @description This API event occurs when a user who is logged in tunes in without using their listener key. This prompts them to tune in again in order to obtain the correct M3U. */
     redownload_m3u: {

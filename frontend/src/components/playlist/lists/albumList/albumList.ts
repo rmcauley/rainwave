@@ -101,6 +101,22 @@ class AlbumList extends SearchList<AlbumListItem> {
     });
   };
 
+  getSearchFilteredItems = (
+    list: typeof this.visibleItems,
+    searchString: string,
+  ): typeof this.visibleItems => {
+    return list.filter((item) => {
+      let keep = true;
+      if (this.filterToRating && (!item.rating_user || this.filterToRating > item.rating_user)) {
+        keep = false;
+      }
+      if (keep && this.filterToFave !== undefined) {
+        keep = this.filterToFave === item.fave;
+      }
+      return keep && item.nameSearchable.includes(searchString);
+    });
+  };
+
   prefsUpdate = (): void => {
     if (this.loaded) {
       this.sortItems();

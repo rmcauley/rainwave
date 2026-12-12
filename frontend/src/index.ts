@@ -13,11 +13,16 @@ import './index.css';
 
 window.addEventListener('error', onErrorHandler);
 
+const devApiKey = import.meta.env.DEV ? __DEV_API_KEY__ : '';
+const devUserId = import.meta.env.DEV ? Number(__DEV_USER_ID__) : '';
+
 function rainwaveInit(): void {
+  api.processPayload({ user: window.BOOTSTRAP.user });
+
   api.setOptions({
-    apiKey: window.BOOTSTRAP.user.api_key,
+    apiKey: devApiKey || window.BOOTSTRAP.user.api_key,
     sid: window.BOOTSTRAP.user.sid,
-    userId: window.BOOTSTRAP.user.id,
+    userId: devUserId || window.BOOTSTRAP.user.id,
     // debug: (...data) => {
     //   // oxlint-disable-next-line no-console typescript/no-unsafe-argument
     //   console.log(...data);
@@ -29,7 +34,6 @@ function rainwaveInit(): void {
   });
 
   api.processPayload({ api_info: window.BOOTSTRAP.api_info });
-  api.processPayload({ user: window.BOOTSTRAP.user });
   syncClock(window.BOOTSTRAP.api_info);
 
   updateSiteMode();

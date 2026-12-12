@@ -6,7 +6,6 @@ import { setAlbumArt } from '../albumArt/albumArt';
 import { showErrorTooltip } from '../errorTooltip/errorTooltip';
 import { menuRequestsLabel } from '../menu/menu';
 import { Panel } from '../panel/panel';
-import { panelHeaderTemplate } from '../panelHeader/panelHeader.template';
 import { requestsPanelTemplate } from './requestsPanel.template';
 
 const DRAG_SCROLL_MAX_SPEED_MARGIN_PERCENT = 0.15;
@@ -42,7 +41,7 @@ class RequestsPanel extends Panel {
     this.listPageY = 0;
 
     this.template = requestsPanelTemplate();
-    this.header = panelHeaderTemplate().$root;
+    this.header = document.createElement('div');
     this.template.$root.insertBefore(this.header, this.template.$root.firstChild);
 
     this.template.clearButton.addEventListener('click', this.onClearClick);

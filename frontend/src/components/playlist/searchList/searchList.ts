@@ -21,7 +21,7 @@ abstract class SearchList<T extends SearchListItem> {
   private currentOpenItem: T | undefined;
   private fullHeight = 0;
   private visibleHeight = 0;
-  private itemHeight = 0;
+  protected itemHeight = 0;
   private keyNavCurrentItem: T | undefined;
   private keyNavItemBeforeSearch: T | undefined;
   private onLoadOpenItemId: number | undefined;
