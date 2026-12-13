@@ -107,7 +107,7 @@
   --art-now-playing-size: 100px;
   --simple-art-size: 100px;
   --simple-now-playing-size: 140px;
-  --rating-height: 0.85em;
+  --rating-height: calc(0.75em + 2px);
   --rating-width: 58px;
   --rating-background-size: 1664px var(--rating-height);
   --fave-width: 1em;

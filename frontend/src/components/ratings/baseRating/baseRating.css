@@ -6,7 +6,7 @@
 
 .rating {
   display: flex;
-  align-items: center;
+  align-items: baseline;
 
   &:hover {
     transition: none;
@@ -26,6 +26,7 @@
   transition: --rating var(--transition-duration) var(--transition-timing-function);
   width: var(--rating-width);
   height: var(--rating-height);
+  transform: translateY(1px);
 }
 
 .rating--user {
