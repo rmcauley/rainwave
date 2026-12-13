@@ -1,4 +1,40 @@
 .fave {
   width: var(--fave-width);
   height: var(--fave-width);
+
+  & svg {
+    width: var(--fave-width);
+    height: var(--fave-width);
+  }
+}
+
+.fave-empty {
+  position: absolute;
+  opacity: 0;
+  fill: none;
+  stroke-dasharray: 2;
+  color: var(--fave);
+}
+
+.fave-fill {
+  position: absolute;
+  opacity: 0;
+  fill: var(--fave);
+  color: var(--fave);
+}
+
+.fave--faved .fave-fill {
+  opacity: 1;
+}
+
+.fave--faveable {
+  cursor: pointer;
+}
+
+.fave--faveable:hover .fave-empty {
+  opacity: 1;
+}
+
+.fave--faveable.fave--faved:hover .fave-fill {
+  opacity: 0.3;
 }

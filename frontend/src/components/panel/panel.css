@@ -42,5 +42,7 @@
 }
 
 .panel-header-close-icon {
+  width: 1em;
+  height: 1em;
   padding: 8px;
 }

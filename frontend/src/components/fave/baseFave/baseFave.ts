@@ -25,10 +25,17 @@ abstract class BaseFave extends HTMLElement {
   ): void {
     this.dataset.itemId = itemId.toString();
     this.classList.add('fave');
-    this.appendChild(svgIcon('#rw-fave-empty'));
-    this.appendChild(svgIcon('#rw-fave-fill'));
+
+    const faveEmpty = svgIcon('rw-fave');
+    faveEmpty.classList.add('fave-empty');
+    this.appendChild(faveEmpty);
+
+    const faveFill = svgIcon('rw-fave');
+    faveFill.classList.add('fave-fill');
+    this.appendChild(faveFill);
 
     if (api.user.id > 1) {
+      this.classList.add('fave--faveable');
       this.addEventListener('click', this.onFaveClick);
     }
 

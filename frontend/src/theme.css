@@ -91,12 +91,12 @@
   /* ==========================================
      IMAGES
      ========================================== */
-  --fave-rating: url('/static/images/rating-bar/user-fave.png');
-  --global-hidden-rating: url('/static/images/rating-bar/global-hidden.png');
-  --global-rating: url('/static/images/rating-bar/global.png');
-  --incomplete-rating: url('/static/images/rating-bar/incomplete.png');
+  --fave-rating: url('/static/images/rating-bar-h/user-fave.png');
+  --global-hidden-rating: url('/static/images/rating-bar-h/global-hidden.png');
+  --global-rating: url('/static/images/rating-bar-h/global.png');
+  --incomplete-rating: url('/static/images/rating-bar-h/incomplete.png');
   --touch-rating: url('/static/images/rating-bar/touch.png');
-  --user-rating: url('/static/images/rating-bar/user.png');
+  --user-rating: url('/static/images/rating-bar-h/user.png');
 
   /* ==========================================
      SIZE DEFINITIONS
@@ -107,10 +107,10 @@
   --art-now-playing-size: 100px;
   --simple-art-size: 100px;
   --simple-now-playing-size: 140px;
-  --rating-height: 14px;
+  --rating-height: 0.85em;
   --rating-width: 58px;
-  --rating-background-size: 60px 728px;
-  --fave-width: 20px;
+  --rating-background-size: 1664px var(--rating-height);
+  --fave-width: 1em;
 
   /* ==========================================
      ANIMATION RELATED

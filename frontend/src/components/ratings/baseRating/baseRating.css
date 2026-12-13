@@ -7,18 +7,38 @@
 .rating {
   display: flex;
   align-items: center;
+
+  &:hover {
+    transition: none;
+  }
+}
+
+.rating-number {
+  visibility: hidden;
+  padding-right: 4px;
 }
 
 .rating-bar {
   background-size: var(--rating-background-size);
   background-image: var(--global-rating);
-  background-position: 0 calc(round(var(--rating) * 5, 1) * -28px);
+  background-position: calc(round(var(--rating) * 5, 1) * -64px) 0;
   background-repeat: no-repeat;
   transition: --rating var(--transition-duration) var(--transition-timing-function);
   width: var(--rating-width);
   height: var(--rating-height);
 }
 
-.rating-bar:hover {
-  transition: none;
+.rating--user {
+  .rating-bar {
+    background-image: var(--user-rating);
+  }
+
+  .rating-number {
+    visibility: visible;
+    color: var(--blue);
+  }
+}
+
+.rating-show-incomplete-albums .rating--incomplete .rating-bar {
+  background-image: var(--incomplete-rating);
 }

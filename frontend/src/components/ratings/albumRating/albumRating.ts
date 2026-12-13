@@ -16,9 +16,9 @@ class AlbumRating extends BaseRating {
     this.setAttribute('rating-complete', value ? 'true' : 'false');
 
     if (value) {
-      this.classList.add('rating--complete');
+      this.classList.remove('rating--incomplete');
     } else {
-      this.classList.remove('rating--complete');
+      this.classList.add('rating--incomplete');
     }
   }
 

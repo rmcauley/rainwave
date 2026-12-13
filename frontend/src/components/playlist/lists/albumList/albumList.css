@@ -18,11 +18,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  padding-left: 4px;
+  padding-right: 8px;
 }
 
 .album-list-item-rating {
   flex: 0 0 auto;
-  width: var(--rating-width);
 }
 
 .album-list-item-fave {

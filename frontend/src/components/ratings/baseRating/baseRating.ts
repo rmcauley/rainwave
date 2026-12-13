@@ -89,7 +89,7 @@ abstract class BaseRating extends HTMLElement {
       this.classList.remove('rating--user');
       this.ratingBar.style.setProperty('--rating', (this.globalRating || 0).toString());
       if (this.ratingNumber) {
-        this.ratingNumber.textContent = '';
+        this.ratingNumber.textContent = formatRating(this.globalRating || 0);
       }
     }
   }
