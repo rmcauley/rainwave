@@ -10,7 +10,7 @@ function listenerDetail(
   payload: components['schemas']['listener'],
 ): ReturnType<typeof listenerDetailTemplate>['$root'] {
   const template = listenerDetailTemplate({
-    isSelf: api.user.id === payload.user_id,
+    isSelf: api.userId === payload.user_id,
     listener: payload,
     registrationYear: new Date(payload.regdate * 1000).getFullYear(),
   });

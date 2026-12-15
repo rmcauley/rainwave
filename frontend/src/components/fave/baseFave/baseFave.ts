@@ -1,6 +1,7 @@
 import { svgIcon } from '../../../helpers/svg';
 import { api } from '../../../rainwaveApi/api';
 import { showErrorTooltip } from '../../errorTooltip/errorTooltip';
+import type { BaseRating } from '../../ratings/baseRating/baseRating';
 
 import './baseFave.css';
 
@@ -8,6 +9,7 @@ type FaveableObject = { fave: boolean | null };
 
 abstract class BaseFave extends HTMLElement {
   private faveHighlightElement: HTMLElement | undefined;
+  private ratingElement: BaseRating | undefined;
 
   static observedAttributes = ['fave'];
 
@@ -22,6 +24,7 @@ abstract class BaseFave extends HTMLElement {
     itemId: number,
     itemObject: FaveableObject,
     faveHighlightElement: HTMLElement | undefined,
+    ratingElement: BaseRating | undefined,
   ): void {
     this.dataset.itemId = itemId.toString();
     this.classList.add('fave');
@@ -34,12 +37,13 @@ abstract class BaseFave extends HTMLElement {
     faveFill.classList.add('fave-fill');
     this.appendChild(faveFill);
 
-    if (api.user.id > 1) {
+    if (api.userId > 1) {
       this.classList.add('fave--faveable');
       this.addEventListener('click', this.onFaveClick);
     }
 
     this.faveHighlightElement = faveHighlightElement;
+    this.ratingElement = ratingElement;
 
     this.fave = itemObject.fave || false;
   }
@@ -51,10 +55,16 @@ abstract class BaseFave extends HTMLElement {
         if (this.faveHighlightElement) {
           this.faveHighlightElement.classList.add('fave-highlight');
         }
+        if (this.ratingElement) {
+          this.ratingElement.classList.add('fave-highlight');
+        }
       } else {
         this.classList.remove('fave--faved');
         if (this.faveHighlightElement) {
           this.faveHighlightElement.classList.remove('fave-highlight');
+        }
+        if (this.ratingElement) {
+          this.ratingElement.classList.remove('fave-highlight');
         }
       }
     }
@@ -64,7 +74,7 @@ abstract class BaseFave extends HTMLElement {
 
   onFaveClick = (): void => {
     const itemId = Number(this.dataset.itemId);
-    if (!itemId || Number.isNaN(itemId)) {
+    if (Number.isNaN(itemId)) {
       return;
     }
     this.classList.add('fave--clicked');

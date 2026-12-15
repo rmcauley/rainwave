@@ -33,12 +33,13 @@ function detailSongRow(
     template.length.textContent = formatSongLength(song.length);
   }
 
-  template.fave.appendChild(SongFave.create(song.id, song, template.title));
+  const rating = SongRating.create(song.id, song);
+  template.fave.appendChild(SongFave.create(song.id, song, template.title, rating));
   if (song.fave) {
     template.$root.classList.add('panel-table-row--fave');
   }
 
-  template.rating.appendChild(SongRating.create(song.id, song));
+  template.rating.appendChild(rating);
   if (song.requestable) {
     template.$root.classList.add('panel-table-row--requestable');
     template.title.addEventListener('click', (): void => {

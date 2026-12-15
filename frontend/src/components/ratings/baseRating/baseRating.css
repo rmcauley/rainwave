@@ -7,10 +7,6 @@
 .rating {
   display: flex;
   align-items: baseline;
-
-  &:hover {
-    transition: none;
-  }
 }
 
 .rating-number {
@@ -27,6 +23,10 @@
   width: var(--rating-width);
   height: var(--rating-height);
   transform: translateY(1px);
+
+  &:hover {
+    transition: none;
+  }
 }
 
 .rating--user {
@@ -37,6 +37,16 @@
   .rating-number {
     visibility: visible;
     color: var(--blue);
+  }
+}
+
+.rating--user.fave-highlight {
+  .rating-bar {
+    background-image: var(--fave-rating);
+  }
+
+  .rating-number {
+    color: var(--fave);
   }
 }
 

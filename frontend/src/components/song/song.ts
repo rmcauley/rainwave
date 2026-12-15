@@ -24,18 +24,25 @@ abstract class Song {
     this.template = songTemplate({
       ...data,
       isPowerUserMode: preferences.store.powerUserMode,
-      sid: api.user.sid,
+      sid: api.sid,
       song: data.song,
-      userId: api.user.id,
+      userId: api.userId,
     });
     setAlbumArt(this.template.artImage, this.song.albums[0].art);
-    this.template.rating.appendChild(SongRating.create(this.song.id, this.song));
-    this.template.fave.appendChild(SongFave.create(this.song.id, this.song, this.template.title));
-    this.template.albumRating.appendChild(
-      AlbumRating.create(this.song.albums[0].id, this.song.albums[0]),
+    const rating = SongRating.create(this.song.id, this.song);
+    this.template.rating.appendChild(rating);
+    this.template.fave.appendChild(
+      SongFave.create(this.song.id, this.song, this.template.title, rating),
     );
+    const albumRating = AlbumRating.create(this.song.albums[0].id, this.song.albums[0]);
+    this.template.albumRating.appendChild(albumRating);
     this.template.albumFave.appendChild(
-      AlbumFave.create(this.song.albums[0].id, this.song.albums[0], this.template.title),
+      AlbumFave.create(
+        this.song.albums[0].id,
+        this.song.albums[0],
+        this.template.title,
+        albumRating,
+      ),
     );
   }
 }

@@ -38,3 +38,7 @@
 .fave--faveable.fave--faved:hover .fave-fill {
   opacity: 0.3;
 }
+
+.fave-highlight {
+  color: var(--fave);
+}

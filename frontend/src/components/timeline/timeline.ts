@@ -21,7 +21,7 @@ class Timeline {
       id: 0,
       length: 0,
       name: null,
-      sid: api.user.sid,
+      sid: api.sid,
       songs: [],
       start: 0,
       start_actual: 0,

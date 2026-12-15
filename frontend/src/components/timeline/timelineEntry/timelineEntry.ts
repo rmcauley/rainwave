@@ -32,7 +32,7 @@ class TimelineEntry {
 
     this.songs = [];
     data.songs.forEach((song) => {
-      const electionIsOwnRequest = song.elec_request_user_id === api.user.id;
+      const electionIsOwnRequest = song.elec_request_user_id === api.userId;
       const timelineSong = new TimelineSong({
         autoVoted: data.voting_allowed && electionIsOwnRequest,
         song,

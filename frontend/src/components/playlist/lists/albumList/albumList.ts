@@ -20,14 +20,15 @@ type AlbumListItem = components['schemas']['all_albums_paginated']['data'][numbe
 };
 
 class AlbumList extends SearchList<AlbumListItem> {
-  private filterToFave: boolean;
+  private filterToFave: boolean | undefined;
   private filterToRating: number | null;
 
   constructor() {
     super();
-    this.filterToFave = true;
+    this.filterToFave = undefined;
     this.filterToRating = null;
 
+    this.template.searchBox.classList.add('album-list-search-box');
     this.template.list.classList.add('album-list-core');
 
     preferences.addEventListener('playlistAvailableFirst', this.prefsUpdate);
@@ -43,11 +44,14 @@ class AlbumList extends SearchList<AlbumListItem> {
 
     const faveFilter = FakeFave.create((setTo) => {
       this.filterToFave = setTo;
+      this.setVisibleItems(this.items, this.searchString);
     });
+    faveFilter.classList.add('album-list-fave-filter');
     this.template.boxContainer.insertBefore(faveFilter, this.template.searchBox);
 
     const ratingFilter = FakeRating.create((newRating) => {
       this.filterToRating = newRating;
+      this.setVisibleItems(this.items, this.searchString);
     });
     this.template.boxContainer.insertBefore(ratingFilter, this.template.searchCancelButton);
   }
@@ -182,7 +186,10 @@ class AlbumList extends SearchList<AlbumListItem> {
       element.classList.add('album-list-item--has-new');
     }
 
-    const fave = AlbumFave.create(item.id, item, element);
+    const rating = AlbumRating.create(item.id, item);
+    rating.classList.add('album-list-item-rating');
+
+    const fave = AlbumFave.create(item.id, item, element, rating);
     fave.classList.add('album-list-item-fave');
     element.appendChild(fave);
 
@@ -191,8 +198,6 @@ class AlbumList extends SearchList<AlbumListItem> {
     name.textContent = item.name;
     element.appendChild(name);
 
-    const rating = AlbumRating.create(item.id, item);
-    rating.classList.add('album-list-item-rating');
     element.appendChild(rating);
 
     this.renderItemUpdate(item, element);

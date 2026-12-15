@@ -1,8 +1,7 @@
 import { api } from '../../rainwaveApi/api';
 
 function isVotingAllowed(): boolean {
-  const voteAllowedUnderLock =
-    !api.user.lock || (api.user.lock && api.user.lock_sid === api.user.sid);
+  const voteAllowedUnderLock = !api.user.lock || (api.user.lock && api.user.lock_sid === api.sid);
   return api.user.tuned_in && voteAllowedUnderLock;
 }
 

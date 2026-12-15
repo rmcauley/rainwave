@@ -1,3 +1,11 @@
+.album-list-search-box {
+  margin-left: 0;
+}
+
+.album-list-fave-filter {
+  margin-left: 4px;
+}
+
 .album-list-item--cool {
   background: var(--item-cooldown-background);
 

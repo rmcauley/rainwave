@@ -14,8 +14,9 @@ function detailAlbumRow(
     template.$root.classList.add('panel-table-row--cool');
   }
 
-  template.fave.appendChild(AlbumFave.create(album.id, album, template.name));
-  template.rating.appendChild(AlbumRating.create(album.id, album));
+  const rating = AlbumRating.create(album.id, album);
+  template.fave.appendChild(AlbumFave.create(album.id, album, template.name, rating));
+  template.rating.appendChild(rating);
 
   return template;
 }

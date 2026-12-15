@@ -17,8 +17,6 @@ const devApiKey = import.meta.env.DEV ? __DEV_API_KEY__ : '';
 const devUserId = import.meta.env.DEV ? Number(__DEV_USER_ID__) : '';
 
 function rainwaveInit(): void {
-  api.processPayload({ user: window.BOOTSTRAP.user });
-
   api.setOptions({
     apiKey: devApiKey || window.BOOTSTRAP.user.api_key,
     sid: window.BOOTSTRAP.user.sid,
@@ -28,6 +26,8 @@ function rainwaveInit(): void {
     //   console.log(...data);
     // },
   });
+
+  api.processPayload({ user: window.BOOTSTRAP.user });
 
   api.startWebSocketSync().catch((_err: unknown) => {
     showModal('authFailure');
@@ -51,7 +51,7 @@ function rainwaveInit(): void {
   });
 
   if (window.location.pathname === '/') {
-    const station = stations.get(api.user.sid);
+    const station = stations.get(api.sid);
     if (station) {
       window.history.replaceState(null, '', station.url);
     }

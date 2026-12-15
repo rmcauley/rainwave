@@ -56,9 +56,9 @@ interface RainwaveApiSdkSchemas {
 }
 
 class RainwaveApi extends RainwaveEventListener<components['schemas'] & RainwaveApiSdkSchemas> {
-  private _userId: number;
+  public userId: number;
   private _apiKey: string;
-  private _sid: components['schemas']['_station_id'];
+  public sid: components['schemas']['_station_id'];
   private _url: string;
   private _debug: typeof console.log;
   private _externalOnSocketError: NonNullable<RainwaveOptions['onSocketError']>;
@@ -79,9 +79,9 @@ class RainwaveApi extends RainwaveEventListener<components['schemas'] & Rainwave
   constructor() {
     super();
 
-    this._userId = 1;
+    this.userId = 1;
     this._apiKey = '';
-    this._sid = 5;
+    this.sid = 5;
     this._url = 'wss://rainwave.cc/api4/websocket/';
     this._debug = (): void => {};
     this._externalOnSocketError = (): void => {};
@@ -96,9 +96,9 @@ class RainwaveApi extends RainwaveEventListener<components['schemas'] & Rainwave
   }
 
   setOptions(options: RainwaveOptions): void {
-    this._userId = options.userId;
+    this.userId = options.userId;
     this._apiKey = options.apiKey;
-    this._sid = options.sid;
+    this.sid = options.sid;
     this._url = options.url || this._url;
     this._debug = options?.debug || ((): void => {});
     this._externalOnSocketError = options?.onSocketError || ((): void => {});
@@ -129,7 +129,7 @@ class RainwaveApi extends RainwaveEventListener<components['schemas'] & Rainwave
     this._socketStaysClosed = false;
     this._cleanVariablesOnClose();
 
-    const socket = new WebSocket(`${this._url}${this._sid}`);
+    const socket = new WebSocket(`${this._url}${this.sid}`);
     socket.addEventListener('message', this._onMessage.bind(this));
     socket.addEventListener('close', this._onSocketClose.bind(this));
     socket.addEventListener('error', this._onSocketError.bind(this));
@@ -138,7 +138,7 @@ class RainwaveApi extends RainwaveEventListener<components['schemas'] & Rainwave
 
     try {
       const authResult = await this.fetch('auth', {
-        user_id: this._userId,
+        user_id: this.userId,
         key: this._apiKey,
       });
       if (authResult.wsok) {
@@ -457,14 +457,14 @@ class RainwaveApi extends RainwaveEventListener<components['schemas'] & Rainwave
       this._socketSend({
         action: request.action,
         message_id: request.messageId,
-        sid: this._sid,
+        sid: this.sid,
         ...request.params,
       });
     } else {
       this._socketSend({
         action: request.action,
         message_id: request.messageId,
-        sid: this._sid,
+        sid: this.sid,
       });
     }
   }

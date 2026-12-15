@@ -1,4 +1,5 @@
 import { api } from '../../../rainwaveApi/api';
+import type { BaseRating } from '../../ratings/baseRating/baseRating';
 import type { FaveableObject } from '../baseFave/baseFave';
 import { BaseFave } from '../baseFave/baseFave';
 
@@ -7,9 +8,10 @@ class AlbumFave extends BaseFave {
     itemId: number,
     album: FaveableObject,
     faveHighlightElement: HTMLElement,
+    ratingElement: BaseRating,
   ): AlbumFave {
     const el = document.createElement('album-fave');
-    el.render(itemId, album, faveHighlightElement);
+    el.render(itemId, album, faveHighlightElement, ratingElement);
     return el;
   }
 

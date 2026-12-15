@@ -31,7 +31,7 @@
   position: relative;
   z-index: 1;
   flex-grow: 2;
-  padding: 8px;
+  padding: 8px 4px;
   margin: 0;
   border: none;
   background: transparent;

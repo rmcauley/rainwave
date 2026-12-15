@@ -1,12 +1,18 @@
 import { api } from '../../../rainwaveApi/api';
 import type { operations } from '../../../rainwaveApi/rainwave-openapi';
+import type { BaseRating } from '../../ratings/baseRating/baseRating';
 import type { FaveableObject } from '../baseFave/baseFave';
 import { BaseFave } from '../baseFave/baseFave';
 
 class SongFave extends BaseFave {
-  static create(itemId: number, song: FaveableObject, faveHighlightElement: HTMLElement): SongFave {
+  static create(
+    itemId: number,
+    song: FaveableObject,
+    faveHighlightElement: HTMLElement,
+    ratingElement: BaseRating,
+  ): SongFave {
     const el = document.createElement('song-fave');
-    el.render(itemId, song, faveHighlightElement);
+    el.render(itemId, song, faveHighlightElement, ratingElement);
     return el;
   }
 

@@ -22,7 +22,7 @@ const onErrorHandler = (evt: ErrorEvent): void => {
     location: window.location.href,
     userAgent: navigator.userAgent,
     time: Math.round(new Date().valueOf() / 1000),
-    user_id: api.user.id,
+    user_id: api.userId,
     username: api.user.name,
     browserLanguage: navigator.language,
   } as const;

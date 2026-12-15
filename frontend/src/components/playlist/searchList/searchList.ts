@@ -30,7 +30,7 @@ abstract class SearchList<T extends SearchListItem> {
   private scrollMargin = 5; // in items
   private scrollTop = 0;
   private scrollTopBeforeSearch: number | undefined;
-  private searchString = '';
+  protected searchString = '';
 
   protected itemById: Map<number, T> = new Map();
   protected items: Array<T> = [];
@@ -357,6 +357,10 @@ abstract class SearchList<T extends SearchListItem> {
 
     this.searchString = newValue;
 
+    this.setVisibleItems(filteredList, useSearchString);
+  };
+
+  protected setVisibleItems = (filteredList: T[], useSearchString: string): void => {
     this.visibleItems = this.getSearchFilteredItems(filteredList, useSearchString);
     const scrollToItem = this.visibleItems[0];
 

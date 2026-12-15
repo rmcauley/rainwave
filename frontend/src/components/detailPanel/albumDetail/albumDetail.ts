@@ -83,7 +83,7 @@ function albumDetail(
     string,
     { header?: string; songs: components['schemas']['album']['songs'] }
   > = {};
-  if (api.user.sid === 5) {
+  if (api.sid === 5) {
     album.songs.forEach((song) => {
       tables[song.origin_sid] ??= {
         header: $l('songs_from', { station: getStationName(song.origin_sid) }),
@@ -92,13 +92,13 @@ function albumDetail(
       tables[song.origin_sid]?.songs.push(song);
     });
   } else {
-    tables[api.user.sid] = { songs: album.songs };
+    tables[api.sid] = { songs: album.songs };
   }
 
   if (Object.keys(tables).length === 0) {
     const msg = document.createElement('div');
     msg.className = 'no-songs-message';
-    msg.textContent = $l('no_songs_on_this_station', { station: getStationName(api.user.sid) });
+    msg.textContent = $l('no_songs_on_this_station', { station: getStationName(api.sid) });
     template.$root.appendChild(msg);
   } else {
     stations.forEach((station) => {

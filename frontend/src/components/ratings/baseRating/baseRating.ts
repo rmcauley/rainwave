@@ -5,8 +5,8 @@ import './baseRating.css';
 type RatableObject = { rating: number | null; rating_user: number | null };
 
 abstract class BaseRating extends HTMLElement {
-  private ratingNumber: HTMLElement | undefined;
-  private ratingBar: HTMLElement | undefined;
+  protected ratingNumber: HTMLElement | undefined;
+  protected ratingBar: HTMLElement | undefined;
 
   static observedAttributes = ['user-rating', 'global-rating', 'hover-rating'];
 

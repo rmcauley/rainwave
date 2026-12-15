@@ -18,7 +18,7 @@ function sanitizeVolume(newVolume: number): number {
 
 function initPlayer(): void {
   const relay = window.BOOTSTRAP.relays[0]!;
-  const audioUrl = `${relay.protocol}://${relay.hostname}:${relay.port}/${stations.get(api.user.sid)!.url}?${api.user.id}:${api.user.listen_key}`;
+  const audioUrl = `${relay.protocol}://${relay.hostname}:${relay.port}/${stations.get(api.sid)!.url}?${api.userId}:${api.user.listen_key}`;
   const player = new RainwaveAudioBackend(audioUrl, document.getElementById('measure-box')!);
 
   const el = document.getElementById('player')!;
@@ -77,7 +77,7 @@ function initPlayer(): void {
 
     if (state === 'failed') {
       const a = document.createElement('a');
-      a.setAttribute('href', `/tune_in/${api.user.sid}.mp3`);
+      a.setAttribute('href', `/tune_in/${api.sid}.mp3`);
       a.className = 'link obvious';
       a.textContent = $l('try_external_player');
       a.addEventListener('click', function () {
