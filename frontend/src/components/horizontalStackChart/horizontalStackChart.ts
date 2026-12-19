@@ -1,4 +1,4 @@
-// import './horizontalStackChart.scss';
+import './horizontalStackChart.css';
 
 interface HorizontalStackChartDatum {
   value: number;
@@ -29,7 +29,7 @@ function horizontalStackChart(
   let xPosPercent = 0;
   data.forEach((datum) => {
     const share = Math.floor((datum.value / totalValue) * 100);
-    const shareAccurate = Math.round((datum.value / totalValue) * 100);
+    const shareExact = (datum.value / totalValue) * 100;
 
     let label = datum.label;
     if (addShareToLabel) {
@@ -38,24 +38,24 @@ function horizontalStackChart(
 
     let tooltip = datum.tooltip;
     if (addShareToTooltip && tooltip) {
-      tooltip += ` (${shareAccurate}%)`;
+      tooltip += ` (${Math.round((datum.value / totalValue) * 100)}%)`;
     }
 
     const datumDiv = document.createElement('div');
     datumDiv.className = 'horizontal-stack-chart-bar';
-    datumDiv.style.width = `${share}%`;
+    datumDiv.style.width = `${shareExact}%`;
     datumDiv.style.backgroundColor = datum.color;
     datumDiv.style.left = `${xPosPercent}%`;
 
     if (datum.label && share >= minShare && (!guidelineCount || data.length !== 1)) {
       const datumLabel = document.createElement('span');
-      datumLabel.className = 'chart-label';
+      datumLabel.className = 'horizontal-stack-chart-label';
       datumLabel.textContent = label;
       datumDiv.appendChild(datumLabel);
     }
 
     if (tooltip) {
-      const datumTooltip = document.createElement('span');
+      const datumTooltip = document.createElement('div');
       datumTooltip.classList.add('horizontal-stack-chart-tooltip');
       if (xPosPercent <= 15) {
         datumTooltip.classList.add('horizontal-stack-chart-tooltip--left');
@@ -66,7 +66,7 @@ function horizontalStackChart(
       datumDiv.appendChild(datumTooltip);
     }
 
-    xPosPercent += share;
+    xPosPercent += shareExact;
 
     container.appendChild(datumDiv);
   });
@@ -74,8 +74,8 @@ function horizontalStackChart(
   if (guidelineCount) {
     for (let i = 1; i < guidelineCount; i++) {
       const percentLine = document.createElement('div');
-      percentLine.className = 'horizontal-stack-chart-tooltip';
-      percentLine.style.left = `${Math.round(100 / guidelineCount) * i}%`;
+      percentLine.className = 'horizontal-stack-chart-guideline';
+      percentLine.style.left = `${(100 / guidelineCount) * i}%`;
       container.appendChild(percentLine);
     }
   }

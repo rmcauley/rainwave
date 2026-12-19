@@ -1,0 +1,68 @@
+.horizontal-stack-chart {
+  position: relative;
+  border: solid 1px black;
+  font-size: 0.8em;
+  height: 20px;
+  line-height: 20px;
+
+  .horizontal-stack-chart-tooltip {
+    pointer-events: none;
+    position: absolute;
+    z-index: 2;
+    border: solid 1px var(--blue);
+    background: var(--background);
+    visibility: hidden;
+    left: 50%;
+    opacity: 0;
+    transform: translateY(50%) translateX(-50%);
+    transition-property: opacity, transform, visibility;
+    transition-duration: var(--transition-duration-instant);
+
+    &.horizontal-stack-chart-tooltip--right {
+      transform: translateY(50%) translateX(-100%);
+    }
+
+    &.horizontal-stack-chart-tooltip--left {
+      transform: translateY(50%) translateX(0%);
+    }
+  }
+
+  .horizontal-stack-chart-guideline {
+    box-sizing: border-box;
+    position: absolute;
+    border-left: solid 1px black;
+    width: 1px;
+    height: 20px;
+  }
+
+  .horizontal-stack-chart-bar {
+    box-sizing: border-box;
+    position: absolute;
+    border-right: solid 1px black;
+    height: 20px;
+    white-space: nowrap;
+
+    &:hover .horizontal-stack-chart-tooltip {
+      opacity: 1;
+      visibility: visible;
+      cursor: default;
+      transform: translateY(100%) translateX(-50%);
+
+      &.horizontal-stack-chart-tooltip--right {
+        transform: translateY(100%) translateX(-100%);
+      }
+
+      &.horizontal-stack-chart-tooltip--left {
+        transform: translateY(100%) translateX(0%);
+      }
+    }
+  }
+
+  .horizontal-stack-chart-label {
+    position: absolute;
+    max-width: 100%;
+    overflow: hidden;
+    cursor: default;
+    transform: translateX(4px);
+  }
+}

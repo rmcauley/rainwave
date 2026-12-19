@@ -1,62 +1,53 @@
 import { $l } from '../../../language';
 import type { albumDetailContext } from './albumDetail.context';
+
+import './albumDetail.css';
 function albumDetailTemplate(context: albumDetailContext) {
-  const v1 = document.createElement('div');
-  v1.className = 'album-detail';
+  const v1 = document.createDocumentFragment();
   const v2 = document.createElement('div');
-  v2.className = 'album-detail-header';
+  v2.className = 'album-detail';
   v1.appendChild(v2);
-  if (context.isNew) {
-    const v3 = document.createElement('div');
-    v3.appendChild(document.createTextNode($l('new_album')));
-    v3.className = 'album-detail-new-indicator';
-    v2.appendChild(v3);
-  }
-  if (context.hasNewSongs) {
-    const v4 = document.createElement('div');
-    v4.appendChild(document.createTextNode($l('new_songs')));
-    v4.className = 'album-detail-new-songs-indicator';
-    v2.appendChild(v4);
-  }
-  let v12: HTMLElementTagNameMap['div'] | undefined;
+  const v3 = document.createElement('div');
+  v3.className = 'album-detail-header';
+  v2.appendChild(v3);
+  const v4 = document.createElement('div');
+  v4.className = 'album-detail-header-album-art';
+  v3.appendChild(v4);
+  const v5 = document.createElement('div');
+  v5.className = 'album-detail-header-info';
+  v3.appendChild(v5);
+  let v13: HTMLElementTagNameMap['div'] | undefined;
   if (context.isAllOnCooldown) {
-    const v5 = document.createElement('div');
-    v5.className = 'album-all-cooldown';
-    v2.appendChild(v5);
-    const v6 = document.createElement('span');
-    v6.appendChild(document.createTextNode($l('album_all_cooldown')));
+    const v6 = document.createElement('div');
+    v6.className = 'album-all-cooldown';
     v5.appendChild(v6);
-    const v7 = document.createElement('sup');
-    v7.appendChild(document.createTextNode(`?`));
-    v5.appendChild(v7);
-    v12 = v5;
+    const v7 = document.createElement('span');
+    v7.appendChild(document.createTextNode($l('album_all_cooldown')));
+    v6.appendChild(v7);
+    const v8 = document.createElement('sup');
+    v8.appendChild(document.createTextNode(`?`));
+    v6.appendChild(v8);
+    v13 = v6;
   } else {
-    let v11: HTMLElementTagNameMap['div'] | undefined;
+    let v12: HTMLElementTagNameMap['div'] | undefined;
     if (context.hasCooldown) {
-      const v8 = document.createElement('div');
-      v8.className = 'album-has-cooldown';
-      v2.appendChild(v8);
-      const v9 = document.createElement('span');
-      v9.appendChild(document.createTextNode($l('album_has_cooldown')));
-      v8.appendChild(v9);
-      const v10 = document.createElement('sup');
-      v10.appendChild(document.createTextNode(`?`));
-      v8.appendChild(v10);
-      v11 = v8;
+      const v9 = document.createElement('div');
+      v9.className = 'album-has-cooldown';
+      v5.appendChild(v9);
+      const v10 = document.createElement('span');
+      v10.appendChild(document.createTextNode($l('album_has_cooldown')));
+      v9.appendChild(v10);
+      const v11 = document.createElement('sup');
+      v11.appendChild(document.createTextNode(`?`));
+      v9.appendChild(v11);
+      v12 = v9;
     }
-    v12 = v11;
+    v13 = v12;
   }
-  if (context.album.rating_user) {
-    const v13 = document.createElement('div');
-    v13.appendChild(
-      document.createTextNode($l('your_album_rating', { rating_user: context.album.rating_user })),
-    );
-    v2.appendChild(v13);
-  }
-  let v18: HTMLElementTagNameMap['div'] | undefined;
   if (context.album.rating_count) {
     const v14 = document.createElement('div');
-    v2.appendChild(v14);
+    v14.className = 'album-detail-rating-graph-label';
+    v5.appendChild(v14);
     const v15 = document.createElement('span');
     v15.appendChild(document.createTextNode($l('album_rating_detail')));
     v14.appendChild(v15);
@@ -72,57 +63,52 @@ function albumDetailTemplate(context: albumDetailContext) {
       ),
     );
     v14.appendChild(v16);
-    const v17 = document.createElement('div');
-    v14.appendChild(v17);
-    v18 = v17;
   }
-  if (context.album.genres.length > 0) {
-    const v19 = document.createElement('div');
-    v19.className = 'album-detail-header-categories';
-    v2.appendChild(v19);
-    const v20 = document.createElement('div');
-    v20.appendChild(document.createTextNode($l('relevant_categories_rollover')));
-    v19.appendChild(v20);
-    const v21 = document.createElement('div');
-    v21.className = 'album-detail-header-categories-list';
-    v19.appendChild(v21);
-    context.album.genres.forEach((context) => {
-      const v22 = document.createElement('a');
-      v22.appendChild(document.createTextNode(context.name));
-      v22.href = `#!/group/` + context.id;
-      v21.appendChild(v22);
-    });
-  }
-  let v27: HTMLElementTagNameMap['a'] | undefined;
-  let v28: HTMLElementTagNameMap['a'] | undefined;
+  let v21: HTMLElementTagNameMap['a'] | undefined;
+  let v22: HTMLElementTagNameMap['a'] | undefined;
   if (context.user.perks) {
-    const v23 = document.createElement('div');
-    v2.appendChild(v23);
-    const v24 = document.createElement('a');
-    v24.appendChild(document.createTextNode($l('fave_all_songs')));
-    v24.className = 'fave-all-songs';
-    v23.appendChild(v24);
-    const v25 = document.createElement('span');
-    v25.appendChild(document.createTextNode(`-`));
-    v23.appendChild(v25);
-    const v26 = document.createElement('a');
-    v26.appendChild(document.createTextNode($l('unfave_all_songs')));
-    v26.className = 'unfave-all-songs';
-    v23.appendChild(v26);
-    v27 = v24;
-    v28 = v26;
+    const v17 = document.createElement('div');
+    v5.appendChild(v17);
+    const v18 = document.createElement('a');
+    v18.appendChild(document.createTextNode($l('fave_all_songs')));
+    v18.className = 'fave-all-songs';
+    v17.appendChild(v18);
+    const v19 = document.createElement('span');
+    v19.appendChild(document.createTextNode(`-`));
+    v17.appendChild(v19);
+    const v20 = document.createElement('a');
+    v20.appendChild(document.createTextNode($l('unfave_all_songs')));
+    v20.className = 'unfave-all-songs';
+    v17.appendChild(v20);
+    v21 = v18;
+    v22 = v20;
   }
-  const v29 = document.createElement('div');
-  v29.className = 'album-art';
-  v1.appendChild(v29);
+  const v23 = document.createElement('div');
+  v23.className = 'album-detail-header-ratings';
+  v3.appendChild(v23);
+  const v24 = document.createElement('div');
+  v23.appendChild(v24);
+  const v25 = document.createElement('div');
+  v23.appendChild(v25);
+  let v28: HTMLElementTagNameMap['div'] | undefined;
+  if (context.album.rating_count) {
+    const v26 = document.createElement('div');
+    v26.className = 'album-detail-rating-graph';
+    v1.appendChild(v26);
+    const v27 = document.createElement('div');
+    v26.appendChild(v27);
+    v28 = v27;
+  }
   return {
     $root: v1,
-    header: v2,
-    albumCooldownExplanationLink: v12,
-    ratingGraph: v18,
-    faveAllSongs: v27,
-    unfaveAllSongs: v28,
-    art: v29,
+    header: v3,
+    art: v4,
+    albumCooldownExplanationLink: v13,
+    faveAllSongs: v21,
+    unfaveAllSongs: v22,
+    userRating: v24,
+    globalRating: v25,
+    ratingGraph: v28,
   };
 }
 export { albumDetailTemplate };

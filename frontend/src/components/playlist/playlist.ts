@@ -1,4 +1,4 @@
-import { isCurrentlyPowerUserMode } from '../../helpers/viewportSizeAndLayout';
+import { getViewportWidth, isCurrentlyPowerUserMode } from '../../helpers/viewportSizeAndLayout';
 import { preferences } from '../../preferences/preferences';
 import { navigateTo } from '../../router/navigateTo';
 import { router, type Routes } from '../../router/router';
@@ -8,6 +8,15 @@ import { ArtistList } from './lists/artistList';
 import { GroupList } from './lists/groupList';
 import { RequestLineList } from './lists/requestLineList';
 import { playlistHeaderTemplate } from './playlistHeader/playlistHeader.template';
+
+import './playlist.css';
+
+// Taken from ./playlist.css, determines if the playlist is currently
+// "shadowed" behind the detail panel.  If it is shadowed, clicking on it
+// should close the playlist panel.  If it is greater than this number,
+// the playlist appears side by side with the detail panel and can be
+// clicked on without affecting the detail panel.
+const PLAYLIST_IS_SHADOWED_WIDTH = 950;
 
 const routeToList = {
   album: 'albumList',
@@ -57,7 +66,7 @@ class Playlist extends Panel {
     super('playlist');
 
     this.headerTemplate = playlistHeaderTemplate();
-    this.addHeader(this.headerTemplate.$root);
+    this.setHeader(this.headerTemplate.$root, 'playlist-header-container');
 
     this.albumList = new AlbumList();
     this.artistList = new ArtistList();
@@ -77,9 +86,14 @@ class Playlist extends Panel {
     document.getElementById('playlist-link')!.addEventListener('click', () => {
       this.toggle();
     });
-
-    this.open();
   }
+
+  private onShadowedClick = (evt: MouseEvent): void => {
+    if (this.currentRoute && getViewportWidth() <= PLAYLIST_IS_SHADOWED_WIDTH) {
+      navigateTo(this.currentRoute, undefined);
+      evt.stopPropagation();
+    }
+  };
 
   private onRoute = ([newRoute, itemId]: [
     keyof typeof routeToList,
@@ -94,11 +108,17 @@ class Playlist extends Panel {
       }
       this.headerTemplate[routeToTab[newRoute]].classList.add('playlist-header-tab--open');
       this.replaceBody(this[routeToList[newRoute]].element);
+      this.open();
     }
 
     this.currentRoute = newRoute;
     if (itemId) {
       this[routeToList[newRoute]].setOpenItem(itemId);
+      this.el.classList.add('playlist--shadowed');
+      this.el.addEventListener('click', this.onShadowedClick);
+    } else {
+      this.el.classList.remove('playlist--shadowed');
+      this.el.removeEventListener('click', this.onShadowedClick);
     }
     this[routeToList[newRoute]].startLoad();
   };

@@ -5,7 +5,10 @@ import { api } from '../../../rainwaveApi/api';
 import type { components } from '../../../rainwaveApi/rainwave-openapi';
 import { detailSongsTable } from '../../detailSongsTable/detailSongsTable';
 
-function groupDetail(group: components['schemas']['group']): HTMLDivElement {
+function groupDetail(group: components['schemas']['group']): {
+  header: string;
+  body: HTMLDivElement;
+} {
   const element = document.createElement('div');
 
   const tablesData = getDetailTableDataFromSongsAcrossStations(group.all_songs_for_sid, false);
@@ -22,7 +25,7 @@ function groupDetail(group: components['schemas']['group']): HTMLDivElement {
     element.appendChild(msg);
   }
 
-  return element;
+  return { header: group.name, body: element };
 }
 
 export { groupDetail };

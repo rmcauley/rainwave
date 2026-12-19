@@ -1,7 +1,7 @@
 .dropdown-menu {
   position: absolute;
   z-index: 0;
-  padding: 20px;
+  padding: calc(var(--padding-standard) * 2);
   opacity: 0;
   max-width: 100vw;
   visibility: hidden;

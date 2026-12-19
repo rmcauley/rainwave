@@ -1,11 +1,25 @@
-#playlist-header {
+.playlist-header-container.panel-header {
+  border-bottom-color: var(--panel-border);
+}
+
+.playlist-header {
   display: flex;
 }
 
-.playlist-header-tab {
-  padding: 8px;
+a.playlist-header-tab {
+  padding: 0 var(--padding-standard);
+
+  &,
+  &:visited {
+    color: var(--text-dark35);
+  }
 
   &.playlist-header-tab--open {
     border-bottom: solid 1px var(--orange);
+
+    &,
+    &:visited {
+      color: var(--text);
+    }
   }
 }

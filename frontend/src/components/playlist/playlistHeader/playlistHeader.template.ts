@@ -3,7 +3,7 @@ import { $l } from '../../../language';
 import './playlistHeader.css';
 function playlistHeaderTemplate() {
   const v1 = document.createElement('div');
-  v1.setAttribute('id', `playlist-header`);
+  v1.className = 'playlist-header';
   const v2 = document.createElement('a');
   v2.appendChild(document.createTextNode($l('Albums')));
   v2.href = `#!/album`;

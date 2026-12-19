@@ -8,15 +8,16 @@ import { detailSongsTable } from '../../detailSongsTable/detailSongsTable';
 import { showErrorTooltip } from '../../errorTooltip/errorTooltip';
 import { ratingChart } from '../../horizontalStackChart/ratingChart';
 import { showModal } from '../../modal/modal';
-import { isPlaylistItemNew } from '../../playlist/isPlaylistItemNew';
+import { AlbumRating } from '../../ratings/albumRating/albumRating';
 import { albumDetailTemplate } from './albumDetail.template';
 
-function albumDetail(
-  album: components['schemas']['album'],
-): ReturnType<typeof albumDetailTemplate>['$root'] {
+import './albumDetail.css';
+
+function albumDetail(album: components['schemas']['album']): {
+  header: string;
+  body: ReturnType<typeof albumDetailTemplate>['$root'];
+} {
   const hasCooldown = !album.cool && album.songs.some((s) => s.cool);
-  const isNew = isPlaylistItemNew(album.added_on);
-  const hasNewSongs = !isNew && album.songs.some((s) => isPlaylistItemNew(s.added_on));
 
   let ratingPercentileMessage;
   if (album.rating_rank_percentile >= 50) {
@@ -35,12 +36,9 @@ function albumDetail(
   const template = albumDetailTemplate({
     album,
     hasCooldown,
-    hasNewSongs,
     isAllOnCooldown: album.cool,
-    isNew,
     ratingPercentileMessage,
     user: api.user,
-    showGenres: true,
   });
 
   if (template.ratingGraph) {
@@ -116,7 +114,18 @@ function albumDetail(
     });
   }
 
-  return template.$root;
+  if (api.userId > 1) {
+    template.userRating.appendChild(AlbumRating.create(album.id, album));
+  }
+  const globalRating = AlbumRating.create(album.id, {
+    rating: album.rating,
+    rating_complete: false,
+    rating_user: null,
+  });
+  globalRating.classList.add('rating--show-number');
+  template.globalRating.appendChild(globalRating);
+
+  return { header: album.name, body: template.$root };
 }
 
 export { albumDetail };

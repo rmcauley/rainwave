@@ -182,7 +182,8 @@ class AlbumList extends SearchList<AlbumListItem> {
   renderItem = (item: AlbumListItem): HTMLElement => {
     const element = document.createElement('div');
     element.classList.add('album-list-item');
-    if (isPlaylistItemNew(item.newest_song_time)) {
+    const hasNew = isPlaylistItemNew(item.newest_song_time);
+    if (hasNew) {
       element.classList.add('album-list-item--has-new');
     }
 
@@ -197,6 +198,14 @@ class AlbumList extends SearchList<AlbumListItem> {
     name.className = 'album-list-item-name';
     name.textContent = item.name;
     element.appendChild(name);
+
+    if (hasNew) {
+      // TODO: get a new new icon
+      const hasNewIcon = document.createElement('div');
+      hasNewIcon.textContent = 'new';
+      hasNewIcon.classList.add('album-list-item-has-new-icon');
+      element.appendChild(hasNewIcon);
+    }
 
     element.appendChild(rating);
 

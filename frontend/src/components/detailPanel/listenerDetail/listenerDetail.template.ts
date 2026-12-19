@@ -12,7 +12,10 @@ function listenerDetailTemplate(context: listenerDetailContext) {
   if (context.listener.rank) {
     const v4 = document.createElement('span');
     v4.appendChild(document.createTextNode(context.listener.rank + `.`));
-    v4.setAttribute('style', `color: #` + context.listener.colour + `; padding-right: 5px;`);
+    v4.setAttribute(
+      'style',
+      `color: #` + context.listener.colour + `; padding-right: var(--padding-standard);`,
+    );
     v3.appendChild(v4);
   }
   const v5 = document.createElement('span');
@@ -25,7 +28,7 @@ function listenerDetailTemplate(context: listenerDetailContext) {
     v6.appendChild(document.createTextNode($l('view_your')));
     v2.appendChild(v6);
     const v7 = document.createElement('div');
-    v7.setAttribute('style', `padding-left: 10px`);
+    v7.setAttribute('style', `padding-left: var(--padding-standard)`);
     v2.appendChild(v7);
     const v8 = document.createElement('a');
     v8.appendChild(document.createTextNode($l('recent_votes')));
@@ -33,7 +36,7 @@ function listenerDetailTemplate(context: listenerDetailContext) {
     v8.href = `/pages/user_recent_votes`;
     v7.appendChild(v8);
     const v9 = document.createElement('div');
-    v9.setAttribute('style', `padding-left: 10px`);
+    v9.setAttribute('style', `padding-left: var(--padding-standard)`);
     v2.appendChild(v9);
     const v10 = document.createElement('a');
     v10.appendChild(document.createTextNode($l('all_faves')));
@@ -41,7 +44,7 @@ function listenerDetailTemplate(context: listenerDetailContext) {
     v10.href = `/pages/all_faves`;
     v9.appendChild(v10);
     const v11 = document.createElement('div');
-    v11.setAttribute('style', `padding-left: 10px`);
+    v11.setAttribute('style', `padding-left: var(--padding-standard)`);
     v2.appendChild(v11);
     const v12 = document.createElement('a');
     v12.appendChild(document.createTextNode($l('request_history')));

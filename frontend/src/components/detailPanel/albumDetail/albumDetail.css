@@ -1,0 +1,27 @@
+.album-detail {
+  padding: var(--padding-standard);
+}
+
+.album-detail-header {
+  display: flex;
+  align-items: start;
+}
+
+.album-detail-header-album-art {
+  flex: 0 1 auto;
+}
+
+.album-detail-header-info {
+  flex: 1 1 auto;
+  padding: 0 var(--padding-standard);
+  color: var(--text-dark14);
+  font-size: 0.8em;
+}
+
+.album-detail-rating-graph {
+  padding: 0 var(--padding-standard);
+}
+
+.album-detail-header-ratings {
+  flex: 0 1 auto;
+}

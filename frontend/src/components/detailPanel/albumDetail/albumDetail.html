@@ -1,59 +1,52 @@
 <div class="album-detail">
   <div class="album-detail-header" bind="header">
-    <if condition="isNew">
-      <div class="album-detail-new-indicator">{{ $l("new_album") }}</div>
-    </if>
-    <if condition="hasNewSongs">
-      <div class="album-detail-new-songs-indicator">{{ $l("new_songs") }}</div>
-    </if>
-    <if condition="isAllOnCooldown">
-      <div class="album-all-cooldown" bind="albumCooldownExplanationLink">
-        <span>{{ $l("album_all_cooldown") }}</span>
-        <sup>?</sup>
-      </div>
-    </if>
-    <else>
-      <if condition="hasCooldown">
-        <div class="album-has-cooldown" bind="albumCooldownExplanationLink">
-          <span>{{ $l("album_has_cooldown") }}</span>
+    <div bind="art" class="album-detail-header-album-art"></div>
+
+    <div class="album-detail-header-info">
+      <if condition="isAllOnCooldown">
+        <div class="album-all-cooldown" bind="albumCooldownExplanationLink">
+          <span>{{ $l("album_all_cooldown") }}</span>
           <sup>?</sup>
         </div>
       </if>
-    </else>
-    <if condition="album.rating_user">
-      <div>{{ $l("your_album_rating", { 'rating_user': context.album.rating_user }) }}</div>
-    </if>
-    <if condition="album.rating_count">
-      <div>
-        <span>{{ $l("album_rating_detail") }}</span>
-        <span>
-          {{ $l("rating_detail_numbers", { "rating": context.album.rating, "count":
-          context.album.rating_count, "percentile": context.album.rating_rank_percentile,
-          "percentile_message": context.ratingPercentileMessage }) }}
-        </span>
-        <div bind="ratingGraph"></div>
-      </div>
-    </if>
+      <else>
+        <if condition="hasCooldown">
+          <div class="album-has-cooldown" bind="albumCooldownExplanationLink">
+            <span>{{ $l("album_has_cooldown") }}</span>
+            <sup>?</sup>
+          </div>
+        </if>
+      </else>
 
-    <if condition="album.genres.length > 0">
-      <div class="album-detail-header-categories">
-        <div>{{ $l("relevant_categories_rollover")}}</div>
-        <div class="album-detail-header-categories-list">
-          <for each="album.genres">
-            <a href="#!/group/{{ id }}">{{ name }}</a>
-          </for>
+      <if condition="album.rating_count">
+        <div class="album-detail-rating-graph-label">
+          <span>{{ $l("album_rating_detail") }}</span>
+          <span>
+            {{ $l("rating_detail_numbers", { "rating": context.album.rating, "count":
+            context.album.rating_count, "percentile": context.album.rating_rank_percentile,
+            "percentile_message": context.ratingPercentileMessage }) }}
+          </span>
+        </div></if
+      >
+
+      <if condition="user.perks">
+        <div>
+          <a class="fave-all-songs" bind="faveAllSongs">{{ $l("fave_all_songs") }}</a>
+          <span> - </span>
+          <a class="unfave-all-songs" bind="unfaveAllSongs">{{ $l("unfave_all_songs") }}</a>
         </div>
-      </div>
-    </if>
+      </if>
+    </div>
 
-    <if condition="user.perks">
-      <div>
-        <a class="fave-all-songs" bind="faveAllSongs">{{ $l("fave_all_songs") }}</a>
-        <span>-</span>
-        <a class="unfave-all-songs" bind="unfaveAllSongs">{{ $l("unfave_all_songs") }}</a>
-      </div>
-    </if>
+    <div class="album-detail-header-ratings">
+      <div bind="userRating"></div>
+      <div bind="globalRating"></div>
+    </div>
   </div>
-
-  <div bind="art" class="album-art"></div>
 </div>
+
+<if condition="album.rating_count">
+  <div class="album-detail-rating-graph">
+    <div bind="ratingGraph"></div>
+  </div>
+</if>

@@ -12,7 +12,7 @@
     right: 0;
     top: 0;
     transform: translateX(100%);
-    transition-property: transform, opacity, visibility;
+    transition-property: transform, opacity, visibility, filter;
     visibility: hidden;
     width: 450px;
     z-index: 100;
@@ -29,8 +29,9 @@
   display: flex;
   align-items: center;
   place-content: center space-between;
-  border-bottom: solid 1px var(--panel-border);
+  border-bottom: solid 1px var(--orange);
   flex: 0 0 auto;
+  padding: 0 0 0 var(--padding-standard);
 }
 
 .panel-body {
@@ -44,5 +45,5 @@
 .panel-header-close-icon {
   width: 1em;
   height: 1em;
-  padding: 8px;
+  padding: var(--padding-standard);
 }

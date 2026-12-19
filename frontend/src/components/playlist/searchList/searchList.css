@@ -23,7 +23,7 @@
   position: relative;
   z-index: 1;
   flex: 0 0 var(--fave-width);
-  padding: 8px;
+  padding: var(--padding-standard);
   color: var(--text-dark54);
 }
 
@@ -31,7 +31,7 @@
   position: relative;
   z-index: 1;
   flex-grow: 2;
-  padding: 8px 4px;
+  padding: var(--padding-standard);
   margin: 0;
   border: none;
   background: transparent;
@@ -96,7 +96,7 @@
   text-overflow: ellipsis;
   transition: none;
   width: 100%;
-  padding: 4px;
+  padding: calc(var(--padding-standard) / 2) var(--padding-standard);
 
   &:hover {
     color: var(--link);

@@ -45,6 +45,7 @@
         --phone-menu-height: 40px;
         --blue: #1f95e5;
         --blue-dark5: hsl(from var(--blue) h s calc(l - 5));
+        --padding-standard: 8px;
       }
 
       html,
@@ -102,7 +103,7 @@
         width: 250px;
         border-right: 1px solid #0b5c89;
         flex-shrink: 0;
-        padding: 0 20px;
+        padding: 0 calc(var(--padding-standard) * 2);
         height: 100%;
         background: var(--blue);
       }
@@ -157,7 +158,7 @@
         align-items: center;
         container-type: inline-size;
         container-name: menu-right;
-        padding-right: 10px;
+        padding-right: var(--padding-standard);
       }
 
       @container menu-right (width <= 500px) {
@@ -172,7 +173,7 @@
         flex-wrap: nowrap;
         gap: 5px;
         height: 1.8em;
-        padding: 0 10px;
+        padding: 0 var(--padding-standard);
 
         svg {
           height: 1em;
@@ -346,11 +347,6 @@
             stroke-dasharray: none;
             stroke-dashoffset: 0;
           "
-        />
-      </symbol>
-      <symbol id="rw-new" viewBox="0 0 24 24">
-        <path
-          d="M13,17 C13.5523,17 14,17.4477 14,18 C14,18.5523 13.5523,19 13,19 L5,19 C4.44772,19 4,18.5523 4,18 C4,17.4477 4.44772,17 5,17 L13,17 Z M6.29289,6.29289 C6.65337923,5.93241 7.22060645,5.90468077 7.61290152,6.20970231 L7.70711,6.29289 L14.7071,13.2929 C15.0976,13.6834 15.0976,14.3166 14.7071,14.7071 C14.3466385,15.0675615 13.7793793,15.0952893 13.3871027,14.7902834 L13.2929,14.7071 L6.29289,7.70711 C5.90237,7.31658 5.90237,6.68342 6.29289,6.29289 Z M18,4 C18.5523,4 19,4.44772 19,5 L19,13 C19,13.5523 18.5523,14 18,14 C17.4477,14 17,13.5523 17,13 L17,5 C17,4.44772 17.4477,4 18,4 Z"
         />
       </symbol>
       <symbol id="rw-user" viewBox="0 0 95 95">

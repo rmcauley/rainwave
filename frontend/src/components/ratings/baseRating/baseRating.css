@@ -11,7 +11,7 @@
 
 .rating-number {
   visibility: hidden;
-  padding-right: 4px;
+  padding-right: calc(var(--padding-standard) / 2);
 }
 
 .rating-bar {
@@ -38,6 +38,11 @@
     visibility: visible;
     color: var(--blue);
   }
+}
+
+.rating--show-number .rating-number {
+  visibility: visible;
+  color: var(--text-dark35);
 }
 
 .rating--user.fave-highlight {

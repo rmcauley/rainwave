@@ -6,9 +6,10 @@ import { listenerDetailTemplate } from './listenerDetail.template';
 import { listenerDetailByStationChart } from './listenerDetailByStationChart/listenerDetailByStationChart';
 import { listenerDetailStationBarChart } from './listenerDetailStationBarChart/listenerPanelStationBarChart';
 
-function listenerDetail(
-  payload: components['schemas']['listener'],
-): ReturnType<typeof listenerDetailTemplate>['$root'] {
+function listenerDetail(payload: components['schemas']['listener']): {
+  header: string;
+  body: ReturnType<typeof listenerDetailTemplate>['$root'];
+} {
   const template = listenerDetailTemplate({
     isSelf: api.userId === payload.user_id,
     listener: payload,
@@ -68,7 +69,7 @@ function listenerDetail(
     }),
   );
 
-  return template.$root;
+  return { header: payload.name, body: template.$root };
 }
 
 export { listenerDetail };

@@ -1,3 +1,4 @@
+import { DetailPanel } from './components/detailPanel/detailPanel';
 import { initMenu } from './components/menu/menu';
 import { showModal } from './components/modal/modal';
 import { Playlist } from './components/playlist/playlist';
@@ -43,6 +44,8 @@ function rainwaveInit(): void {
 
   // oxlint-disable-next-line no-new
   new Playlist();
+  // oxlint-disable-next-line no-new
+  new DetailPanel();
 
   api.addEventListener('wserror', function (payload) {
     if (payload.tl_key === 'auth_failed') {

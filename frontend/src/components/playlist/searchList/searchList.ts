@@ -34,6 +34,7 @@ abstract class SearchList<T extends SearchListItem> {
 
   protected itemById: Map<number, T> = new Map();
   protected items: Array<T> = [];
+  protected loading = false;
   protected loaded = false;
   protected renderElements: Map<number, SearchListRenderElement> = new Map();
 
@@ -57,7 +58,8 @@ abstract class SearchList<T extends SearchListItem> {
   };
 
   startLoad = (): void => {
-    if (!this.loaded) {
+    if (!this.loaded && !this.loading) {
+      this.loading = true;
       this.template.loadingBar.style.display = 'block';
       this.template.loadingBar.style.opacity = '1';
       this.template.loadingBar.style.transform = 'scaleX(0)';
@@ -147,6 +149,9 @@ abstract class SearchList<T extends SearchListItem> {
       const el = this.renderItem(item);
       el.classList.add('search-list-item');
       el.style.transform = `translateY(${index * this.itemHeight}px)`;
+      el.addEventListener('click', () => {
+        this.navigateToItem(item);
+      });
       this.template.listContents.appendChild(el);
       newRenderElements.set(item.id, { el, itemId: item.id });
       return { itemId: item.id, el };

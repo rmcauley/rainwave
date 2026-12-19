@@ -11,7 +11,10 @@ import { listenerDetail } from './listenerDetail/listenerDetail';
 type DetailRoute = 'album' | 'artist' | 'group' | 'listener';
 
 const detailRenderers: {
-  [K in DetailRoute]: (payload: RainwaveResponse<K>) => Node;
+  [K in DetailRoute]: (payload: RainwaveResponse<K>) => {
+    header: string;
+    body: HTMLElement | DocumentFragment;
+  };
 } = {
   album: (payload) => albumDetail(payload.album),
   artist: (payload) => artistDetail(payload.artist),
@@ -41,27 +44,18 @@ class DetailPanel extends Panel {
       }
     });
 
-    router.addEventListener('album', this.onRouteChange);
-    router.addEventListener('artist', this.onRouteChange);
-    router.addEventListener('group', this.onRouteChange);
-    router.addEventListener('listener', this.onRouteChange);
-
-    router.addEventListener('change', ([route]) => {
-      if (!route || !(route in detailRenderers)) {
+    router.addEventListener('change', ([route, itemId]) => {
+      if (route && route in detailRenderers && itemId) {
+        this.onRouteChange([route as DetailRoute, itemId]);
+      } else {
         this.close();
       }
     });
   }
 
   // oxlint-disable-next-line typescript/no-unnecessary-type-parameters
-  onRouteChange = <T extends DetailRoute>([route, id]: [T, number | undefined]): void => {
+  onRouteChange = <T extends DetailRoute>([route, id]: [T, number]): void => {
     this.open();
-    // TODO: Review this behaviour - we need to unmount when hidden in simple mode, but stay
-    // rendered in power user mode unless the tab is switched (maybe?)
-    // Do we empty children on panel close in simple mode, or on open?
-    if (!id) {
-      return;
-    }
 
     this.currentlyOpenRoute = route;
     this.currentlyOpenId = id;
@@ -74,7 +68,9 @@ class DetailPanel extends Panel {
         }
         this.currentlyOpenRoute = route;
         this.currentlyOpenId = id;
-        this.el.replaceChildren(detailRenderers[route](payload));
+        const { header, body } = detailRenderers[route](payload);
+        this.setHeader(document.createTextNode(header));
+        this.replaceBody(body);
       })
       .catch(this.onError);
   };

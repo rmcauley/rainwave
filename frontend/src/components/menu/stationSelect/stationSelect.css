@@ -12,7 +12,7 @@
 #station-select-menu-separate-header {
   background: var(--menu-link-open);
   text-transform: uppercase;
-  padding: 5px 10px;
+  padding: calc(var(--padding-standard) / 2) var(--padding-standard);
 }
 
 #station-select-menu {
@@ -28,7 +28,7 @@
   width: 100%;
   overflow: hidden;
   height: 70px;
-  padding: 10px;
+  padding: var(--padding-standard);
 
   &-now-playing {
     display: flex;

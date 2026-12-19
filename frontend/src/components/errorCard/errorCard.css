@@ -7,6 +7,6 @@
 .error-card-contents {
   border: solid 1px var(--error-border);
   background: var(--error-background);
-  padding: 16px;
-  margin: 16px;
+  padding: calc(var(--padding-standard) * 2);
+  margin: calc(var(--padding-standard) * 2);
 }

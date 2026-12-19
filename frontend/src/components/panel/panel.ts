@@ -14,9 +14,16 @@ abstract class Panel {
     this.el.classList.add('panel');
   }
 
-  addHeader = (content: HTMLElement | DocumentFragment): void => {
+  setHeader = (content: HTMLElement | DocumentFragment | Text, className?: string): void => {
+    this.el.querySelectorAll('.panel-header').forEach((header) => {
+      header.remove();
+    });
+
     const header = document.createElement('div');
     header.className = 'panel-header';
+    if (className) {
+      header.classList.add(className);
+    }
     header.appendChild(content);
 
     const closeIcon = svgIcon('rw-close');
@@ -30,8 +37,13 @@ abstract class Panel {
   addBody = (content: HTMLElement | DocumentFragment): void => {
     if (content instanceof HTMLElement) {
       content.classList.add('panel-body');
+      this.el.appendChild(content);
+    } else {
+      const panelBody = document.createElement('div');
+      panelBody.className = 'panel-body';
+      panelBody.appendChild(content);
+      this.el.appendChild(panelBody);
     }
-    this.el.appendChild(content);
   };
 
   replaceBody = (content: HTMLElement | DocumentFragment): void => {

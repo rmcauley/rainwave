@@ -1,0 +1,12 @@
+body.normal .panel.panel--open.playlist--shadowed {
+  transform: translateX(-100%);
+
+  @media (width <= 950px) {
+    transform: translateX(-50%);
+    filter: brightness(0.5);
+  }
+
+  @media (width <= 800px) {
+    transform: translateX(-20%);
+  }
+}
