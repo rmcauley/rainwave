@@ -1,0 +1,49 @@
+.detail-table-row {
+  &:hover {
+    background-color: var(--item-hover-background);
+    border-bottom-color: var(--item-hover-border);
+  }
+}
+
+td.detail-table-row-detail-icon,
+td.detail-table-row-fave {
+  width: calc(var(--fave-width) + var(--fave-clickable-padding));
+  padding-right: 0;
+}
+
+.detail-table-row-detail-icon-icon {
+  /* Same as .fave in baseFave.css */
+  display: block;
+  cursor: pointer;
+  padding: var(--fave-clickable-padding);
+  margin: calc(-1 * var(--fave-clickable-padding));
+  width: var(--fave-width);
+  height: var(--fave-width);
+
+  & svg {
+    width: var(--fave-width);
+    height: var(--fave-width);
+  }
+}
+
+.detail-table-row-artists-artist + .detail-table-row-artists-artist {
+  &::before {
+    content: ', ';
+  }
+}
+
+.detail-table-row-rating {
+  width: var(--rating-box-width);
+}
+
+.detail-table-row-url {
+  width: 14px;
+}
+
+@container detail-table (width < 500px) {
+  .detail-table-row-artists,
+  .detail-table-row-cooldown,
+  .detail-table-row-length {
+    display: none;
+  }
+}

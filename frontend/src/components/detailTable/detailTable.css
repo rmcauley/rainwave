@@ -1,0 +1,25 @@
+.detail-table {
+  margin-top: calc(var(--padding-standard) * 2);
+  container-type: inline-size;
+  container-name: detail-table;
+}
+
+.detail-table-header {
+  padding: 0 var(--padding-standard);
+  border-bottom: solid 1px var(--text-dark54);
+}
+
+.detail-table-table {
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: 0;
+
+  td {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    height: var(--row-height);
+    vertical-align: middle;
+    padding: 0 var(--padding-standard);
+  }
+}

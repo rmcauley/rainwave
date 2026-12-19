@@ -56,16 +56,19 @@ abstract class BaseRating extends HTMLElement {
   }
 
   render = (itemId: number, ratingObject: RatableObject): void => {
-    this.dataset.itemId = itemId.toString();
-    this.classList.add('rating');
     this.ratingNumber = document.createElement('div');
     this.ratingNumber.classList.add('rating-number');
     this.appendChild(this.ratingNumber);
-    this.userRating = ratingObject.rating_user;
-    this.globalRating = ratingObject.rating;
+
     this.ratingBar = document.createElement('div');
     this.ratingBar.classList.add('rating-bar');
     this.appendChild(this.ratingBar);
+
+    this.dataset.itemId = itemId.toString();
+    this.classList.add('rating');
+
+    this.userRating = ratingObject.rating_user;
+    this.globalRating = ratingObject.rating;
   };
 
   attributeChangedCallback(_name: string, _old: string | null, _value: string | null): void {
@@ -91,6 +94,8 @@ abstract class BaseRating extends HTMLElement {
       if (this.ratingNumber) {
         this.ratingNumber.textContent = formatRating(this.globalRating || 0);
       }
+    } else if (this.ratingNumber) {
+      this.ratingNumber.textContent = formatRating(0);
     }
   }
 }

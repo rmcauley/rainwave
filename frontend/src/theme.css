@@ -110,10 +110,12 @@
   --simple-now-playing-size: 140px;
   --rating-height: calc(0.75em + 2px);
   --rating-width: 58px;
+  --rating-box-width: calc(var(--rating-width) + 1.5rem);
   --rating-background-size: 1664px var(--rating-height);
   --fave-width: 1em;
   --fave-clickable-padding: 4px;
   --padding-standard: 8px; /* Duplicated in index.html */
+  --row-height: round(1.7rem, 1px);
 
   /* ==========================================
      ANIMATION RELATED

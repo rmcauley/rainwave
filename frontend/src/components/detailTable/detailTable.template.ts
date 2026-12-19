@@ -1,4 +1,6 @@
 import type { detailTableContext } from './detailTable.context';
+
+import './detailTable.css';
 function detailTableTemplate(context: detailTableContext) {
   const v1 = document.createElement('div');
   v1.className = 'detail-table';

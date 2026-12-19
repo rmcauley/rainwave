@@ -115,8 +115,10 @@ function albumDetail(album: components['schemas']['album']): {
   }
 
   if (api.userId > 1) {
+    // TODO: On a rating update, this will show the global rating
     template.userRating.appendChild(AlbumRating.create(album.id, album));
   }
+  // TODO: On a rating update, this will show the user rating
   const globalRating = AlbumRating.create(album.id, {
     rating: album.rating,
     rating_complete: false,

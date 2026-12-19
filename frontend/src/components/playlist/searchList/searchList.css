@@ -5,6 +5,7 @@
   align-items: center;
   border-bottom: solid 1px var(--panel-border-dark);
   background-color: var(--panel-background-dark);
+  padding: 0 var(--padding-standard);
 }
 
 .search-list-search-box-loading-bar {
@@ -97,6 +98,7 @@
   transition: none;
   width: 100%;
   padding: calc(var(--padding-standard) / 2) var(--padding-standard);
+  height: var(--row-height);
 
   &:hover {
     color: var(--link);
