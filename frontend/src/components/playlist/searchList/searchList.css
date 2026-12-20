@@ -5,14 +5,15 @@
 }
 
 .search-list-loading-bar {
-  display: none;
   position: absolute;
   left: 0;
   width: 100%;
   background-color: var(--item-open-background);
   height: 100%;
   transform-origin: left center;
-  transform: scaleX(0.5);
+  transform: scaleX(0);
+  transition-duration: 3000ms;
+  transition-timing-function: cubic-bezier(0, 0.7, 0, 1);
 }
 
 .search-list-search-container-inner {
@@ -104,7 +105,6 @@
   word-break: break-all;
   white-space: nowrap;
   text-overflow: ellipsis;
-  transition: none;
   width: 100%;
   padding: 0 var(--padding-standard);
   height: var(--row-height);

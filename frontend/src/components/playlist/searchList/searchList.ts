@@ -61,14 +61,13 @@ abstract class SearchList<T extends SearchListItem> {
   startLoad = (): void => {
     if (!this.loaded && !this.loading) {
       this.loading = true;
-      this.template.loadingBar.style.display = 'block';
-      this.template.loadingBar.style.opacity = '1';
-      this.template.loadingBar.style.transform = 'scaleX(0)';
-      requestAnimationFrame(() => {
-        this.template.loadingBar.style.transform = 'scaleX(0.2)';
-      });
+      requestAnimationFrame(() => (this.template.loadingBar.style.transform = `scaleX(0.2)`));
       this.startLoadApi().catch(this.showApiError);
     }
+  };
+
+  updateLoadingBarProgress = (progress: number): void => {
+    this.template.loadingBar.style.transform = `scaleX(${(progress * 0.8) / 100 + 0.2})`;
   };
 
   protected abstract startLoadApi: () => Promise<unknown>;
@@ -112,6 +111,8 @@ abstract class SearchList<T extends SearchListItem> {
   };
 
   protected showApiError = (apiError: unknown): void => {
+    this.template.loadingBar.remove();
+    this.loaded = true;
     this.template.list.insertBefore(errorCard(apiError), this.template.list.firstChild);
     this.template.listContents.style.opacity = '0.6';
   };
@@ -182,7 +183,10 @@ abstract class SearchList<T extends SearchListItem> {
   };
 
   protected onLoadFinish = (): void => {
-    removeElement(this.template.loadingBar, 500);
+    this.updateLoadingBarProgress(100);
+    this.template.loadingBar.style.transitionDuration = '500ms';
+    removeElement(this.template.loadingBar);
+    this.loading = false;
     this.loaded = true;
     if (this.onLoadOpenItemId) {
       this.setOpenItem(this.onLoadOpenItemId);
