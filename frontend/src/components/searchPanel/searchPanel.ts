@@ -13,7 +13,7 @@ class SearchPanel extends Panel {
   template: ReturnType<typeof searchPanelTemplate>;
 
   constructor() {
-    super('search-panel');
+    super();
 
     this.template = searchPanelTemplate();
     this.el.appendChild(this.template.$root);
@@ -21,7 +21,7 @@ class SearchPanel extends Panel {
     this.template.searchForm.addEventListener('submit', this.onSubmit);
     this.template.searchInput.addEventListener('keypress', this.onInputKeypress);
     this.template.searchInput.addEventListener('input', this.onInputChange);
-    this.template.cancelIcon.addEventListener('click', this.onCancelClick);
+    this.template.clearIcon.addEventListener('click', this.onCancelClick);
 
     router.addEventListener('change', ([newKey]) => {
       if (newKey === 'search') {

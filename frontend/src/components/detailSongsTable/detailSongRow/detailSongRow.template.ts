@@ -54,7 +54,7 @@ function detailSongRowTemplate(context: detailSongRowContext) {
   v1.appendChild(v15);
   if (context.song.url) {
     const v16 = document.createElement('a');
-    v16.className = 'url';
+    v16.className = 'detail-table-row-url-link';
     v16.href = context.song.url;
     v16.setAttribute('target', `_blank`);
     v15.appendChild(v16);

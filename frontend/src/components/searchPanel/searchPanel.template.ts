@@ -17,8 +17,8 @@ function searchPanelTemplate() {
   v4.setAttribute('spellcheck', `false`);
   v4.className = 'search-panel-form-input';
   v3.appendChild(v4);
-  const v5 = _svg('rw-cancel');
-  v5.setAttribute('class', `search-panel-form-cancel-icon`);
+  const v5 = _svg('rw-input-clear');
+  v5.setAttribute('class', `search-panel-form-clear-icon`);
   v3.appendChild(v5);
   const v6 = document.createElement('button');
   v6.className = 'search-panel-form-button';
@@ -34,7 +34,7 @@ function searchPanelTemplate() {
     $root: v1,
     searchForm: v3,
     searchInput: v4,
-    cancelIcon: v5,
+    clearIcon: v5,
     searchButton: v6,
     searchIcon: v7,
     searchResults: v8,

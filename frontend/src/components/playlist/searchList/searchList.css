@@ -51,13 +51,11 @@
   }
 }
 
-.search-list-search-box-cancel {
-  display: none;
-  position: relative;
-  z-index: 1;
+.search-list-search-box-clear-input {
   flex: 0 0 auto;
   opacity: 0;
   width: var(--fave-width);
+  height: var(--fave-width);
   visibility: hidden;
 
   .search-list-search-box-container--active & {

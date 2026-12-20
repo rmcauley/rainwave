@@ -53,7 +53,7 @@ class AlbumList extends SearchList<AlbumListItem> {
       this.filterToRating = newRating;
       this.setVisibleItems(this.items, this.searchString);
     });
-    this.template.boxContainer.insertBefore(ratingFilter, this.template.searchCancelButton);
+    this.template.boxContainer.insertBefore(ratingFilter, this.template.searchClearButton);
   }
 
   sortItems = (): void => {

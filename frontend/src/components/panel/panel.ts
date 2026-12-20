@@ -5,16 +5,13 @@ import './panel.css';
 abstract class Panel {
   el: HTMLElement;
 
-  constructor(id: string) {
-    const el = document.getElementById(id);
-    if (!el) {
-      throw new Error(`Could not find panel ${id}`);
-    }
-    this.el = el;
+  constructor() {
+    this.el = document.createElement('div');
     this.el.classList.add('panel');
+    document.getElementById('main')!.appendChild(this.el);
   }
 
-  setHeader = (content: HTMLElement | DocumentFragment | Text, className?: string): void => {
+  setHeader = (content: HTMLElement | DocumentFragment | string, className?: string): void => {
     this.el.querySelectorAll('.panel-header').forEach((header) => {
       header.remove();
     });
@@ -24,7 +21,14 @@ abstract class Panel {
     if (className) {
       header.classList.add(className);
     }
-    header.appendChild(content);
+    if (typeof content === 'string') {
+      const headerText = document.createElement('div');
+      headerText.className = 'panel-header-text';
+      headerText.textContent = content;
+      header.appendChild(headerText);
+    } else {
+      header.appendChild(content);
+    }
 
     const closeIcon = svgIcon('rw-close');
     closeIcon.classList.add('panel-header-close-icon');

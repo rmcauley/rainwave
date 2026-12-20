@@ -29,7 +29,7 @@ class RequestsPanel extends Panel {
   private rerenderAfterDrag: boolean;
 
   constructor() {
-    super('requests-panel');
+    super();
 
     this.entries = [];
     this.elements = new Map();

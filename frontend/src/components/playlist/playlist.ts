@@ -63,7 +63,7 @@ class Playlist extends Panel {
   private headerTemplate: ReturnType<typeof playlistHeaderTemplate>;
 
   constructor() {
-    super('playlist');
+    super();
 
     this.headerTemplate = playlistHeaderTemplate();
     this.setHeader(this.headerTemplate.$root, 'playlist-header-container');

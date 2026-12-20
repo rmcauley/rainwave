@@ -42,6 +42,8 @@ function rainwaveInit(): void {
   initMenu();
   initRatingPreferences();
 
+  // The order of the panel initialization is important, as it affects the flexbox
+  // rendering of the <main> content.
   // oxlint-disable-next-line no-new
   new Playlist();
   // oxlint-disable-next-line no-new

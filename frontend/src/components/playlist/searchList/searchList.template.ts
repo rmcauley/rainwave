@@ -20,8 +20,8 @@ function searchListTemplate() {
   v4.setAttribute('spellcheck', `false`);
   v4.className = 'search-list-search-box';
   v2.appendChild(v4);
-  const v5 = _svg('rw-cancel');
-  v5.setAttribute('class', `search-list-search-box-cancel`);
+  const v5 = _svg('rw-clear-input');
+  v5.setAttribute('class', `search-list-search-box-clear-input`);
   v2.appendChild(v5);
   const v6 = _svg('rw-search');
   v6.setAttribute('class', `search-list-search-box-submit`);
@@ -48,7 +48,7 @@ function searchListTemplate() {
     boxContainer: v2,
     loadingBar: v3,
     searchBox: v4,
-    searchCancelButton: v5,
+    searchClearButton: v5,
     searchButton: v6,
     list: v7,
     noResultMessage: v8,

@@ -19,7 +19,7 @@ function detailSongRow(
     power: preferences.store.powerUserMode,
     artists: song.artist_parseable
       ? (JSON.parse(song.artist_parseable) as Array<components['schemas']['_artist']>)
-      : undefined,
+      : [],
   });
 
   if (song.cool) {

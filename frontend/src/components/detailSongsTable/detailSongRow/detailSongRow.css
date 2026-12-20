@@ -6,17 +6,28 @@
 }
 
 td.detail-table-row-detail-icon,
+td.detail-table-row-fave,
+td.detail-table-row-url {
+  width: calc(var(--fave-width) + var(--clickable-padding));
+}
+
+td.detail-table-row-detail-icon,
 td.detail-table-row-fave {
-  width: calc(var(--fave-width) + var(--fave-clickable-padding));
   padding-right: 0;
 }
 
-.detail-table-row-detail-icon-icon {
+td.detail-table-row-url {
+  padding-left: calc(var(--padding-standard) / 2);
+  padding-right: calc(var(--padding-standard) / 2);
+}
+
+.detail-table-row-detail-icon-icon,
+.detail-table-row-url-link {
   /* Same as .fave in baseFave.css */
   display: block;
   cursor: pointer;
-  padding: var(--fave-clickable-padding);
-  margin: calc(-1 * var(--fave-clickable-padding));
+  padding: var(--clickable-padding);
+  margin: calc(-1 * var(--clickable-padding));
   width: var(--fave-width);
   height: var(--fave-width);
 
@@ -34,10 +45,6 @@ td.detail-table-row-fave {
 
 .detail-table-row-rating {
   width: var(--rating-box-width);
-}
-
-.detail-table-row-url {
-  width: 14px;
 }
 
 @container detail-table (width < 500px) {

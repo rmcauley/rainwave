@@ -11,7 +11,7 @@ interface detailSongRowContext {
   };
   showRatingClear: boolean;
   power: boolean;
-  artists?: Array<components['schemas']['_artist']>;
+  artists: Array<components['schemas']['_artist']>;
 }
 
 export type { detailSongRowContext, DetailSong };

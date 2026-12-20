@@ -1,7 +1,7 @@
 .fave {
   display: block;
-  padding: var(--fave-clickable-padding);
-  margin: calc(-1 * var(--fave-clickable-padding));
+  padding: var(--clickable-padding);
+  margin: calc(-1 * var(--clickable-padding));
   width: var(--fave-width);
   height: var(--fave-width);
 
@@ -11,22 +11,32 @@
   }
 }
 
-.fave-empty {
-  position: absolute;
-  opacity: 0;
+#rw-fave-stroke {
   fill: none;
-  stroke-dasharray: 2;
-  color: var(--fave);
+  stroke: var(--fave);
+  stroke-width: 2;
+  stroke-linecap: butt;
+  stroke-linejoin: round;
+  stroke-dasharray: 2 3;
 }
 
-.fave-fill {
+#rw-fave-filled {
+  fill: var(--fave);
+  stroke: none;
+}
+
+.fave-stroke {
+  position: absolute;
+  z-index: 1;
+  opacity: 0;
+}
+
+.fave-filled {
   position: absolute;
   opacity: 0;
-  fill: var(--fave);
-  color: var(--fave);
 }
 
-.fave--faved .fave-fill {
+.fave--faved .fave-filled {
   opacity: 1;
 }
 
@@ -34,11 +44,11 @@
   cursor: pointer;
 }
 
-.fave--faveable:hover .fave-empty {
+.fave--faveable:hover .fave-stroke {
   opacity: 1;
 }
 
-.fave--faveable.fave--faved:hover .fave-fill {
+.fave--faveable.fave--faved:hover .fave-filled {
   opacity: 0.3;
 }
 

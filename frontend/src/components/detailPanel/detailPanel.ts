@@ -27,7 +27,7 @@ class DetailPanel extends Panel {
   private currentlyOpenId: number | undefined;
 
   constructor() {
-    super('detail-panel');
+    super();
 
     api.addEventListener('fave_album_result', (payload) => {
       updateFaveElements('album-fave', payload, this.el);
@@ -69,7 +69,7 @@ class DetailPanel extends Panel {
         this.currentlyOpenRoute = route;
         this.currentlyOpenId = id;
         const { header, body } = detailRenderers[route](payload);
-        this.setHeader(document.createTextNode(header));
+        this.setHeader(header);
         this.replaceBody(body);
       })
       .catch(this.onError);

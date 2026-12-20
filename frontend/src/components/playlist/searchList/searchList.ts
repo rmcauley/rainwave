@@ -46,7 +46,7 @@ abstract class SearchList<T extends SearchListItem> {
     this.template = searchListTemplate();
     this.element = this.template.$root;
 
-    this.template.searchCancelButton.addEventListener('click', this.onSearchCancelClick);
+    this.template.searchClearButton.addEventListener('click', this.onSearchCancelClick);
     this.template.searchBox.addEventListener('input', this.onSearchInput);
     this.template.list.addEventListener('scroll', this.onScroll, { passive: true });
 

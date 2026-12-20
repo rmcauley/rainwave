@@ -102,19 +102,23 @@
   /* ==========================================
      SIZE DEFINITIONS
      ========================================== */
+  --padding-standard: 8px; /* Duplicated in index.html */
   --station-select-width: 270px;
   --art-size: 70px;
   --art-full-size: 320px;
   --art-now-playing-size: 100px;
   --simple-art-size: 100px;
   --simple-now-playing-size: 140px;
-  --rating-height: calc(0.75em + 2px);
-  --rating-width: 58px;
-  --rating-box-width: calc(var(--rating-width) + 1.5rem);
-  --rating-background-size: 1664px var(--rating-height);
+  --rating-bar-height: calc(0.75em + 2px);
+  --rating-bar-width: 58px;
+  --rating-number-width: 3ch;
+  --rating-number-padding-right: calc(var(--padding-standard) / 2);
+  --rating-box-width: calc(
+    var(--rating-bar-width) + var(--rating-number-width) + var(--rating-number-padding-right)
+  );
+  --rating-background-size: 1664px var(--rating-bar-height);
   --fave-width: 1em;
-  --fave-clickable-padding: 4px;
-  --padding-standard: 8px; /* Duplicated in index.html */
+  --clickable-padding: 4px;
   --row-height: round(1.7rem, 1px);
 
   /* ==========================================

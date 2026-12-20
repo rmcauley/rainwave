@@ -34,16 +34,25 @@
   padding: 0 0 0 var(--padding-standard);
 }
 
+.panel-header-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel-header-close-icon {
+  flex: 0 1 auto;
+  width: 1em;
+  height: 1em;
+  padding: var(--padding-standard);
+}
+
 .panel-body {
   flex: 1 1 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-}
-
-.panel-header-close-icon {
-  width: 1em;
-  height: 1em;
-  padding: var(--padding-standard);
 }
