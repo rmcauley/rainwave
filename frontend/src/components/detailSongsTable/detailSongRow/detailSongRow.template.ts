@@ -37,29 +37,20 @@ function detailSongRowTemplate(context: detailSongRowContext) {
   const v10 = document.createElement('td');
   v10.className = 'detail-table-row-length';
   v1.appendChild(v10);
-  let v13: SVGSVGElement | undefined;
-  if (context.showRatingClear) {
-    const v11 = document.createElement('td');
-    v11.className = 'detail-table-row-rating-clear';
-    v1.appendChild(v11);
-    const v12 = _svg('rw-close');
-    v11.appendChild(v12);
-    v13 = v12;
-  }
-  const v14 = document.createElement('td');
-  v14.className = 'detail-table-row-rating';
-  v1.appendChild(v14);
-  const v15 = document.createElement('td');
-  v15.className = 'detail-table-row-url';
-  v1.appendChild(v15);
+  const v11 = document.createElement('td');
+  v11.className = 'detail-table-row-rating';
+  v1.appendChild(v11);
+  const v12 = document.createElement('td');
+  v12.className = 'detail-table-row-url';
+  v1.appendChild(v12);
   if (context.song.url) {
-    const v16 = document.createElement('a');
-    v16.className = 'detail-table-row-url-link';
-    v16.href = context.song.url;
-    v16.setAttribute('target', `_blank`);
-    v15.appendChild(v16);
-    const v17 = _svg('rw-external-link');
-    v16.appendChild(v17);
+    const v13 = document.createElement('a');
+    v13.className = 'detail-table-row-url-link';
+    v13.href = context.song.url;
+    v13.setAttribute('target', `_blank`);
+    v12.appendChild(v13);
+    const v14 = _svg('rw-external-link');
+    v13.appendChild(v14);
   }
   return {
     $root: v1,
@@ -69,8 +60,7 @@ function detailSongRowTemplate(context: detailSongRowContext) {
     title: v6,
     cooldown: v9,
     length: v10,
-    ratingClear: v13,
-    rating: v14,
+    rating: v11,
   };
 }
 export { detailSongRowTemplate };

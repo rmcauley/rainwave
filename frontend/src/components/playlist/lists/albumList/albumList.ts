@@ -28,7 +28,7 @@ class AlbumList extends SearchList<AlbumListItem> {
     this.filterToFave = undefined;
     this.filterToRating = null;
 
-    this.template.searchBox.classList.add('album-list-search-box');
+    this.template.searchInput.classList.add('album-list-search-box');
     this.template.list.classList.add('album-list-core');
 
     preferences.addEventListener('playlistAvailableFirst', this.prefsUpdate);
@@ -47,13 +47,13 @@ class AlbumList extends SearchList<AlbumListItem> {
       this.setVisibleItems(this.items, this.searchString);
     });
     faveFilter.classList.add('album-list-fave-filter');
-    this.template.boxContainer.insertBefore(faveFilter, this.template.searchBox);
+    this.template.containerInner.insertBefore(faveFilter, this.template.searchInput);
 
     const ratingFilter = FakeRating.create((newRating) => {
       this.filterToRating = newRating;
       this.setVisibleItems(this.items, this.searchString);
     });
-    this.template.boxContainer.insertBefore(ratingFilter, this.template.searchClearButton);
+    this.template.containerInner.appendChild(ratingFilter);
   }
 
   sortItems = (): void => {

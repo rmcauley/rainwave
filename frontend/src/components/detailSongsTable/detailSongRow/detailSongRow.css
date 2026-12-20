@@ -23,6 +23,8 @@ td.detail-table-row-url {
 
 .detail-table-row-detail-icon-icon,
 .detail-table-row-url-link {
+  color: var(--text-dark35);
+
   /* Same as .fave in baseFave.css */
   display: block;
   cursor: pointer;
@@ -34,6 +36,10 @@ td.detail-table-row-url {
   & svg {
     width: var(--fave-width);
     height: var(--fave-width);
+  }
+
+  &:hover {
+    color: var(--link-hover);
   }
 }
 

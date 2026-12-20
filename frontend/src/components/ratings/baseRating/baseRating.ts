@@ -5,7 +5,11 @@ import './baseRating.css';
 type RatableObject = { rating: number | null; rating_user: number | null };
 
 abstract class BaseRating extends HTMLElement {
+  public hideGlobalRating = false;
+  public hideUserRating = false;
+
   protected ratingNumber: HTMLElement | undefined;
+  protected ratingNumberContainer: HTMLElement | undefined;
   protected ratingBar: HTMLElement | undefined;
 
   static observedAttributes = ['user-rating', 'global-rating', 'hover-rating'];
@@ -56,9 +60,13 @@ abstract class BaseRating extends HTMLElement {
   }
 
   render = (itemId: number, ratingObject: RatableObject): void => {
+    this.ratingNumberContainer = document.createElement('div');
+    this.ratingNumberContainer.classList.add('rating-number-container');
+    this.appendChild(this.ratingNumberContainer);
+
     this.ratingNumber = document.createElement('div');
     this.ratingNumber.classList.add('rating-number');
-    this.appendChild(this.ratingNumber);
+    this.ratingNumberContainer.appendChild(this.ratingNumber);
 
     this.ratingBar = document.createElement('div');
     this.ratingBar.classList.add('rating-bar');
@@ -76,26 +84,26 @@ abstract class BaseRating extends HTMLElement {
   }
 
   ratingAttributeChangedCallback(): void {
-    if (this.hoverRating && this.ratingBar) {
+    if (!this.ratingBar || !this.ratingNumber) {
+      return;
+    }
+
+    if (this.hoverRating) {
       this.classList.add('rating--user');
       this.ratingBar.style.setProperty('--rating', this.hoverRating.toString());
-      if (this.ratingNumber) {
-        this.ratingNumber.textContent = formatRating(this.hoverRating);
-      }
-    } else if (this.userRating && this.ratingBar) {
+      this.ratingNumber.textContent = formatRating(this.hoverRating);
+    } else if (this.userRating && !this.hideUserRating) {
       this.classList.add('rating--user');
       this.ratingBar.style.setProperty('--rating', this.userRating.toString());
-      if (this.ratingNumber) {
-        this.ratingNumber.textContent = formatRating(this.userRating);
-      }
-    } else if (this.ratingBar) {
+      this.ratingNumber.textContent = formatRating(this.userRating);
+    } else if (!this.hideGlobalRating) {
       this.classList.remove('rating--user');
       this.ratingBar.style.setProperty('--rating', (this.globalRating || 0).toString());
-      if (this.ratingNumber) {
-        this.ratingNumber.textContent = formatRating(this.globalRating || 0);
-      }
-    } else if (this.ratingNumber) {
-      this.ratingNumber.textContent = formatRating(0);
+      this.ratingNumber.textContent = formatRating(this.globalRating || 0);
+    } else {
+      this.classList.remove('rating--user');
+      this.ratingBar.style.setProperty('--rating', '0');
+      this.ratingNumber.textContent = '';
     }
   }
 }

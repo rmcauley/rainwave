@@ -47,6 +47,12 @@
   width: 1em;
   height: 1em;
   padding: var(--padding-standard);
+  color: var(--text-dark35);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--link-hover);
+  }
 }
 
 .panel-body {

@@ -46,8 +46,8 @@ abstract class SearchList<T extends SearchListItem> {
     this.template = searchListTemplate();
     this.element = this.template.$root;
 
-    this.template.searchClearButton.addEventListener('click', this.onSearchCancelClick);
-    this.template.searchBox.addEventListener('input', this.onSearchInput);
+    this.template.searchClear.addEventListener('click', this.onSearchCancelClick);
+    this.template.searchInput.addEventListener('input', this.onSearchInput);
     this.template.list.addEventListener('scroll', this.onScroll, { passive: true });
 
     window.addEventListener('resize', this.onResize, { passive: true });
@@ -187,7 +187,7 @@ abstract class SearchList<T extends SearchListItem> {
       this.setOpenItem(this.onLoadOpenItemId);
     }
     this.doSearchbarStyle();
-    this.template.searchBox.placeholder = $l('Filter...');
+    this.template.searchInput.placeholder = $l('Filter...');
   };
 
   protected abstract renderItem(item: T): HTMLElement;
@@ -379,7 +379,7 @@ abstract class SearchList<T extends SearchListItem> {
   clearSearch = (): void => {
     this.visibleItems = this.items;
     this.searchString = '';
-    this.template.searchBox.value = '';
+    this.template.searchInput.value = '';
     this.doSearchbarStyle();
 
     if (this.keyNavItemBeforeSearch) {
@@ -396,28 +396,28 @@ abstract class SearchList<T extends SearchListItem> {
   onSearchCancelClick = (): void => {
     this.clearSearch();
     if (!isCurrentlyPowerUserMode()) {
-      this.template.searchBox.focus();
+      this.template.searchInput.focus();
     }
   };
 
   onSearchInput = (): void => {
-    this.doSearch(this.template.searchBox.value);
+    this.doSearch(this.template.searchInput.value);
   };
 
   private doSearchbarStyle = (): void => {
     if (this.searchString && this.visibleItems.length === 0) {
-      this.template.boxContainer.classList.add('search-list-search-box-container--error');
+      this.template.containerInner.classList.add('search-list-search-container--error');
     } else {
-      this.template.boxContainer.classList.remove('search-list-search-box-container--error');
+      this.template.containerInner.classList.remove('search-list-search-container--error');
     }
 
     if (this.searchString.length > 0) {
       if (isCurrentlyPowerUserMode()) {
-        this.template.searchBox.value = this.searchString;
+        this.template.searchInput.value = this.searchString;
       }
-      this.template.boxContainer.classList.add('search-list-search-box-container--searching');
+      this.template.containerInner.classList.add('search-list-search-container--searching');
     } else {
-      this.template.boxContainer.classList.remove('search-list-search-box-container--searching');
+      this.template.containerInner.classList.remove('search-list-search-container--searching');
     }
 
     this.doSearchMessage();

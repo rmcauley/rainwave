@@ -1,22 +1,21 @@
 <div class="search-list">
-  <div class="search-list-search-box-container" bind="boxContainer">
-    <div class="search-list-search-box-loading-bar" bind="loadingBar"></div>
-    <input
-      type="text"
-      bind="searchBox"
-      placeholder="{{ $l('Loading...') }}"
-      autocomplete="off"
-      autocorrect="off"
-      autocapitalize="off"
-      spellcheck="false"
-      class="search-list-search-box"
-    />
-    <svg
-      use="rw-clear-input"
-      class="search-list-search-box-clear-input"
-      bind="searchClearButton"
-    ></svg>
-    <svg use="rw-search" class="search-list-search-box-submit" bind="searchButton"></svg>
+  <div class="search-list-search-container">
+    <div class="search-list-loading-bar" bind="loadingBar"></div>
+    <div class="search-list-search-container-inner" bind="containerInner">
+      <input
+        type="text"
+        bind="searchInput"
+        placeholder="{{ $l('Loading...') }}"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+        class="search-list-search-input"
+      />
+      <div class="search-list-search-clear-input" bind="searchClear">
+        <svg use="rw-clear-input" class="search-list-search-clear-input-icon"></svg>
+      </div>
+    </div>
   </div>
 
   <div bind="list" class="search-list-list">
@@ -29,4 +28,3 @@
 
     <div class="search-list-list-stretcher" bind="stretcher"></div>
   </div>
-</div>

@@ -9,12 +9,16 @@
   align-items: baseline;
 }
 
-.rating-number {
+.rating-number-container {
+  position: relative;
   width: var(--rating-number-width);
-  visibility: hidden;
   padding-right: var(--rating-number-padding-right);
   font-variant-numeric: tabular-nums;
   text-align: right;
+}
+
+.rating-number {
+  visibility: hidden;
 }
 
 .rating-bar {
@@ -43,11 +47,10 @@
     visibility: visible;
     color: var(--blue);
   }
-}
 
-.rating--show-number .rating-number {
-  visibility: visible;
-  color: var(--text-dark35);
+  &.rating--show-delete .rating-number {
+    visibility: hidden;
+  }
 }
 
 .rating--user.fave-highlight {
@@ -62,4 +65,22 @@
 
 .rating-show-incomplete-albums .rating--incomplete .rating-bar {
   background-image: var(--incomplete-rating);
+}
+
+.rating-delete {
+  position: absolute;
+  top: 1px; /* accursed off-by-1, I can't figure it out */
+  right: 0;
+  width: var(--fave-width);
+  padding: 0 var(--clickable-padding);
+  height: var(--fave-width);
+  color: var(--rating-hover-text);
+  border: solid 1px var(--rating-hover-text);
+  border-right: none;
+  cursor: pointer;
+
+  svg {
+    width: var(--fave-width);
+    height: var(--fave-width);
+  }
 }

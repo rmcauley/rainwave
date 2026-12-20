@@ -115,15 +115,20 @@ function albumDetail(album: components['schemas']['album']): {
   }
 
   if (api.userId > 1) {
-    // TODO: On a rating update, this will show the global rating
-    template.userRating.appendChild(AlbumRating.create(album.id, album));
+    const userRating = AlbumRating.create(album.id, {
+      rating: null,
+      rating_complete: album.rating_complete,
+      rating_user: album.rating_user,
+    });
+    userRating.hideGlobalRating = true;
+    template.userRating.appendChild(userRating);
   }
-  // TODO: On a rating update, this will show the user rating
   const globalRating = AlbumRating.create(album.id, {
     rating: album.rating,
     rating_complete: false,
     rating_user: null,
   });
+  globalRating.hideUserRating = true;
   globalRating.classList.add('rating--show-number');
   template.globalRating.appendChild(globalRating);
 

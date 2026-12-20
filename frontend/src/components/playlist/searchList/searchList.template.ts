@@ -6,55 +6,57 @@ function searchListTemplate() {
   const v1 = document.createElement('div');
   v1.className = 'search-list';
   const v2 = document.createElement('div');
-  v2.className = 'search-list-search-box-container';
+  v2.className = 'search-list-search-container';
   v1.appendChild(v2);
   const v3 = document.createElement('div');
-  v3.className = 'search-list-search-box-loading-bar';
+  v3.className = 'search-list-loading-bar';
   v2.appendChild(v3);
-  const v4 = document.createElement('input');
-  v4.setAttribute('type', `text`);
-  v4.setAttribute('placeholder', $l('Loading...'));
-  v4.setAttribute('autocomplete', `off`);
-  v4.setAttribute('autocorrect', `off`);
-  v4.setAttribute('autocapitalize', `off`);
-  v4.setAttribute('spellcheck', `false`);
-  v4.className = 'search-list-search-box';
+  const v4 = document.createElement('div');
+  v4.className = 'search-list-search-container-inner';
   v2.appendChild(v4);
-  const v5 = _svg('rw-clear-input');
-  v5.setAttribute('class', `search-list-search-box-clear-input`);
-  v2.appendChild(v5);
-  const v6 = _svg('rw-search');
-  v6.setAttribute('class', `search-list-search-box-submit`);
-  v2.appendChild(v6);
-  const v7 = document.createElement('div');
-  v7.className = 'search-list-list';
-  v1.appendChild(v7);
+  const v5 = document.createElement('input');
+  v5.setAttribute('type', `text`);
+  v5.setAttribute('placeholder', $l('Loading...'));
+  v5.setAttribute('autocomplete', `off`);
+  v5.setAttribute('autocorrect', `off`);
+  v5.setAttribute('autocapitalize', `off`);
+  v5.setAttribute('spellcheck', `false`);
+  v5.className = 'search-list-search-input';
+  v4.appendChild(v5);
+  const v6 = document.createElement('div');
+  v6.className = 'search-list-search-clear-input';
+  v4.appendChild(v6);
+  const v7 = _svg('rw-clear-input');
+  v7.setAttribute('class', `search-list-search-clear-input-icon`);
+  v6.appendChild(v7);
   const v8 = document.createElement('div');
-  v8.appendChild(document.createTextNode($l('empty_list')));
-  v8.className = 'search-list-no-result-message';
-  v7.appendChild(v8);
+  v8.className = 'search-list-list';
+  v1.appendChild(v8);
   const v9 = document.createElement('div');
-  v9.appendChild(document.createTextNode($l('no_search_results')));
+  v9.appendChild(document.createTextNode($l('empty_list')));
   v9.className = 'search-list-no-result-message';
-  v7.appendChild(v9);
+  v8.appendChild(v9);
   const v10 = document.createElement('div');
-  v10.className = 'search-list-list-contents';
-  v7.appendChild(v10);
+  v10.appendChild(document.createTextNode($l('no_search_results')));
+  v10.className = 'search-list-no-result-message';
+  v8.appendChild(v10);
   const v11 = document.createElement('div');
-  v11.className = 'search-list-list-stretcher';
-  v7.appendChild(v11);
+  v11.className = 'search-list-list-contents';
+  v8.appendChild(v11);
+  const v12 = document.createElement('div');
+  v12.className = 'search-list-list-stretcher';
+  v8.appendChild(v12);
   return {
     $root: v1,
-    boxContainer: v2,
     loadingBar: v3,
-    searchBox: v4,
-    searchClearButton: v5,
-    searchButton: v6,
-    list: v7,
-    noResultMessage: v8,
-    noResultSearchActiveMessage: v9,
-    listContents: v10,
-    stretcher: v11,
+    containerInner: v4,
+    searchInput: v5,
+    searchClear: v6,
+    list: v8,
+    noResultMessage: v9,
+    noResultSearchActiveMessage: v10,
+    listContents: v11,
+    stretcher: v12,
   };
 }
 export { searchListTemplate };

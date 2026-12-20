@@ -15,7 +15,6 @@ function detailSongRow(
 ): ReturnType<typeof detailSongRowTemplate> {
   const template = detailSongRowTemplate({
     song,
-    showRatingClear: preferences.store.showDeleteRatingButton,
     power: preferences.store.powerUserMode,
     artists: song.artist_parseable
       ? (JSON.parse(song.artist_parseable) as Array<components['schemas']['_artist']>)

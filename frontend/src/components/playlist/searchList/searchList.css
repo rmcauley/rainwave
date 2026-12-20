@@ -1,14 +1,10 @@
-.search-list-search-box-container {
+.search-list-search-container {
   position: relative;
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
   border-bottom: solid 1px var(--panel-border-dark);
   background-color: var(--panel-background-dark);
-  padding: 0 var(--padding-standard);
 }
 
-.search-list-search-box-loading-bar {
+.search-list-loading-bar {
   display: none;
   position: absolute;
   left: 0;
@@ -19,19 +15,15 @@
   transform: scaleX(0.5);
 }
 
-.search-list-search-box-submit {
-  display: none;
-  position: relative;
-  z-index: 1;
-  flex: 0 0 var(--fave-width);
-  padding: var(--padding-standard);
-  color: var(--text-dark54);
+.search-list-search-container-inner {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--padding-standard);
 }
 
-.search-list-search-box {
-  position: relative;
-  z-index: 1;
-  flex-grow: 2;
+.search-list-search-input {
+  flex: 1 1 auto;
+  align-self: baseline;
   padding: var(--padding-standard);
   margin: 0;
   border: none;
@@ -51,19 +43,30 @@
   }
 }
 
-.search-list-search-box-clear-input {
+.search-list-search-clear-input {
   flex: 0 0 auto;
+  align-self: baseline;
   opacity: 0;
   width: var(--fave-width);
   height: var(--fave-width);
+  padding: 0 var(--padding-standard);
+  margin: calc(-1 * var(--clickable-padding));
   visibility: hidden;
 
-  .search-list-search-box-container--active & {
+  & svg {
+    vertical-align: -0.1em; /* the Tabler icon is fractionally lower and needs an individual fix */
+    width: var(--fave-width);
+    height: var(--fave-width);
+  }
+
+  .search-list-search-container--searching & {
     opacity: 1;
     visibility: visible;
+    cursor: pointer;
   }
 }
 
+/* TODO */
 .search-list-no-result-message {
   display: none;
 }
@@ -95,7 +98,7 @@
   text-overflow: ellipsis;
   transition: none;
   width: 100%;
-  padding: calc(var(--padding-standard) / 2) var(--padding-standard);
+  padding: 0 var(--padding-standard);
   height: var(--row-height);
 
   &:hover {
