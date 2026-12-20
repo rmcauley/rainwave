@@ -37,7 +37,7 @@ class ArtistList extends SearchList<ArtistListItem> {
 
   renderItem = (item: ArtistListItem): HTMLElement => {
     const element = document.createElement('div');
-    element.className = 'item';
+    element.className = 'search-list-item-name';
     element.textContent = item.name;
     return element;
   };

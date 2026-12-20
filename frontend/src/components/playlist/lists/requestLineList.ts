@@ -49,6 +49,7 @@ class RequestLineList extends SearchList<RequestLineListItem> {
 
   renderItem = (item: RequestLineListItem): HTMLElement => {
     const element = document.createElement('div');
+    // TODO: these classnames are all wrong/old
     element.className = 'item';
 
     const userElement = document.createElement('div');

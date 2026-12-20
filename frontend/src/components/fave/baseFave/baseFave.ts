@@ -72,7 +72,9 @@ abstract class BaseFave extends HTMLElement {
 
   abstract doFaveApiCall(itemId: number, setTo: boolean): Promise<unknown>;
 
-  onFaveClick = (): void => {
+  onFaveClick = (evt: Event): void => {
+    evt.stopPropagation();
+
     const itemId = Number(this.dataset.itemId);
     if (Number.isNaN(itemId)) {
       return;

@@ -2,28 +2,44 @@
   margin-left: 0;
 }
 
-.album-list-item--cool {
-  background: var(--item-cooldown-background);
-
-  &:hover {
-    background: var(--item-cooldown-hover-background);
-    border-color: var(--item-cooldown-hover-border);
-  }
-}
-
-.album-list-item {
+.search-list-item.album-list-item {
   display: flex;
   align-items: center;
+
+  /* 5. cool */
+  &.album-list-item--cool {
+    background-color: var(--item-cooldown-background);
+  }
+
+  /* 4. cool + hover */
+  &.album-list-item--cool:where(:hover) {
+    background-color: var(--item-cooldown-hover-background);
+    border-bottom-color: var(--item-cooldown-hover-border);
+  }
+
+  /* 3. fave + hover */
+  &.fave-highlight:where(:hover) {
+    background-color: var(--item-fave-hover-background);
+    border-bottom-color: var(--item-fave-hover-border);
+  }
+
+  /* 2. open - redefined from searchList.css so it takes effect in the right
+               specificity here
+  */
+  &.search-list-item--open {
+    background-color: var(--item-open-background);
+    border-bottom-color: var(--item-open-border);
+  }
+
+  /* 1. open + fave */
+  &.search-list-item--open.fave-highlight {
+    background-color: var(--item-open-background-fave);
+  }
 }
 
 .album-list-item-name {
   flex: 1 1 0;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  padding-left: var(--padding-standard);
-  padding-right: var(--padding-standard);
 }
 
 .album-list-item-rating {
@@ -40,4 +56,6 @@
 
 .album-list-item-has-new-icon {
   flex: 0 1 auto;
+  width: var(--fave-width);
+  height: var(--fave-width);
 }

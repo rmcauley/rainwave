@@ -11,7 +11,7 @@ function detailAlbumRow(
   });
 
   if (album.cool) {
-    template.$root.classList.add('panel-table-row--cool');
+    template.$root.classList.add('detail-table-row--cool');
   }
 
   const rating = AlbumRating.create(album.id, album);

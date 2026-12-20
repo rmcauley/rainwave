@@ -1,4 +1,5 @@
 import { getServerTime } from '../../../../helpers/serverTime';
+import { svgIcon } from '../../../../helpers/svg';
 import { makeSearchableString } from '../../../../language/get-searchable-name';
 import { preferences } from '../../../../preferences/preferences';
 import { api } from '../../../../rainwaveApi/api';
@@ -55,6 +56,18 @@ class AlbumList extends SearchList<AlbumListItem> {
     });
     this.template.containerInner.appendChild(ratingFilter);
   }
+
+  onSearchKeyPress = (evt: KeyboardEvent): void => {
+    if (evt.key === 'Escape') {
+      if (this.searchString === '') {
+        this.filterToFave = false;
+        this.filterToRating = null;
+        this.setVisibleItems(this.items, this.searchString);
+      } else {
+        this.clearSearch();
+      }
+    }
+  };
 
   sortItems = (): void => {
     const { playlistUnratedFirst, playlistFavesFirst, playlistAvailableFirst, playlistSort } =
@@ -195,14 +208,12 @@ class AlbumList extends SearchList<AlbumListItem> {
     element.appendChild(fave);
 
     const name = document.createElement('div');
-    name.className = 'album-list-item-name';
+    name.className = 'search-list-item-name album-list-item-name';
     name.textContent = item.name;
     element.appendChild(name);
 
     if (hasNew) {
-      // TODO: get a new new icon
-      const hasNewIcon = document.createElement('div');
-      hasNewIcon.textContent = 'new';
+      const hasNewIcon = svgIcon('rw-new-music');
       hasNewIcon.classList.add('album-list-item-has-new-icon');
       element.appendChild(hasNewIcon);
     }

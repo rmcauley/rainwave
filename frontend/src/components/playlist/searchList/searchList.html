@@ -19,8 +19,13 @@
   </div>
 
   <div bind="list" class="search-list-list">
-    <div class="search-list-no-result-message" bind="noResultMessage">{{ $l("empty_list") }}</div>
-    <div class="search-list-no-result-message" bind="noResultSearchActiveMessage">
+    <div class="search-list-message search-list-message-empty" bind="noResultMessage">
+      {{ $l("empty_list") }}
+    </div>
+    <div
+      class="search-list-message search-list-message-no-results"
+      bind="noResultSearchActiveMessage"
+    >
       {{ $l("no_search_results") }}
     </div>
 

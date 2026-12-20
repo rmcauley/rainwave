@@ -22,7 +22,7 @@ function detailSongRow(
   });
 
   if (song.cool) {
-    template.$root.classList.add('panel-table-row--cool');
+    template.$root.classList.add('detail-table-row--cool');
     if (template.cooldown) {
       template.cooldown.textContent = formatCooldownBrief(song.cool_end);
     }
@@ -35,12 +35,12 @@ function detailSongRow(
   const rating = SongRating.create(song.id, song);
   template.fave.appendChild(SongFave.create(song.id, song, template.title, rating));
   if (song.fave) {
-    template.$root.classList.add('panel-table-row--fave');
+    template.$root.classList.add('detail-table-row--fave');
   }
 
   template.rating.appendChild(rating);
   if (song.requestable) {
-    template.$root.classList.add('panel-table-row--requestable');
+    template.$root.classList.add('detail-table-row--requestable');
     template.title.addEventListener('click', (): void => {
       api.fetch('request', { song_id: song.id }).catch((err: unknown) => {
         showErrorTooltip(err, template.title);
@@ -49,7 +49,7 @@ function detailSongRow(
   }
 
   template.detailIcon.addEventListener('click', () => {
-    template.detailIcon.classList.add('panel-table-row-detail-icon--loading');
+    template.detailIcon.classList.add('detail-table-row-detail-icon--loading');
     api
       .fetch('song', { id: song.id })
       .then((detailPayload) => {
@@ -60,7 +60,7 @@ function detailSongRow(
         showErrorTooltip(err, template.detailIcon);
       })
       .finally(() => {
-        template.detailIcon.classList.remove('panel-table-row-detail-icon--loading');
+        template.detailIcon.classList.remove('detail-table-row-detail-icon--loading');
       });
   });
 

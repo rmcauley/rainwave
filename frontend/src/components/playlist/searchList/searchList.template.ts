@@ -34,11 +34,11 @@ function searchListTemplate() {
   v1.appendChild(v8);
   const v9 = document.createElement('div');
   v9.appendChild(document.createTextNode($l('empty_list')));
-  v9.className = 'search-list-no-result-message';
+  v9.className = 'search-list-message search-list-message-empty';
   v8.appendChild(v9);
   const v10 = document.createElement('div');
   v10.appendChild(document.createTextNode($l('no_search_results')));
-  v10.className = 'search-list-no-result-message';
+  v10.className = 'search-list-message search-list-message-no-results';
   v8.appendChild(v10);
   const v11 = document.createElement('div');
   v11.className = 'search-list-list-contents';

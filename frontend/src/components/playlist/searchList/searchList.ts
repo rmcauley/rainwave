@@ -48,6 +48,7 @@ abstract class SearchList<T extends SearchListItem> {
 
     this.template.searchClear.addEventListener('click', this.onSearchCancelClick);
     this.template.searchInput.addEventListener('input', this.onSearchInput);
+    this.template.searchInput.addEventListener('keypress', this.onSearchKeyPress);
     this.template.list.addEventListener('scroll', this.onScroll, { passive: true });
 
     window.addEventListener('resize', this.onResize, { passive: true });
@@ -404,36 +405,42 @@ abstract class SearchList<T extends SearchListItem> {
     this.doSearch(this.template.searchInput.value);
   };
 
-  private doSearchbarStyle = (): void => {
-    if (this.searchString && this.visibleItems.length === 0) {
-      this.template.containerInner.classList.add('search-list-search-container--error');
-    } else {
-      this.template.containerInner.classList.remove('search-list-search-container--error');
-    }
-
-    if (this.searchString.length > 0) {
-      if (isCurrentlyPowerUserMode()) {
-        this.template.searchInput.value = this.searchString;
-      }
-      this.template.containerInner.classList.add('search-list-search-container--searching');
-    } else {
-      this.template.containerInner.classList.remove('search-list-search-container--searching');
-    }
-
-    this.doSearchMessage();
+  // oxlint-disable-next-line no-unused-vars
+  onSearchKeyPress = (evt: KeyboardEvent): void => {
+    this.clearSearch();
   };
 
-  private doSearchMessage = (): void => {
+  private doSearchbarStyle = (): void => {
+    const inputFocused = document.activeElement === this.template.searchInput;
     if (this.searchString) {
-      this.template.list.classList.add('search-active');
-    } else {
-      this.template.list.classList.remove('search-active');
-    }
+      if (isCurrentlyPowerUserMode() && !inputFocused) {
+        this.template.searchInput.value = this.searchString;
+      }
 
-    if (this.visibleItems.length === 0) {
-      this.template.list.classList.add('no-results');
+      this.template.$root.classList.add('search-list--searching');
+      this.template.noResultMessage.classList.remove('search-list-message--visible');
+
+      if (this.visibleItems.length === 0) {
+        this.template.$root.classList.add('search-list--no-results');
+        this.template.noResultSearchActiveMessage.classList.add('search-list-message--visible');
+      } else {
+        this.template.$root.classList.remove('search-list--no-results');
+        this.template.noResultSearchActiveMessage.classList.remove('search-list-message--visible');
+      }
     } else {
-      this.template.list.classList.remove('no-results');
+      if (isCurrentlyPowerUserMode() && !inputFocused) {
+        this.template.searchInput.value = '';
+      }
+      this.template.$root.classList.remove('search-list--searching');
+      this.template.noResultSearchActiveMessage.classList.remove('search-list-message--visible');
+
+      if (this.visibleItems.length === 0) {
+        this.template.$root.classList.add('search-list--no-results');
+        this.template.noResultMessage.classList.add('search-list-message--visible');
+      } else {
+        this.template.$root.classList.remove('search-list--no-results');
+        this.template.noResultMessage.classList.remove('search-list-message--visible');
+      }
     }
   };
 
@@ -492,10 +499,9 @@ abstract class SearchList<T extends SearchListItem> {
       return;
     }
 
-    const visibleOpenedElement = Array.from(this.renderElements.values()).find((el) =>
-      el.el.classList.contains('open'),
-    );
-    visibleOpenedElement?.el.classList.add('open');
+    this.renderElements.forEach((renderEl) => {
+      renderEl.el.classList.remove('search-list-item--open');
+    });
 
     const newItem = this.itemById.get(itemId);
     if (!newItem) {
@@ -503,7 +509,7 @@ abstract class SearchList<T extends SearchListItem> {
     }
 
     const visibleOpenToElement = this.renderElements.get(itemId);
-    visibleOpenToElement?.el.classList.add('open');
+    visibleOpenToElement?.el.classList.add('search-list-item--open');
     this.keyNavCurrentItem = newItem;
     this.keyNavItemBeforeSearch = undefined;
     this.scrollTopBeforeSearch = undefined;

@@ -38,7 +38,7 @@
   --item-cooldown-hover-background: #203152;
   --item-cooldown-hover-border: #2e4777;
   --item-fave-hover-background: hsl(from var(--fave) h s calc(l - 65));
-  --item-fave-hover-border: hsl(from var(--fave) h calc(s - 75) calc(l - 45%));
+  --item-fave-hover-border: hsl(from var(--fave) h calc(s - 75) calc(l - 30));
 
   /* Requests */
   --request-indicator: var(--text);

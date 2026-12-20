@@ -36,7 +36,7 @@ class GroupList extends SearchList<GroupListItem> {
 
   renderItem = (item: GroupListItem): HTMLElement => {
     const element = document.createElement('div');
-    element.className = 'item';
+    element.className = 'search-list-item-name';
     element.textContent = item.name;
     return element;
   };

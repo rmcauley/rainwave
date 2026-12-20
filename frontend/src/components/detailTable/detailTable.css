@@ -12,14 +12,46 @@
 .detail-table-table {
   width: 100%;
   table-layout: fixed;
-  border-spacing: 0;
+  border-collapse: collapse;
 
   td {
     white-space: nowrap;
     text-overflow: ellipsis;
     overflow: hidden;
-    height: var(--row-height);
     vertical-align: middle;
     padding: 0 var(--padding-standard);
+  }
+}
+
+.detail-table-row {
+  height: calc(var(--row-height) - 1px); /* -1px to accommodate border-bottom */
+  border-bottom: solid 1px transparent;
+  transition-property: background-color, border-bottom-color, color;
+
+  /* 4. normal hover */
+  &:where(:hover) {
+    background-color: var(--item-hover-background);
+    border-bottom-color: var(--item-hover-border);
+  }
+
+  /* 3. cool */
+  &.detail-table-row--cool {
+    background-color: var(--item-cooldown-background);
+  }
+
+  /* 2. cool + hover */
+  &.detail-table-row--cool:where(:hover) {
+    background-color: var(--item-cooldown-hover-background);
+    border-bottom-color: var(--item-cooldown-hover-border);
+  }
+
+  /* 1. fave + hover */
+  &.detail-table-row--fave:where(:hover) {
+    background-color: var(--item-fave-hover-background);
+    border-bottom-color: var(--item-fave-hover-border);
+  }
+
+  &.detail-table-row--requestable {
+    cursor: pointer;
   }
 }
