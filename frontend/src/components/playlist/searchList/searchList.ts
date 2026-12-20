@@ -63,13 +63,19 @@ abstract class SearchList<T extends SearchListItem> {
     if (!this.loaded && !this.loading) {
       this.loading = true;
       this.template.loadingBar.appendChild(LoadingEffect.create());
-      requestAnimationFrame(() => (this.template.loadingBar.style.width = '20%'));
+      requestAnimationFrame(() => {
+        this.template.searchInput.placeholder = $l('Loading...');
+        this.template.loadingBar.style.transform = 'translateX(-80cqw)';
+      });
       this.startLoadApi().catch(this.showApiError);
     }
   };
 
   updateLoadingBarProgress = (progress: number): void => {
-    this.template.loadingBar.style.width = `calc(${Math.ceil(progress * 0.8 + 20)}% + 100cqh)`;
+    if (progress === 100) {
+      this.template.loadingBar.classList.add('search-list-loading-bar--out');
+    }
+    this.template.loadingBar.style.transform = `translateX(-${80 - Math.ceil(progress * 0.8)}cqw)`;
   };
 
   protected abstract startLoadApi: () => Promise<unknown>;

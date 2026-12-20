@@ -121,6 +121,7 @@
   --fave-width: 1em;
   --clickable-padding: 4px;
   --row-height: round(1.7rem, 1px);
+  --loading-effect-width: 50px;
 
   /* ==========================================
      ANIMATION RELATED

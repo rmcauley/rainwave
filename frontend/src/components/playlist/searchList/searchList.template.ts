@@ -19,7 +19,7 @@ function searchListTemplate() {
   v2.appendChild(v5);
   const v6 = document.createElement('input');
   v6.setAttribute('type', `text`);
-  v6.setAttribute('placeholder', $l('Loading...'));
+  v6.setAttribute('placeholder', '');
   v6.setAttribute('autocomplete', `off`);
   v6.setAttribute('autocorrect', `off`);
   v6.setAttribute('autocapitalize', `off`);
