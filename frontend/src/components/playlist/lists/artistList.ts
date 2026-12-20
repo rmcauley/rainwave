@@ -18,7 +18,7 @@ class ArtistList extends SearchList<ArtistListItem> {
   startLoadApi = async (): Promise<unknown> => api.fetch('all_artists_paginated', {});
 
   #onPageReceive = (payload: components['schemas']['all_artists_paginated']): void => {
-    this.template.loadingBar.style.transform = `scaleX(${(payload.progress * 0.8) / 100 + 0.2})`;
+    this.updateLoadingBarProgress(payload.progress);
     if (payload.has_more) {
       api.fetch('all_artists_paginated', { after: payload.next }).catch((e: unknown) => {
         this.showApiError(e);
@@ -29,7 +29,6 @@ class ArtistList extends SearchList<ArtistListItem> {
       artist.nameSearchable = makeSearchableString(artist.name);
     });
     this.addItems(data);
-    this.template.loadingBar.style.transform = `scaleX(${(payload.progress * 0.8) / 100 + 0.2})`;
     if (!payload.has_more) {
       this.onLoadFinish();
     }

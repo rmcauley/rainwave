@@ -5,9 +5,7 @@ function removeElement(el: HTMLElement, timeout: number = 1000): void {
     }
   } else {
     setTimeout(function () {
-      if (el.parentNode) {
-        el.parentNode.removeChild(el);
-      }
+      el.remove();
     }, timeout);
     requestAnimationFrame(function () {
       el.style.opacity = '0';

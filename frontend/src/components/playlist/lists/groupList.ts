@@ -18,7 +18,7 @@ class GroupList extends SearchList<GroupListItem> {
   startLoadApi = async (): Promise<unknown> => api.fetch('all_groups_paginated', {});
 
   #onPageReceive = (payload: components['schemas']['all_groups_paginated']): void => {
-    this.template.loadingBar.style.transform = `scaleX(${(payload.progress * 0.8) / 100 + 0.2})`;
+    this.updateLoadingBarProgress(payload.progress);
     if (payload.has_more) {
       api.fetch('all_groups_paginated', { after: payload.next }).catch((e: unknown) => {
         this.showApiError(e);

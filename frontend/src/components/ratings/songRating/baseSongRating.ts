@@ -104,6 +104,7 @@ abstract class BaseSongRating extends BaseRating {
   onRatingNumberMouseEnter = (): void => {
     if (
       this.ratingNumberContainer &&
+      this.userRating &&
       (this.showRatingDelete || preferences.store.showDeleteRatingButton)
     ) {
       const ratingDelete = document.createElement('div');

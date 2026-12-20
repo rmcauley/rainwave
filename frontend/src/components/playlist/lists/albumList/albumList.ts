@@ -38,8 +38,8 @@ class AlbumList extends SearchList<AlbumListItem> {
     preferences.addEventListener('playlistUnratedFirst', this.prefsUpdate);
     preferences.addEventListener('indicateIncompleteAlbums', this.redrawDecoupled);
 
-    api.addEventListener('all_albums_paginated', this.#onPageReceive);
-    api.addEventListener('album_diff', this.#onAlbumDiff);
+    api.addEventListener('all_albums_paginated', this.onPageReceive);
+    api.addEventListener('album_diff', this.onAlbumDiff);
     api.addEventListener('fave_album_result', this.updateFave);
     api.addEventListener('rate_result', this.updateRating);
 
@@ -143,8 +143,8 @@ class AlbumList extends SearchList<AlbumListItem> {
 
   startLoadApi = async (): Promise<unknown> => api.fetch('all_albums_paginated', {});
 
-  #onPageReceive = (payload: components['schemas']['all_albums_paginated']): void => {
-    this.template.loadingBar.style.transform = `scaleX(${(payload.progress * 0.8) / 100 + 0.2})`;
+  private onPageReceive = (payload: components['schemas']['all_albums_paginated']): void => {
+    this.updateLoadingBarProgress(payload.progress);
     if (payload.has_more) {
       api.fetch('all_albums_paginated', { after: payload.next }).catch((e: unknown) => {
         this.showApiError(e);
@@ -158,7 +158,7 @@ class AlbumList extends SearchList<AlbumListItem> {
     }
   };
 
-  #onAlbumDiff = (payload: components['schemas']['album_diff']): void => {
+  private onAlbumDiff = (payload: components['schemas']['album_diff']): void => {
     payload.forEach((albumDiff) => {
       const listItem = this.itemById.get(albumDiff.id);
       if (listItem) {
