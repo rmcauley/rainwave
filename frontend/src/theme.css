@@ -29,6 +29,7 @@
   --error-background: hsl(from var(--error-border) h s calc(l - 30));
 
   /* List colors (albums/artists/etc) */
+  --loading-bar: #2c2e5c;
   --item-hover-background: #143347; /* used on table rows and song voting */
   --item-hover-border: #1b4560;
   --item-open-background: #1f4f70;

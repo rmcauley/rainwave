@@ -1,0 +1,54 @@
+:root {
+  --loading-effect-width: 50px;
+}
+
+@keyframes loading-effect-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.loading-effect {
+  animation-duration: var(--transition-duration-instant);
+  animation-timing-function: var(--transition-timing-function);
+  animation-iteration-count: 1;
+  animation-name: loading-effect-fade-in;
+  position: absolute;
+  height: 100%;
+  width: calc(var(--loading-effect-width) + 50cqh);
+}
+
+@keyframes loading-effect-slide {
+  0% {
+    opacity: 0;
+    transform: translateX(0) skew(45deg);
+  }
+
+  20% {
+    opacity: 1;
+  }
+
+  80% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(var(--loading-effect-width)) skew(45deg);
+  }
+}
+
+.loading-effect-bar {
+  animation-name: loading-effect-slide;
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+  background-color: var(--orange);
+  position: absolute;
+  width: 1px;
+  height: 100%;
+  transition: none;
+}

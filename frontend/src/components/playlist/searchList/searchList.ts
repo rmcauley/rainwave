@@ -3,6 +3,7 @@ import { isCurrentlyPowerUserMode } from '../../../helpers/viewportSizeAndLayout
 import { makeSearchableString } from '../../../language/get-searchable-name.js';
 import { $l } from '../../../language/index.js';
 import { errorCard } from '../../errorCard/errorCard.js';
+import { LoadingEffect } from '../../loadingEffect/loadingEffect.js';
 import { searchListTemplate } from './searchList.template.js';
 
 type SearchListItem = {
@@ -61,13 +62,14 @@ abstract class SearchList<T extends SearchListItem> {
   startLoad = (): void => {
     if (!this.loaded && !this.loading) {
       this.loading = true;
-      requestAnimationFrame(() => (this.template.loadingBar.style.transform = `scaleX(0.2)`));
+      this.template.loadingBar.appendChild(LoadingEffect.create());
+      requestAnimationFrame(() => (this.template.loadingBar.style.width = '20%'));
       this.startLoadApi().catch(this.showApiError);
     }
   };
 
   updateLoadingBarProgress = (progress: number): void => {
-    this.template.loadingBar.style.transform = `scaleX(${(progress * 0.8) / 100 + 0.2})`;
+    this.template.loadingBar.style.width = `calc(${Math.ceil(progress * 0.8 + 20)}% + 100cqh)`;
   };
 
   protected abstract startLoadApi: () => Promise<unknown>;
@@ -184,7 +186,6 @@ abstract class SearchList<T extends SearchListItem> {
 
   protected onLoadFinish = (): void => {
     this.updateLoadingBarProgress(100);
-    this.template.loadingBar.style.transitionDuration = '500ms';
     removeElement(this.template.loadingBar);
     this.loading = false;
     this.loaded = true;
