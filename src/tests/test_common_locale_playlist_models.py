@@ -12,7 +12,8 @@ from common import stations
 from common.locale import locale as locale_module
 from common.playlist.album.model.album import Album
 from common.playlist.artist.artist import Artist
-from common.playlist.song.model.song_file import SongFile
+from common.playlist.song.model.song_file import SongFile, SongFileRow
+from scanner.get_tags_from_song import load_tag_from_file
 from common.playlist.song_group.song_group import SongGroup
 from tests.db import get_test_cursor
 
@@ -308,18 +309,35 @@ def test_playlist_models_real_stack_behavior() -> None:
                     var_type=str,
                 )
                 assert existing_filename is not None
-                existing_song_file = await SongFile.create(cursor, existing_filename)
-                assert existing_song_file.existing_song_id is not None
+                existing_row = await cursor.fetch_row(
+                    "SELECT * FROM r4_songs WHERE song_filename = %s",
+                    (existing_filename,),
+                    row_type=SongFileRow,
+                )
+                assert existing_row is not None
+                existing_song_file = SongFile(
+                    existing_filename,
+                    existing_row,
+                    load_tag_from_file(
+                        str(
+                            Path(
+                                "src/tests/fixtures/song_file/fixture_song.mp3"
+                            ).resolve()
+                        )
+                    ),
+                )
+                existing_song_id = existing_song_file.existing_song_row["song_id"]
 
-                new_song_file = await SongFile.create(cursor, "/tmp/does-not-exist.mp3")
-                assert new_song_file.existing_song_id is None
+                new_song_file = SongFile(
+                    "/tmp/does-not-exist.mp3", None, existing_song_file.tags
+                )
                 await new_song_file.set_sids(cursor, [TEMP_PLAYLIST_SID])
 
                 await existing_song_file.set_sids(cursor, [TEMP_PLAYLIST_SID])
                 assert (
                     await cursor.fetch_var(
                         "SELECT song_exists FROM r4_song_sid WHERE song_id = %s AND sid = %s",
-                        (existing_song_file.existing_song_id, TEMP_PLAYLIST_SID),
+                        (existing_song_id, TEMP_PLAYLIST_SID),
                         var_type=bool,
                     )
                     is True
@@ -327,7 +345,7 @@ def test_playlist_models_real_stack_behavior() -> None:
                 assert (
                     await cursor.fetch_var(
                         "SELECT song_exists FROM r4_song_sid WHERE song_id = %s AND sid = 1",
-                        (existing_song_file.existing_song_id,),
+                        (existing_song_id,),
                         var_type=bool,
                     )
                     is False
@@ -655,7 +673,7 @@ def test_album_ratings_and_song_file_upsert_real_fixture(tmp_path: Path) -> None
             shutil.copy2(fixture_source, working_copy)
 
             inserted_song_file = await SongFile.create(cursor, str(working_copy))
-            assert inserted_song_file.existing_song_id is None
+            assert inserted_song_file.existing_song_row is None
             await inserted_song_file.upsert(cursor, [1, 2], 1)
 
             inserted_song_id = await cursor.fetch_var(
@@ -726,7 +744,8 @@ def test_album_ratings_and_song_file_upsert_real_fixture(tmp_path: Path) -> None
             tags.save()
 
             updated_song_file = await SongFile.create(cursor, str(working_copy))
-            assert updated_song_file.existing_song_id == inserted_song_id
+            assert updated_song_file.existing_song_row is not None
+            assert updated_song_file.existing_song_row["song_id"] == inserted_song_id
             await updated_song_file.upsert(cursor, [2], 2)
 
             assert (
@@ -788,5 +807,63 @@ def test_album_ratings_and_song_file_upsert_real_fixture(tmp_path: Path) -> None
                 var_type=str,
             )
             assert updated_album_name == "Updated Album"
+
+    asyncio.run(_run())
+
+
+def test_song_file_matches_moved_or_restored_song(tmp_path: Path) -> None:
+    async def _run() -> None:
+        async with get_test_cursor() as cursor:
+            fixture_source = Path(
+                "src/tests/fixtures/song_file/fixture_song.mp3"
+            ).resolve()
+            original = tmp_path / "original.mp3"
+            shutil.copy2(fixture_source, original)
+
+            first = await SongFile.create(cursor, str(original))
+            assert first.existing_song_row is None
+            await first.upsert(cursor, [1], 1)
+            assert first.existing_song_row is not None
+            song_id = first.existing_song_row["song_id"]
+
+            # Same filename: direct match.
+            same = await SongFile.create(cursor, str(original))
+            assert same.existing_song_row is not None
+            assert same.existing_song_row["song_id"] == song_id
+
+            # Moved file: no filename match, falls back to title + album.
+            moved = tmp_path / "moved.mp3"
+            shutil.move(original, moved)
+            moved_file = await SongFile.create(cursor, str(moved))
+            assert moved_file.existing_song_row is not None
+            assert moved_file.existing_song_row["song_id"] == song_id
+            await moved_file.upsert(cursor, [1], 1)
+
+            assert (
+                await cursor.fetch_var(
+                    "SELECT COUNT(*) FROM r4_songs WHERE song_title = %s",
+                    ("Fixture Song",),
+                    var_type=int,
+                )
+                == 1
+            )
+            assert (
+                await cursor.fetch_var(
+                    "SELECT song_filename FROM r4_songs WHERE song_id = %s",
+                    (song_id,),
+                    var_type=str,
+                )
+                == str(moved)
+            )
+
+            # Different title: no match.
+            different = tmp_path / "different.mp3"
+            shutil.copy2(fixture_source, different)
+            tags = id3.ID3(different)
+            tags.delall("TIT2")
+            tags.add(id3.TIT2(encoding=3, text="Some Other Song"))
+            tags.save()
+            other = await SongFile.create(cursor, str(different))
+            assert other.existing_song_row is None
 
     asyncio.run(_run())

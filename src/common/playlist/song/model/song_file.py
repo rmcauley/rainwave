@@ -13,7 +13,7 @@ from common.playlist.get_searchable_string import get_searchable_string
 from common.playlist.album.model.album import Album
 from common.playlist.artist.artist import Artist
 from common.playlist.song.set_song_sids import set_song_sids
-from scanner.get_tags_from_song import load_tag_from_file
+from scanner.get_tags_from_song import TagsFromFile, load_tag_from_file
 from common.playlist.song.model.song_on_station import ArtistParseable
 from common.playlist.song.replaygain import get_gain_for_song
 from common.playlist.song_group.song_group import SongGroup
@@ -45,27 +45,45 @@ class SongFileRow(SongInsertDict):
 
 class SongFile:
     filename: str
-    existing_song_id: int | None
+    existing_song_row: SongFileRow | None
+    tags: TagsFromFile
 
-    def __init__(self, filename: str, existing_song_id: int | None):
+    def __init__(
+        self, filename: str, existing_song_row: SongFileRow | None, tags: TagsFromFile
+    ):
         super().__init__()
         self.filename = filename
-        self.existing_song_id = existing_song_id
+        self.existing_song_row = existing_song_row
+        self.tags = tags
 
     @staticmethod
     async def create(cursor: RainwaveCursor, filename: str) -> SongFile:
-        existing_song_id = await cursor.fetch_var(
-            "SELECT song_id FROM r4_songs WHERE song_filename = %s",
+        tags = load_tag_from_file(filename)
+        existing_song_row = await cursor.fetch_row(
+            "SELECT * FROM r4_songs WHERE song_filename = %s",
             (filename,),
-            var_type=int,
+            row_type=SongFileRow,
         )
-        return SongFile(filename, existing_song_id)
+        if not existing_song_row:
+            existing_song_row = await cursor.fetch_row(
+                """
+                SELECT r4_songs.* FROM r4_songs
+                JOIN r4_albums USING (album_id)
+                WHERE song_title = %s AND album_name = %s
+                ORDER BY song_id
+                LIMIT 1
+                """,
+                (tags.title, tags.album),
+                row_type=SongFileRow,
+            )
+
+        return SongFile(filename, existing_song_row, tags)
 
     async def set_sids(self, cursor: RainwaveCursor, new_sids: list[int]) -> None:
-        if not self.existing_song_id:
+        if not self.existing_song_row:
             return
 
-        await set_song_sids(cursor, self.existing_song_id, new_sids)
+        await set_song_sids(cursor, self.existing_song_row["song_id"], new_sids)
 
     async def upsert(
         self, cursor: RainwaveCursor, new_sids: list[int], origin_sid: int
@@ -76,12 +94,10 @@ class SongFile:
         # in state juggling if we do this distinctly in 2 steps.
         await self.set_sids(cursor, new_sids)
 
-        tags = load_tag_from_file(self.filename)
-
-        album = await Album.upsert(cursor, tags.album)
+        album = await Album.upsert(cursor, self.tags.album)
         artists = [
             await Artist.upsert(cursor, artist.strip())
-            for artist in tags.artist.split(",")
+            for artist in self.tags.artist.split(",")
         ]
         artist_parseable: list[ArtistParseable] = [
             {"id": artist.data["artist_id"], "name": artist.data["artist_name"]}
@@ -91,33 +107,31 @@ class SongFile:
         groups = (
             [
                 await SongGroup.upsert(cursor, group.strip())
-                for group in tags.genre.split(",")
+                for group in self.tags.genre.split(",")
             ]
-            if tags.genre
+            if self.tags.genre
             else []
         )
 
         to_upsert: SongUpdateDict = {
             "album_id": album.id,
-            "song_artist_parseable": fastsimdjson.dumpb(artist_parseable).decode("utf-8"),
-            "song_artist_tag": tags.artist,
+            "song_artist_parseable": fastsimdjson.dumpb(artist_parseable).decode(
+                "utf-8"
+            ),
+            "song_artist_tag": self.tags.artist,
             "song_file_mtime": int(os.stat(self.filename)[8]),
             "song_filename": self.filename,
-            "song_length": tags.length,
-            "song_link_text": tags.comment,
+            "song_length": self.tags.length,
+            "song_link_text": self.tags.comment,
             "song_origin_sid": origin_sid,
             "song_scanned": True,
-            "song_title": tags.title,
-            "song_title_searchable": get_searchable_string(tags.title),
-            "song_url": tags.url,
+            "song_title": self.tags.title,
+            "song_title_searchable": get_searchable_string(self.tags.title),
+            "song_url": self.tags.url,
             "song_verified": True,
         }
 
-        song_row = await cursor.fetch_row(
-            "SELECT * FROM r4_songs WHERE song_filename = %s",
-            (self.filename,),
-            row_type=SongFileRow,
-        )
+        song_row = self.existing_song_row
 
         if not song_row:
             # Replaygain scanning is expensive, so only do it for brand new songs.
@@ -153,7 +167,7 @@ class SongFile:
         if song_row is None:
             raise Exception(f"{self.filename} failed to insert into database.")
 
-        self.existing_song_id = song_row["song_id"]
+        self.existing_song_row = song_row
 
         await cursor.update(
             "DELETE FROM r4_song_artist WHERE song_id = %s AND NOT (artist_id = ANY(%s))",
