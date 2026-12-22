@@ -3,7 +3,11 @@ body.normal .panel.panel--open.playlist--shadowed {
 
   @media (width <= 950px) {
     transform: translateX(-50%);
-    filter: brightness(0.5);
+
+    .search-list-search-container,
+    .search-list-list {
+      opacity: 0.7;
+    }
   }
 
   @media (width <= 800px) {

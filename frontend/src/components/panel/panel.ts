@@ -11,7 +11,14 @@ abstract class Panel {
     document.getElementById('main')!.appendChild(this.el);
   }
 
-  setHeader = (content: HTMLElement | DocumentFragment | string, className?: string): void => {
+  getHeader = (): HTMLElement | null => {
+    return this.el.querySelector('.panel-header');
+  };
+
+  setHeader = (
+    content: HTMLElement | DocumentFragment | string,
+    className?: string,
+  ): HTMLElement => {
     this.el.querySelectorAll('.panel-header').forEach((header) => {
       header.remove();
     });
@@ -36,6 +43,8 @@ abstract class Panel {
     closeIcon.addEventListener('click', this.close);
 
     this.el.appendChild(header);
+
+    return header;
   };
 
   addBody = (content: HTMLElement | DocumentFragment): void => {
@@ -55,6 +64,14 @@ abstract class Panel {
       body.remove();
     });
     this.addBody(content);
+  };
+
+  setLoading = (loading: boolean): void => {
+    if (loading) {
+      this.el.classList.add('panel--loading');
+    } else {
+      this.el.classList.remove('panel--loading');
+    }
   };
 
   open = (): void => {

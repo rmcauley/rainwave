@@ -84,7 +84,16 @@ class Playlist extends Panel {
     }
 
     document.getElementById('playlist-link')!.addEventListener('click', () => {
-      this.toggle();
+      if (!this.currentRoute) {
+        const fromStorage = localStorage.getItem('playlist-tab');
+        if (fromStorage && fromStorage in Object.keys(routeToList)) {
+          navigateTo(fromStorage as keyof Routes, undefined);
+        } else {
+          navigateTo('album', undefined);
+        }
+      } else {
+        navigateTo(this.currentRoute, undefined);
+      }
     });
   }
 
@@ -121,6 +130,7 @@ class Playlist extends Panel {
       this.el.removeEventListener('click', this.onShadowedClick);
     }
     this[routeToList[newRoute]].startLoad();
+    localStorage.setItem('playlist-tab', this.currentRoute);
   };
 
   // TAB KEY HANDLING ***********************************

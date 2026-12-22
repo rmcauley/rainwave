@@ -158,9 +158,10 @@ abstract class SearchList<T extends SearchListItem> {
       }
       const el = this.renderItem(item);
       el.classList.add('search-list-item');
+      el.classList.add('search-list-item--sized');
       el.style.transform = `translateY(${index * this.itemHeight}px)`;
       el.addEventListener('click', () => {
-        this.navigateToItem(item);
+        this.loadItem(item);
       });
       this.template.listContents.appendChild(el);
       newRenderElements.set(item.id, { el, itemId: item.id });
@@ -300,7 +301,7 @@ abstract class SearchList<T extends SearchListItem> {
 
   keyNavEnter = (): void => {
     if (this.keyNavCurrentItem) {
-      this.navigateToItem(this.keyNavCurrentItem);
+      this.loadItem(this.keyNavCurrentItem);
     }
   };
 
@@ -527,8 +528,33 @@ abstract class SearchList<T extends SearchListItem> {
     this.scrollTo(newItem);
   };
 
-  abstract navigateToItem(item: T): void;
+  private loadItem = (item: T): void => {
+    const el = this.renderElements.get(item.id);
+    let loadingEffect: LoadingEffect | undefined;
+    if (el) {
+      loadingEffect = LoadingEffect.create();
+      this.addLoadingEffect(el, loadingEffect);
+    }
+    this.navigateToItem(item)
+      .catch(() => {
+        // errors are for other components to catch
+      })
+      .finally(() => {
+        if (loadingEffect) {
+          removeElement(loadingEffect);
+        }
+      });
+  };
+
+  protected addLoadingEffect = (
+    el: SearchListRenderElement,
+    loadingEffect: LoadingEffect,
+  ): void => {
+    el.el.appendChild(loadingEffect);
+  };
+
+  abstract navigateToItem(item: T): Promise<void>;
 }
 
 export { SearchList };
-export type { SearchListItem };
+export type { SearchListItem, SearchListRenderElement };

@@ -1,7 +1,7 @@
 import { makeSearchableString } from '../../../language/get-searchable-name';
 import { api } from '../../../rainwaveApi/api';
 import type { components } from '../../../rainwaveApi/rainwave-openapi';
-import { navigateTo } from '../../../router/navigateTo';
+import { detailPanel } from '../../detailPanel/detailPanel';
 import { SearchList } from '../searchList/searchList';
 
 type GroupListItem = components['schemas']['all_groups_paginated']['data'][number] & {
@@ -45,8 +45,8 @@ class GroupList extends SearchList<GroupListItem> {
     // Unnecessary for groups.
   };
 
-  navigateToItem = (item: GroupListItem): void => {
-    navigateTo('group', item.id);
+  navigateToItem = async (item: GroupListItem): Promise<void> => {
+    return detailPanel.changeRoute('group', item.id);
   };
 }
 

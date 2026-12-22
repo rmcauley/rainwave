@@ -1,7 +1,9 @@
 import { api } from '../../rainwaveApi/api';
 import type { RainwaveParams, RainwaveResponse } from '../../rainwaveApi/types';
+import { navigateTo } from '../../router/navigateTo';
 import { router } from '../../router/router';
 import { updateFaveElements, updateFaveElementsAllSongs } from '../fave/updateFaveElements';
+import { LoadingEffect } from '../loadingEffect/loadingEffect';
 import { Panel } from '../panel/panel';
 import { albumDetail } from './albumDetail/albumDetail';
 import { artistDetail } from './artistDetail/artistDetail';
@@ -53,26 +55,70 @@ class DetailPanel extends Panel {
     });
   }
 
-  // oxlint-disable-next-line typescript/no-unnecessary-type-parameters
-  onRouteChange = <T extends DetailRoute>([route, id]: [T, number]): void => {
+  changeRoute = async (route: DetailRoute, id: number): Promise<void> => {
     this.open();
 
     this.currentlyOpenRoute = route;
     this.currentlyOpenId = id;
 
-    api
+    return this.loadRoutePayload(route, id, false);
+  };
+
+  // oxlint-disable-next-line typescript/no-unnecessary-type-parameters
+  private loadRoutePayload = async <T extends DetailRoute>(
+    route: T,
+    id: number,
+    renderLoadingEffect: boolean,
+  ): Promise<void> => {
+    this.currentlyOpenRoute = route;
+    this.currentlyOpenId = id;
+
+    navigateTo(route, id);
+
+    let loadingEffect: LoadingEffect | undefined;
+    if (renderLoadingEffect) {
+      loadingEffect = LoadingEffect.create();
+      const loadingDest = this.getHeader() || this.setHeader('');
+      loadingDest.appendChild(loadingEffect);
+    }
+
+    this.setLoading(true);
+
+    return api
       .fetch(route, { id } as RainwaveParams<T>)
-      .then((payload: RainwaveResponse<T>) => {
+      .then((payload: RainwaveResponse<T>): void => {
         if (this.currentlyOpenRoute !== route || this.currentlyOpenId !== id) {
           return;
         }
+        this.setLoading(false);
         this.currentlyOpenRoute = route;
         this.currentlyOpenId = id;
         const { header, body } = detailRenderers[route](payload);
         this.setHeader(header);
         this.replaceBody(body);
       })
-      .catch(this.onError);
+      .catch((e: unknown) => {
+        this.onError(e);
+        this.setLoading(false);
+      })
+      .finally(() => {
+        if (loadingEffect) {
+          loadingEffect.remove();
+        }
+      });
+  };
+
+  private onRouteChange = ([route, id]: [DetailRoute, number]): void => {
+    this.open();
+
+    if (this.currentlyOpenRoute === route && this.currentlyOpenId === id) {
+      return;
+    }
+
+    this.currentlyOpenRoute = route;
+    this.currentlyOpenId = id;
+
+    void this.loadRoutePayload(route, id, true);
   };
 
   onError = (_err: unknown): void => {
@@ -80,4 +126,6 @@ class DetailPanel extends Panel {
   };
 }
 
-export { DetailPanel };
+const detailPanel = new DetailPanel();
+
+export { detailPanel, DetailPanel };

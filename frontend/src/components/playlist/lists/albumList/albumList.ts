@@ -4,7 +4,7 @@ import { makeSearchableString } from '../../../../language/get-searchable-name';
 import { preferences } from '../../../../preferences/preferences';
 import { api } from '../../../../rainwaveApi/api';
 import type { components } from '../../../../rainwaveApi/rainwave-openapi';
-import { navigateTo } from '../../../../router/navigateTo';
+import { detailPanel } from '../../../detailPanel/detailPanel';
 import { AlbumFave } from '../../../fave/albumFave/albumFave';
 import { FakeFave } from '../../../fave/fakeFave/fakeFave';
 import { updateFaveElements } from '../../../fave/updateFaveElements';
@@ -233,8 +233,8 @@ class AlbumList extends SearchList<AlbumListItem> {
     }
   };
 
-  navigateToItem = (item: AlbumListItem): void => {
-    navigateTo('album', item.id);
+  navigateToItem = async (item: AlbumListItem): Promise<void> => {
+    return detailPanel.changeRoute('album', item.id);
   };
 }
 

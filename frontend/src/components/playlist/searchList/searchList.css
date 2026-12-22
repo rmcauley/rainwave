@@ -136,6 +136,10 @@
     background-color: var(--item-hover-background);
     border-bottom-color: var(--item-hover-border);
   }
+
+  &.search-list-item--sized {
+    container-type: size;
+  }
 }
 
 .search-list-item--open {

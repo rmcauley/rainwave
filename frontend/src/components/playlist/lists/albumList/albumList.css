@@ -59,3 +59,7 @@
   width: var(--fave-width);
   height: var(--fave-width);
 }
+
+.album-list-item loading-effect {
+  right: var(--rating-box-width);
+}
