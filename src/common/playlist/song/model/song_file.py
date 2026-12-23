@@ -69,11 +69,11 @@ class SongFile:
                 """
                 SELECT r4_songs.* FROM r4_songs
                 JOIN r4_albums USING (album_id)
-                WHERE song_title = %s AND album_name = %s
+                WHERE song_title = %s AND song_artist_tag = %s AND song_length = %s
                 ORDER BY song_id
                 LIMIT 1
                 """,
-                (tags.title, tags.album),
+                (tags.title, tags.artist, tags.length),
                 row_type=SongFileRow,
             )
 

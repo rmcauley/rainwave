@@ -149,6 +149,53 @@ def test_playlist_helper_queries_and_sid_reconciliation(tmp_path: Path) -> None:
     asyncio.run(_run())
 
 
+def test_song_file_create_matches_moved_file_by_title_artist_and_length(
+    tmp_path: Path,
+) -> None:
+    async def _run() -> None:
+        async with get_test_cursor() as cursor:
+            fixture_source = Path(
+                "src/tests/fixtures/song_file/fixture_song.mp3"
+            ).resolve()
+            original = tmp_path / "original_location.mp3"
+            moved = tmp_path / "moved_location.mp3"
+            shutil.copy2(fixture_source, original)
+            shutil.copy2(fixture_source, moved)
+
+            original_song_file = await SongFile.create(cursor, str(original))
+            assert original_song_file.existing_song_row is None
+            await original_song_file.upsert(cursor, [1], 1)
+            song_id = await cursor.fetch_var(
+                "SELECT song_id FROM r4_songs WHERE song_filename = %s",
+                (str(original),),
+                var_type=int,
+            )
+            assert song_id is not None
+
+            # Same title, artist and length at a new path: matched as the same song.
+            moved_song_file = await SongFile.create(cursor, str(moved))
+            assert moved_song_file.existing_song_row is not None
+            assert moved_song_file.existing_song_row["song_id"] == song_id
+
+            # A different artist tag must no longer match.
+            await cursor.update(
+                "UPDATE r4_songs SET song_artist_tag = %s WHERE song_id = %s",
+                ("Some Other Artist", song_id),
+            )
+            different_artist = await SongFile.create(cursor, str(moved))
+            assert different_artist.existing_song_row is None
+
+            # A different length must no longer match either.
+            await cursor.update(
+                "UPDATE r4_songs SET song_artist_tag = %s, song_length = song_length + 1 WHERE song_id = %s",
+                (moved_song_file.tags.artist, song_id),
+            )
+            different_length = await SongFile.create(cursor, str(moved))
+            assert different_length.existing_song_row is None
+
+    asyncio.run(_run())
+
+
 def test_song_file_helpers_and_replaygain_real_fixture(tmp_path: Path) -> None:
     async def _run() -> None:
         async with get_test_cursor() as cursor:
