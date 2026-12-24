@@ -2,6 +2,7 @@ import { removeElement } from '../../../helpers/removeElement.js';
 import { isCurrentlyPowerUserMode } from '../../../helpers/viewportSizeAndLayout.js';
 import { makeSearchableString } from '../../../language/get-searchable-name.js';
 import { $l } from '../../../language/index.js';
+import { THEME_TRANSITION_DURATION } from '../../../theme.js';
 import { errorCard } from '../../errorCard/errorCard.js';
 import { LoadingEffect } from '../../loadingEffect/loadingEffect.js';
 import { searchListTemplate } from './searchList.template.js';
@@ -17,6 +18,16 @@ type SearchListRenderElement = { el: HTMLElement; itemId: number };
 // Controls how many items to render outside the strictly visible view
 // to enable smoother scrolling
 const OVERDRAW_ITEM_COUNT = 2;
+
+// Loading bar: starts at this fraction, real progress fills the remainder
+const LOADING_BAR_START = 0.15;
+// How far past the last known progress the bar may creep while waiting on a page
+const LOADING_BAR_CREEP_MAX = 0.1;
+// Time constants in ms: creep speed, and how quickly the drawn bar chases its target
+const LOADING_BAR_CREEP_TAU = 1000;
+const LOADING_BAR_EASE_TAU = 200;
+// The bar never reaches this until loading is actually finished
+const LOADING_BAR_CEILING = 0.98;
 
 abstract class SearchList<T extends SearchListItem> {
   private currentOpenItem: T | undefined;
@@ -38,6 +49,12 @@ abstract class SearchList<T extends SearchListItem> {
   protected loading = false;
   protected loaded = false;
   protected renderElements: Map<number, SearchListRenderElement> = new Map();
+
+  private loadingBarScaleX = 0; // fraction currently drawn
+  private loadingBarProgress = LOADING_BAR_START; // last real progress from the API
+  private loadingBarTarget = LOADING_BAR_START; // what the drawn bar is chasing
+  private loadingLastFrameTime = 0;
+  private loadingLastProgressTime = 0;
 
   public element: HTMLElement;
   public template: ReturnType<typeof searchListTemplate>;
@@ -63,19 +80,55 @@ abstract class SearchList<T extends SearchListItem> {
     if (!this.loaded && !this.loading) {
       this.loading = true;
       this.template.loadingBar.appendChild(LoadingEffect.create());
+      this.loadingLastFrameTime = performance.now();
+      this.loadingLastProgressTime = this.loadingLastFrameTime;
       requestAnimationFrame(() => {
         this.template.searchInput.placeholder = $l('Loading...');
-        this.template.loadingBar.style.transform = 'translateX(-80cqw)';
       });
+      requestAnimationFrame(this.drawLoadingBarLoop);
       this.startLoadApi().catch(this.showApiError);
     }
   };
 
-  updateLoadingBarProgress = (progress: number): void => {
-    if (progress === 100) {
-      this.template.loadingBar.classList.add('search-list-loading-bar--out');
+  // Written by Claude :(
+  drawLoadingBarLoop: FrameRequestCallback = (now) => {
+    const dt = now - this.loadingLastFrameTime;
+    this.loadingLastFrameTime = now;
+
+    // Creep slowly past the last real progress so the bar keeps moving while
+    // waiting on a slow page. Never moves backwards, never reaches the end early.
+    let target = 1;
+    if (!this.loaded) {
+      const creep =
+        LOADING_BAR_CREEP_MAX *
+        (1 - Math.exp(-(now - this.loadingLastProgressTime) / LOADING_BAR_CREEP_TAU));
+      target = Math.min(
+        LOADING_BAR_CEILING,
+        Math.max(this.loadingBarTarget, this.loadingBarProgress + creep),
+      );
+      this.loadingBarTarget = target;
     }
-    this.template.loadingBar.style.transform = `translateX(-${80 - Math.ceil(progress * 0.8)}cqw)`;
+
+    // Frame-rate independent easing toward the target
+    // Once loaded, ease fast enough to be ~99% done (e^-5) when the fade-out ends
+    const tau = this.loaded ? THEME_TRANSITION_DURATION / 5 : LOADING_BAR_EASE_TAU;
+    const k = 1 - Math.exp(-dt / tau);
+    this.loadingBarScaleX += (target - this.loadingBarScaleX) * k;
+
+    // The bar can't be scaled (it holds the LoadingEffect), so slide it instead.
+    // Percentages are of the bar's own width, so 0 fraction = fully hidden, 1 = fully in.
+    this.template.loadingBar.style.transform = `translateX(${-(1 - this.loadingBarScaleX) * 100}%)`;
+
+    // Stops once removeElement has taken the bar out of the page, or on API error
+    if (this.template.loadingBar.parentElement) {
+      requestAnimationFrame(this.drawLoadingBarLoop);
+    }
+  };
+
+  // progress is the API's 0-100 value
+  updateLoadingBarProgress = (progress: number): void => {
+    this.loadingBarProgress = LOADING_BAR_START + (progress / 100) * (1 - LOADING_BAR_START);
+    this.loadingLastProgressTime = performance.now();
   };
 
   protected abstract startLoadApi: () => Promise<unknown>;

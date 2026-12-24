@@ -1,6 +1,6 @@
-const DEFAULT_TIMEOUT = 224; // same as --transition-duration from theme.css
+import { THEME_TRANSITION_DURATION } from '../theme.js';
 
-function removeElement(el: HTMLElement, timeout = DEFAULT_TIMEOUT): void {
+function removeElement(el: HTMLElement, timeout = THEME_TRANSITION_DURATION): void {
   if (document.body.classList.contains('loading')) {
     if (el.parentNode) {
       el.parentNode.removeChild(el);
