@@ -8,7 +8,6 @@ abstract class Panel {
   constructor() {
     this.el = document.createElement('div');
     this.el.classList.add('panel');
-    document.getElementById('main')!.appendChild(this.el);
   }
 
   getHeader = (): HTMLElement | null => {

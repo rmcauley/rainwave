@@ -3,6 +3,7 @@ import { isCurrentlyPowerUserMode } from '../../../helpers/viewportSizeAndLayout
 import { makeSearchableString } from '../../../language/get-searchable-name.js';
 import { $l } from '../../../language/index.js';
 import { THEME_TRANSITION_DURATION } from '../../../theme.js';
+import type { DetailPanel } from '../../detailPanel/detailPanel.js';
 import { errorCard } from '../../errorCard/errorCard.js';
 import { LoadingEffect } from '../../loadingEffect/loadingEffect.js';
 import { searchListTemplate } from './searchList.template.js';
@@ -32,8 +33,6 @@ const LOADING_BAR_CEILING = 0.98;
 abstract class SearchList<T extends SearchListItem> {
   private currentOpenItem: T | undefined;
   private fullHeight = 0;
-  private visibleHeight = 0;
-  protected itemHeight = 0;
   private keyNavCurrentItem: T | undefined;
   private keyNavItemBeforeSearch: T | undefined;
   private onLoadOpenItemId: number | undefined;
@@ -41,25 +40,29 @@ abstract class SearchList<T extends SearchListItem> {
   private scrollMargin = 5; // in items
   private scrollTop = 0;
   private scrollTopBeforeSearch: number | undefined;
-  protected searchString = '';
+  private visibleHeight = 0;
 
-  protected itemById: Map<number, T> = new Map();
-  protected items: Array<T> = [];
-  protected loading = false;
-  protected loaded = false;
-  protected renderElements: Map<number, SearchListRenderElement> = new Map();
-
-  private loadingBarScaleX = 0; // fraction currently drawn
   private loadingBarProgress = LOADING_BAR_START; // last real progress from the API
+  private loadingBarScaleX = 0; // fraction currently drawn
   private loadingBarTarget = LOADING_BAR_START; // what the drawn bar is chasing
   private loadingLastFrameTime = 0;
   private loadingLastProgressTime = 0;
+
+  protected detailPanel: DetailPanel;
+  protected itemById: Map<number, T> = new Map();
+  protected itemHeight = 0;
+  protected items: Array<T> = [];
+  protected loaded = false;
+  protected loading = false;
+  protected renderElements: Map<number, SearchListRenderElement> = new Map();
+  protected searchString = '';
 
   public element: HTMLElement;
   public template: ReturnType<typeof searchListTemplate>;
   public visibleItems: Array<T> = [];
 
-  constructor() {
+  constructor(detailPanel: DetailPanel) {
+    this.detailPanel = detailPanel;
     this.template = searchListTemplate();
     this.element = this.template.$root;
 

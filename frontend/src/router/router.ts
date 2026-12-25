@@ -18,9 +18,13 @@ const routeKeys: Set<keyof Routes> = new Set([
   'search',
 ]);
 
-class RouterClass extends RainwaveEventListener<
-  Routes & { change: [keyof Routes | undefined, number | undefined] }
-> {
+type RouterApi = {
+  change: [keyof Routes | undefined, number | undefined];
+};
+
+type RouterOnChangeListener = (route: RouterApi['change']) => void;
+
+class RouterClass extends RainwaveEventListener<RouterApi> {
   currentRoute: keyof Routes | undefined;
   currentId: number | undefined;
 
@@ -32,25 +36,31 @@ class RouterClass extends RainwaveEventListener<
 
   detectUrlChange = (): void => {
     const deepLink = decodeURI(location.hash);
+    let newRoute: typeof this.currentRoute;
+    let newId: typeof this.currentId;
     if (deepLink.startsWith('#!/')) {
       const [route, id] = deepLink.slice(3).split('/');
       if (route && routeKeys.has(route as keyof Routes)) {
-        this.currentRoute = route as keyof Routes;
+        newRoute = route as keyof Routes;
         if (id && !Number.isNaN(Number(id))) {
-          this.currentId = Number(id);
+          newId = Number(id);
         } else {
-          this.currentId = undefined;
+          newId = undefined;
         }
-        this.emit(route as keyof Routes, [route as keyof Routes, this.currentId]);
-        this.emit('change', [route as keyof Routes, this.currentId]);
-      } else {
-        this.emit('change', [undefined, undefined]);
       }
     }
+    this.emitChange(newRoute, newId);
+  };
+
+  private emitChange = (route: typeof this.currentRoute, id: typeof this.currentId): void => {
+    if (route === this.currentRoute && id === this.currentId) {
+      return;
+    }
+    this.emit('change', [route, id]);
   };
 }
 
 const router = new RouterClass();
 
-export type { Routes };
+export type { Routes, RouterOnChangeListener };
 export { router };

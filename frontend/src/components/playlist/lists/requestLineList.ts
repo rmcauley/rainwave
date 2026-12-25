@@ -2,7 +2,7 @@ import { $l } from '../../../language';
 import { makeSearchableString } from '../../../language/get-searchable-name';
 import { api } from '../../../rainwaveApi/api';
 import type { components } from '../../../rainwaveApi/rainwave-openapi';
-import { detailPanel } from '../../detailPanel/detailPanel';
+import type { DetailPanel } from '../../detailPanel/detailPanel';
 import { SearchList } from '../searchList/searchList';
 
 type RequestLineListItem = components['schemas']['request_line'][number] & {
@@ -14,8 +14,8 @@ type RequestLineListItem = components['schemas']['request_line'][number] & {
 class RequestLineList extends SearchList<RequestLineListItem> {
   loaded = true;
 
-  constructor() {
-    super();
+  constructor(detailPanel: DetailPanel) {
+    super(detailPanel);
 
     this.itemHeight = 65;
     this.template.noResultMessage.textContent = $l('nobody_in_line');
@@ -88,7 +88,7 @@ class RequestLineList extends SearchList<RequestLineListItem> {
   };
 
   navigateToItem = async (item: RequestLineListItem): Promise<void> => {
-    return detailPanel.changeRoute('listener', item.id);
+    return this.detailPanel.changeRoute('listener', item.id);
   };
 }
 

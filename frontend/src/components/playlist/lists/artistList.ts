@@ -1,7 +1,7 @@
 import { makeSearchableString } from '../../../language/get-searchable-name';
 import { api } from '../../../rainwaveApi/api';
 import type { components } from '../../../rainwaveApi/rainwave-openapi';
-import { detailPanel } from '../../detailPanel/detailPanel';
+import type { DetailPanel } from '../../detailPanel/detailPanel';
 import { SearchList } from '../searchList/searchList';
 
 type ArtistListItem = components['schemas']['all_artists_paginated']['data'][number] & {
@@ -9,8 +9,8 @@ type ArtistListItem = components['schemas']['all_artists_paginated']['data'][num
 };
 
 class ArtistList extends SearchList<ArtistListItem> {
-  constructor() {
-    super();
+  constructor(detailPanel: DetailPanel) {
+    super(detailPanel);
 
     api.addEventListener('all_artists_paginated', this.#onPageReceive);
   }
@@ -46,7 +46,7 @@ class ArtistList extends SearchList<ArtistListItem> {
   };
 
   navigateToItem = async (item: ArtistListItem): Promise<void> => {
-    return detailPanel.changeRoute('artist', item.id);
+    return this.detailPanel.changeRoute('artist', item.id);
   };
 }
 

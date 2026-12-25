@@ -29,6 +29,12 @@ const detailRenderers: {
 class DetailPanel extends Panel {
   private currentlyOpenRoute: DetailRoute | undefined;
   private currentlyOpenId: number | undefined;
+  private inFlightPromises: Record<DetailRoute, Map<number, Promise<void>>> = {
+    album: new Map(),
+    artist: new Map(),
+    group: new Map(),
+    listener: new Map(),
+  };
 
   constructor() {
     super();
@@ -67,8 +73,15 @@ class DetailPanel extends Panel {
     });
   }
 
+  private hasInFlightPromise = (route: DetailRoute, id: number): boolean => {
+    return this.inFlightPromises[route].has(id);
+  };
+
   private shouldOpenRoute = (route: DetailRoute, id: number): boolean => {
     if (this.currentlyOpenRoute === route && this.currentlyOpenId === id) {
+      return false;
+    }
+    if (this.hasInFlightPromise(route, id)) {
       return false;
     }
     return true;
@@ -81,18 +94,23 @@ class DetailPanel extends Panel {
       return;
     }
 
-    this.currentlyOpenRoute = route;
-    this.currentlyOpenId = id;
+    // This stores the loading promise first
+    const loadingPromise = this.loadRoutePayload(route, id);
 
+    // This will cause a hash change and onRouteChange to fire,
+    // which will then see the loading promise set above and prevent
+    // a double-load.
     navigateTo(route, id);
 
-    return this.loadRoutePayload(route, id);
+    return loadingPromise;
   };
 
   // oxlint-disable-next-line typescript/no-unnecessary-type-parameters
   private loadRoutePayload = async <T extends DetailRoute>(route: T, id: number): Promise<void> => {
-    this.currentlyOpenRoute = route;
-    this.currentlyOpenId = id;
+    const inflight = this.inFlightPromises[route].get(id);
+    if (inflight) {
+      return inflight;
+    }
 
     const existingLoadingEffect = this.el.querySelector('.loading-effect');
     if (existingLoadingEffect) {
@@ -105,31 +123,34 @@ class DetailPanel extends Panel {
 
     this.setLoading(true);
 
-    return api
+    const loadingPromise = api
       .fetch(route, { id } as RainwaveParams<T>)
       .then((payload: RainwaveResponse<T>): void => {
-        if (this.currentlyOpenRoute !== route || this.currentlyOpenId !== id) {
+        if (router.currentRoute !== route || router.currentId !== id) {
           return;
         }
-        this.setLoading(false);
         this.currentlyOpenRoute = route;
         this.currentlyOpenId = id;
         const { header, body } = detailRenderers[route](payload);
         this.setHeader(header);
         this.replaceBody(body);
+        this.setLoading(false);
       })
       .catch((e: unknown) => {
-        if (this.currentlyOpenRoute !== route || this.currentlyOpenId !== id) {
+        if (router.currentRoute !== route || router.currentId !== id) {
           return;
         }
         this.onError(e);
         this.setLoading(false);
       })
       .finally(() => {
-        if (loadingEffect) {
-          loadingEffect.remove();
-        }
+        loadingEffect.remove();
+        this.inFlightPromises[route].delete(id);
       });
+
+    this.inFlightPromises[route].set(id, loadingPromise);
+
+    return loadingPromise;
   };
 
   private onRouteChange = ([route, id]: [DetailRoute, number]): void => {
@@ -150,6 +171,4 @@ class DetailPanel extends Panel {
   };
 }
 
-const detailPanel = new DetailPanel();
-
-export { detailPanel, DetailPanel };
+export { DetailPanel };

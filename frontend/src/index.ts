@@ -42,12 +42,12 @@ function rainwaveInit(): void {
   initMenu();
   initRatingPreferences();
 
-  // The order of the panel initialization is important, as it affects the flexbox
-  // rendering of the <main> content.
-  // oxlint-disable-next-line no-new
-  new Playlist();
-  // oxlint-disable-next-line no-new
-  new DetailPanel();
+  const detailPanel = new DetailPanel();
+  const playlistPanel = new Playlist(detailPanel);
+
+  const main = document.getElementById('main')!;
+  main.appendChild(playlistPanel.el);
+  main.appendChild(detailPanel.el);
 
   api.addEventListener('wserror', function (payload) {
     if (payload.tl_key === 'auth_failed') {

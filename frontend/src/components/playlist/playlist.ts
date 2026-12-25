@@ -1,7 +1,9 @@
 import { getViewportWidth, isCurrentlyPowerUserMode } from '../../helpers/viewportSizeAndLayout';
 import { preferences } from '../../preferences/preferences';
 import { navigateTo } from '../../router/navigateTo';
+import type { RouterOnChangeListener } from '../../router/router';
 import { router, type Routes } from '../../router/router';
+import type { DetailPanel } from '../detailPanel/detailPanel';
 import { Panel } from '../panel/panel';
 import { AlbumList } from './lists/albumList/albumList';
 import { ArtistList } from './lists/artistList';
@@ -61,22 +63,21 @@ class Playlist extends Panel {
   private groupList: GroupList;
   private requestLineList: RequestLineList;
   private headerTemplate: ReturnType<typeof playlistHeaderTemplate>;
+  private detailPanel: DetailPanel;
 
-  constructor() {
+  constructor(detailPanel: DetailPanel) {
     super();
 
+    this.detailPanel = detailPanel;
     this.headerTemplate = playlistHeaderTemplate();
     this.setHeader(this.headerTemplate.$root, 'playlist-header-container');
 
-    this.albumList = new AlbumList();
-    this.artistList = new ArtistList();
-    this.groupList = new GroupList();
-    this.requestLineList = new RequestLineList();
+    this.albumList = new AlbumList(detailPanel);
+    this.artistList = new ArtistList(detailPanel);
+    this.groupList = new GroupList(detailPanel);
+    this.requestLineList = new RequestLineList(detailPanel);
 
-    router.addEventListener('album', this.onRoute);
-    router.addEventListener('artist', this.onRoute);
-    router.addEventListener('group', this.onRoute);
-    router.addEventListener('request_line', this.onRoute);
+    router.addEventListener('change', this.onRoute);
 
     if (preferences.store.powerUserMode) {
       window.addEventListener('keydown', this.onKeyDown, { capture: true });
@@ -104,10 +105,27 @@ class Playlist extends Panel {
     }
   };
 
-  private onRoute = ([newRoute, itemId]: [
-    keyof typeof routeToList,
+  private onRoute: RouterOnChangeListener = ([newRoute, itemId]) => {
+    if (!newRoute) {
+      this.close();
+      return;
+    }
+
+    if (!itemId) {
+      return;
+    }
+
+    if (!Object.keys(routeToList).includes(newRoute)) {
+      return;
+    }
+
+    this.onRouteValidated(newRoute as keyof typeof routeToList, itemId);
+  };
+
+  private onRouteValidated = (
+    newRoute: keyof typeof routeToList,
     itemId: number | undefined,
-  ]): void => {
+  ): void => {
     if (this.currentRoute !== newRoute) {
       if (this.currentRoute) {
         const currentTabKey = routeToTab[this.currentRoute];

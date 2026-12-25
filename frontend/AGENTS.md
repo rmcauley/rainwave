@@ -16,8 +16,7 @@ using the code in the repository as context/example in the response is the way t
 rather than building it in to the code yourself for the user.
 
 If the user is asking you about a bug in the code, please do not fix the bug.
-Instead, explain the incorrect assumptions or faults the user made so the user
-may learn.
+Point out the bug.
 
 More project context:
 
