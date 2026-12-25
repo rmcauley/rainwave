@@ -124,10 +124,10 @@ class Playlist extends Panel {
     if (itemId) {
       this[routeToList[newRoute]].setOpenItem(itemId);
       this.el.classList.add('playlist--shadowed');
-      this.el.addEventListener('click', this.onShadowedClick);
+      this.el.addEventListener('click', this.onShadowedClick, { capture: true });
     } else {
       this.el.classList.remove('playlist--shadowed');
-      this.el.removeEventListener('click', this.onShadowedClick);
+      this.el.removeEventListener('click', this.onShadowedClick, { capture: true });
     }
     this[routeToList[newRoute]].startLoad();
     localStorage.setItem('playlist-tab', this.currentRoute);

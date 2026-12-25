@@ -38,6 +38,8 @@ class RouterClass extends RainwaveEventListener<
         this.currentRoute = route as keyof Routes;
         if (id && !Number.isNaN(Number(id))) {
           this.currentId = Number(id);
+        } else {
+          this.currentId = undefined;
         }
         this.emit(route as keyof Routes, [route as keyof Routes, this.currentId]);
         this.emit('change', [route as keyof Routes, this.currentId]);

@@ -57,11 +57,7 @@ function horizontalStackChart(
     if (tooltip) {
       const datumTooltip = document.createElement('div');
       datumTooltip.classList.add('horizontal-stack-chart-tooltip');
-      if (xPosPercent <= 15) {
-        datumTooltip.classList.add('horizontal-stack-chart-tooltip--left');
-      } else if (xPosPercent >= 85) {
-        datumTooltip.classList.add('horizontal-stack-chart-tooltip--right');
-      }
+      datumTooltip.style.setProperty('--center', `${xPosPercent + shareExact / 2}cqw`);
       datumTooltip.textContent = tooltip;
       datumDiv.appendChild(datumTooltip);
     }

@@ -38,7 +38,6 @@ abstract class SearchList<T extends SearchListItem> {
   private keyNavItemBeforeSearch: T | undefined;
   private onLoadOpenItemId: number | undefined;
   private rafTimer: ReturnType<typeof requestAnimationFrame> | undefined;
-  private scrollCurrentVisibleIndex: number = 0;
   private scrollMargin = 5; // in items
   private scrollTop = 0;
   private scrollTopBeforeSearch: number | undefined;
@@ -79,7 +78,10 @@ abstract class SearchList<T extends SearchListItem> {
   startLoad = (): void => {
     if (!this.loaded && !this.loading) {
       this.loading = true;
-      this.template.loadingBar.appendChild(LoadingEffect.create());
+      this.template.loadingBarContainer.insertBefore(
+        LoadingEffect.create(),
+        this.template.loadingBarContainer.firstChild,
+      );
       this.loadingLastFrameTime = performance.now();
       this.loadingLastProgressTime = this.loadingLastFrameTime;
       requestAnimationFrame(() => {
@@ -120,7 +122,7 @@ abstract class SearchList<T extends SearchListItem> {
     this.template.loadingBar.style.transform = `translateX(${-(1 - this.loadingBarScaleX) * 100}%)`;
 
     // Stops once removeElement has taken the bar out of the page, or on API error
-    if (this.template.loadingBar.parentElement) {
+    if (this.template.loadingBarContainer.parentElement) {
       requestAnimationFrame(this.drawLoadingBarLoop);
     }
   };
@@ -214,7 +216,7 @@ abstract class SearchList<T extends SearchListItem> {
       el.classList.add('search-list-item--sized');
       el.style.transform = `translateY(${index * this.itemHeight}px)`;
       el.addEventListener('click', () => {
-        this.loadItem(item);
+        this.onItemClick(item);
       });
       this.template.listContents.appendChild(el);
       newRenderElements.set(item.id, { el, itemId: item.id });
@@ -246,7 +248,7 @@ abstract class SearchList<T extends SearchListItem> {
 
   protected onLoadFinish = (): void => {
     this.updateLoadingBarProgress(100);
-    removeElement(this.template.loadingBar);
+    removeElement(this.template.loadingBarContainer);
     this.loading = false;
     this.loaded = true;
     if (this.onLoadOpenItemId) {
@@ -354,7 +356,7 @@ abstract class SearchList<T extends SearchListItem> {
 
   keyNavEnter = (): void => {
     if (this.keyNavCurrentItem) {
-      this.loadItem(this.keyNavCurrentItem);
+      this.onItemClick(this.keyNavCurrentItem);
     }
   };
 
@@ -519,23 +521,31 @@ abstract class SearchList<T extends SearchListItem> {
 
   scrollTo = (item: T | undefined): void => {
     let newScrollTopPx: undefined | number = 0;
+    const firstOnScreenIndex = Math.floor(this.scrollTop / this.itemHeight);
     if (item) {
       const newIndex = this.visibleItems.indexOf(item);
       if (newIndex !== -1) {
         const numItemsToDisplay = this.getNumItemsToDisplay();
-        const topBoundaryIndex = this.scrollCurrentVisibleIndex + this.scrollMargin - 1;
-        const bottomBoundaryIndex =
-          this.scrollCurrentVisibleIndex + numItemsToDisplay - this.scrollMargin - 1;
+        // The top-most item currently visible, as a numeric index of this.visibleItems
+        const topBoundaryIndex = firstOnScreenIndex + this.scrollMargin - 1;
+        // The bottom-most item currently visible, as a numeric index of this.visibleItems
+        const bottomBoundaryIndex = firstOnScreenIndex + numItemsToDisplay - this.scrollMargin - 1;
         if (this.visibleItems.length < numItemsToDisplay) {
+          // When the number of visible items fits on 1 page, scroll to the top.
           newScrollTopPx = 0;
         } else if (newIndex > topBoundaryIndex && newIndex < bottomBoundaryIndex) {
+          // If the newly selected item is within the current page, do not scroll
           newScrollTopPx = undefined;
         } else if (newIndex >= bottomBoundaryIndex) {
+          // If the newly selected item is below the current page, scroll down
+          // so that the item appears at the bottom, then add scrollMargin worth
+          // of items so it is not at the absolute dead bottom.
           newScrollTopPx = Math.min(
             this.itemHeight * this.visibleItems.length,
             (newIndex - numItemsToDisplay + this.scrollMargin) * this.itemHeight,
           );
         } else {
+          // Backup plan - what does this do again?
           newScrollTopPx = Math.max(0, (newIndex - this.scrollMargin) * this.itemHeight);
         }
       }
@@ -581,22 +591,23 @@ abstract class SearchList<T extends SearchListItem> {
     this.scrollTo(newItem);
   };
 
-  private loadItem = (item: T): void => {
+  private onItemClick = (item: T): void => {
     const el = this.renderElements.get(item.id);
-    let loadingEffect: LoadingEffect | undefined;
-    if (el) {
-      loadingEffect = LoadingEffect.create();
-      this.addLoadingEffect(el, loadingEffect);
+    if (!el) {
+      return;
     }
-    this.navigateToItem(item)
-      .catch(() => {
-        // errors are for other components to catch
-      })
-      .finally(() => {
-        if (loadingEffect) {
-          removeElement(loadingEffect);
-        }
-      });
+    if (el.el.querySelector('.loading-effect')) {
+      return;
+    }
+    const loadingEffect = LoadingEffect.create();
+    this.addLoadingEffect(el, loadingEffect);
+
+    // Catch is not necessary here, the playlist will
+    // not show loading failures for items.  The failure
+    // will show up in the detail panel and is handled there.
+    void this.navigateToItem(item).finally(() => {
+      removeElement(loadingEffect);
+    });
   };
 
   protected addLoadingEffect = (

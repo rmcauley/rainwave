@@ -54,6 +54,7 @@
   "websocket_throttle": "Slow down!",
   "404": "Page not found.",
   "invalid_request": "Invalid request.",
+  "error": "Error",
 
   "fave_failed": "Fave failed.",
   "request_success": "Requested.",

@@ -4,28 +4,7 @@
   font-size: 0.8em;
   height: 20px;
   line-height: 20px;
-
-  .horizontal-stack-chart-tooltip {
-    pointer-events: none;
-    position: absolute;
-    z-index: 2;
-    border: solid 1px var(--blue);
-    background: var(--background);
-    visibility: hidden;
-    left: 50%;
-    opacity: 0;
-    transform: translateY(50%) translateX(-50%);
-    transition-property: opacity, transform, visibility;
-    transition-duration: var(--transition-duration-instant);
-
-    &.horizontal-stack-chart-tooltip--right {
-      transform: translateY(50%) translateX(-100%);
-    }
-
-    &.horizontal-stack-chart-tooltip--left {
-      transform: translateY(50%) translateX(0%);
-    }
-  }
+  container-type: inline-size;
 
   .horizontal-stack-chart-guideline {
     box-sizing: border-box;
@@ -41,20 +20,29 @@
     border-right: solid 1px black;
     height: 20px;
     white-space: nowrap;
+  }
 
-    &:hover .horizontal-stack-chart-tooltip {
+  .horizontal-stack-chart-tooltip {
+    --center: 50%;
+    --x: clamp(-1 * var(--center), -50%, 100cqw - var(--center) - 100%);
+
+    pointer-events: none;
+    position: absolute;
+    z-index: 2;
+    border: solid 1px var(--blue);
+    background: var(--background);
+    visibility: hidden;
+    left: 50%;
+    opacity: 0;
+    transform: translateY(50%) translateX(var(--x));
+    transition-property: opacity, transform, visibility;
+    transition-duration: var(--transition-duration-instant);
+
+    .horizontal-stack-chart-bar:hover & {
       opacity: 1;
       visibility: visible;
       cursor: default;
-      transform: translateY(100%) translateX(-50%);
-
-      &.horizontal-stack-chart-tooltip--right {
-        transform: translateY(100%) translateX(-100%);
-      }
-
-      &.horizontal-stack-chart-tooltip--left {
-        transform: translateY(100%) translateX(0%);
-      }
+      transform: translateY(100%) translateX(var(--x));
     }
   }
 
@@ -63,6 +51,7 @@
     max-width: 100%;
     overflow: hidden;
     cursor: default;
-    transform: translateX(4px);
+    left: 4px;
+    right: 0;
   }
 }

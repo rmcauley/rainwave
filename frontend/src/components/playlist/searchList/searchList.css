@@ -11,20 +11,21 @@
   height: 100%;
   container-type: size;
   overflow: hidden;
+
+  .loading-effect {
+    position: absolute;
+    right: calc(var(--rating-box-width));
+    z-index: 1;
+  }
 }
 
 .search-list-loading-bar {
   position: relative;
-  width: calc(100cqw + 100cqh + var(--loading-effect-width));
+  width: calc(100cqw + 100cqh);
   height: 100cqh;
-  background: linear-gradient(45deg, var(--loading-bar) calc(100% - 100cqh), transparent 100%);
-  transform: translateX(calc(-100cqw - 100cqh - var(--loading-effect-width)));
-  transition-property: opacity;
+  transform: translateX(calc(-100cqw - 100cqh));
   clip-path: polygon(0 0, calc(100% - 100cqh) 0, 100% 100cqh, 0 100%);
-
-  .loading-effect {
-    right: 0;
-  }
+  background: var(--loading-bar);
 }
 
 .search-list-search-container-inner {

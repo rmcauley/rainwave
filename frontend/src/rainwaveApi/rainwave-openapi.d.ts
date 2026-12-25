@@ -2001,6 +2001,7 @@ export interface components {
       | 'election'
       | 'empty_list'
       | 'end'
+      | 'error'
       | 'event_naming__oneup'
       | 'fave'
       | 'fave_all_songs'

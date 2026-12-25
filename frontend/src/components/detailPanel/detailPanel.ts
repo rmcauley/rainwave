@@ -1,7 +1,9 @@
+import { $l } from '../../language';
 import { api } from '../../rainwaveApi/api';
 import type { RainwaveParams, RainwaveResponse } from '../../rainwaveApi/types';
 import { navigateTo } from '../../router/navigateTo';
 import { router } from '../../router/router';
+import { errorCard } from '../errorCard/errorCard';
 import { updateFaveElements, updateFaveElementsAllSongs } from '../fave/updateFaveElements';
 import { LoadingEffect } from '../loadingEffect/loadingEffect';
 import { Panel } from '../panel/panel';
@@ -41,12 +43,12 @@ class DetailPanel extends Panel {
       updateFaveElementsAllSongs(payload, this.el);
     });
     api.addEventListener('sdk_schedule_synced', () => {
-      if (this.currentlyOpenRoute && this.currentlyOpenId) {
-        if (this.isOpen()) {
-          this.onRouteChange([this.currentlyOpenRoute, this.currentlyOpenId]);
-        } else {
-          this.el.replaceChildren();
-        }
+      if (this.isOpen() && this.currentlyOpenRoute && this.currentlyOpenId) {
+        void this.loadRoutePayload(this.currentlyOpenRoute, this.currentlyOpenId);
+      } else {
+        this.el.replaceChildren();
+        this.currentlyOpenId = undefined;
+        this.currentlyOpenRoute = undefined;
       }
     });
 
@@ -59,32 +61,41 @@ class DetailPanel extends Panel {
     });
   }
 
+  private shouldOpenRoute = (route: DetailRoute, id: number): boolean => {
+    if (this.currentlyOpenRoute === route && this.currentlyOpenId === id) {
+      return false;
+    }
+    return true;
+  };
+
   changeRoute = async (route: DetailRoute, id: number): Promise<void> => {
     this.open();
 
-    this.currentlyOpenRoute = route;
-    this.currentlyOpenId = id;
+    if (!this.shouldOpenRoute(route, id)) {
+      return;
+    }
 
-    return this.loadRoutePayload(route, id, false);
-  };
-
-  // oxlint-disable-next-line typescript/no-unnecessary-type-parameters
-  private loadRoutePayload = async <T extends DetailRoute>(
-    route: T,
-    id: number,
-    renderLoadingEffect: boolean,
-  ): Promise<void> => {
     this.currentlyOpenRoute = route;
     this.currentlyOpenId = id;
 
     navigateTo(route, id);
 
-    let loadingEffect: LoadingEffect | undefined;
-    if (renderLoadingEffect) {
-      loadingEffect = LoadingEffect.create();
-      const loadingDest = this.getHeader() || this.setHeader('');
-      loadingDest.appendChild(loadingEffect);
+    return this.loadRoutePayload(route, id);
+  };
+
+  // oxlint-disable-next-line typescript/no-unnecessary-type-parameters
+  private loadRoutePayload = async <T extends DetailRoute>(route: T, id: number): Promise<void> => {
+    this.currentlyOpenRoute = route;
+    this.currentlyOpenId = id;
+
+    const existingLoadingEffect = this.el.querySelector('.loading-effect');
+    if (existingLoadingEffect) {
+      existingLoadingEffect.remove();
     }
+
+    const loadingEffect = LoadingEffect.create();
+    const loadingDest = this.getHeader() || this.setHeader('');
+    loadingDest.appendChild(loadingEffect);
 
     this.setLoading(true);
 
@@ -102,6 +113,9 @@ class DetailPanel extends Panel {
         this.replaceBody(body);
       })
       .catch((e: unknown) => {
+        if (this.currentlyOpenRoute !== route || this.currentlyOpenId !== id) {
+          return;
+        }
         this.onError(e);
         this.setLoading(false);
       })
@@ -115,18 +129,18 @@ class DetailPanel extends Panel {
   private onRouteChange = ([route, id]: [DetailRoute, number]): void => {
     this.open();
 
-    if (this.currentlyOpenRoute === route && this.currentlyOpenId === id) {
+    if (!this.shouldOpenRoute(route, id)) {
       return;
     }
 
-    this.currentlyOpenRoute = route;
-    this.currentlyOpenId = id;
-
-    void this.loadRoutePayload(route, id, true);
+    void this.loadRoutePayload(route, id);
   };
 
-  onError = (_err: unknown): void => {
-    // TODO: this
+  onError = (apiError: unknown): void => {
+    this.setHeader($l('error'));
+    this.replaceBody(errorCard(apiError));
+    this.currentlyOpenId = undefined;
+    this.currentlyOpenRoute = undefined;
   };
 }
 

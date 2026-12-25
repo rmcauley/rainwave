@@ -51,6 +51,7 @@ function searchListTemplate() {
   v9.appendChild(v13);
   return {
     $root: v1,
+    loadingBarContainer: v3,
     loadingBar: v4,
     containerInner: v5,
     searchInput: v6,
