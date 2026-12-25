@@ -6,7 +6,6 @@ import { api } from '../../../rainwaveApi/api';
 import type { components } from '../../../rainwaveApi/rainwave-openapi';
 import { setAlbumArt } from '../../albumArt/albumArt';
 import { detailSongsTable } from '../../detailSongsTable/detailSongsTable';
-import { showErrorTooltip } from '../../errorTooltip/errorTooltip';
 import { ratingChart } from '../../horizontalStackChart/ratingChart';
 import { showModal } from '../../modal/modal';
 import { AlbumRating } from '../../ratings/albumRating/albumRating';
@@ -54,32 +53,35 @@ function albumDetail(album: components['schemas']['album']): {
 
   setAlbumArt(template.art, album.art);
 
-  let faveAllSongsRunning = false;
-  const onFaveAllSongs = (albumId: number, fave: boolean): void => {
-    const { faveAllSongs, unfaveAllSongs } = template;
-    if (faveAllSongs && unfaveAllSongs) {
-      if (faveAllSongsRunning) {
-        return;
-      }
-      faveAllSongsRunning = true;
-      api
-        .fetch('fave_all_songs', { album_id: albumId, fave })
-        .then(() => (faveAllSongsRunning = true))
-        .catch((err: unknown) => {
-          showErrorTooltip(err, faveAllSongs);
-        });
-    }
-  };
+  // Leaving this dead code here - if anyone wants this feature again
+  // and it gets requested, I can add it back.
+  //
+  // let faveAllSongsRunning = false;
+  // const onFaveAllSongs = (albumId: number, fave: boolean): void => {
+  //   const { faveAllSongs, unfaveAllSongs } = template;
+  //   if (faveAllSongs && unfaveAllSongs) {
+  //     if (faveAllSongsRunning) {
+  //       return;
+  //     }
+  //     faveAllSongsRunning = true;
+  //     api
+  //       .fetch('fave_all_songs', { album_id: albumId, fave })
+  //       .then(() => (faveAllSongsRunning = true))
+  //       .catch((err: unknown) => {
+  //         showErrorTooltip(err, faveAllSongs);
+  //       });
+  //   }
+  // };
 
-  const { faveAllSongs, unfaveAllSongs } = template;
-  if (faveAllSongs && unfaveAllSongs) {
-    faveAllSongs.addEventListener('click', () => {
-      onFaveAllSongs(album.id, true);
-    });
-    unfaveAllSongs.addEventListener('click', () => {
-      onFaveAllSongs(album.id, false);
-    });
-  }
+  // const { faveAllSongs, unfaveAllSongs } = template;
+  // if (faveAllSongs && unfaveAllSongs) {
+  //   faveAllSongs.addEventListener('click', () => {
+  //     onFaveAllSongs(album.id, true);
+  //   });
+  //   unfaveAllSongs.addEventListener('click', () => {
+  //     onFaveAllSongs(album.id, false);
+  //   });
+  // }
 
   const tables: Record<
     string,

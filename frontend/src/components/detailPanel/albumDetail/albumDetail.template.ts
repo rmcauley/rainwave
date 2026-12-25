@@ -64,51 +64,30 @@ function albumDetailTemplate(context: albumDetailContext) {
     );
     v14.appendChild(v16);
   }
-  let v21: HTMLElementTagNameMap['a'] | undefined;
-  let v22: HTMLElementTagNameMap['a'] | undefined;
-  if (context.user.perks) {
-    const v17 = document.createElement('div');
-    v5.appendChild(v17);
-    const v18 = document.createElement('a');
-    v18.appendChild(document.createTextNode($l('fave_all_songs')));
-    v18.className = 'fave-all-songs';
-    v17.appendChild(v18);
-    const v19 = document.createElement('span');
-    v19.appendChild(document.createTextNode(`-`));
-    v17.appendChild(v19);
-    const v20 = document.createElement('a');
-    v20.appendChild(document.createTextNode($l('unfave_all_songs')));
-    v20.className = 'unfave-all-songs';
-    v17.appendChild(v20);
-    v21 = v18;
-    v22 = v20;
-  }
-  const v23 = document.createElement('div');
-  v23.className = 'album-detail-header-ratings';
-  v3.appendChild(v23);
-  const v24 = document.createElement('div');
-  v23.appendChild(v24);
-  const v25 = document.createElement('div');
-  v23.appendChild(v25);
-  let v28: HTMLElementTagNameMap['div'] | undefined;
+  const v17 = document.createElement('div');
+  v17.className = 'album-detail-header-ratings';
+  v3.appendChild(v17);
+  const v18 = document.createElement('div');
+  v17.appendChild(v18);
+  const v19 = document.createElement('div');
+  v17.appendChild(v19);
+  let v22: HTMLElementTagNameMap['div'] | undefined;
   if (context.album.rating_count) {
-    const v26 = document.createElement('div');
-    v26.className = 'album-detail-rating-graph';
-    v1.appendChild(v26);
-    const v27 = document.createElement('div');
-    v26.appendChild(v27);
-    v28 = v27;
+    const v20 = document.createElement('div');
+    v20.className = 'album-detail-rating-graph';
+    v1.appendChild(v20);
+    const v21 = document.createElement('div');
+    v20.appendChild(v21);
+    v22 = v21;
   }
   return {
     $root: v1,
     header: v3,
     art: v4,
     albumCooldownExplanationLink: v13,
-    faveAllSongs: v21,
-    unfaveAllSongs: v22,
-    userRating: v24,
-    globalRating: v25,
-    ratingGraph: v28,
+    userRating: v18,
+    globalRating: v19,
+    ratingGraph: v22,
   };
 }
 export { albumDetailTemplate };
