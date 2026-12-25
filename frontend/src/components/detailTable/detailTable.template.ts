@@ -10,7 +10,7 @@ function detailTableTemplate(context: detailTableContext) {
     v2.className = 'detail-table-header';
     v1.appendChild(v2);
   }
-  const v3 = document.createElement('table');
+  const v3 = document.createElement('div');
   v3.className = 'detail-table-table';
   v1.appendChild(v3);
   return { $root: v1, table: v3 };

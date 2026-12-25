@@ -1,0 +1,8 @@
+.song-detail {
+  grid-column: 3 / -1;
+  padding: 0 var(--padding-standard) var(--padding-standard) calc(var(--padding-standard) * 2);
+
+  a {
+    color: var(--link);
+  }
+}

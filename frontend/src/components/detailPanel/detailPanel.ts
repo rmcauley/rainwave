@@ -42,7 +42,11 @@ class DetailPanel extends Panel {
     });
     api.addEventListener('sdk_schedule_synced', () => {
       if (this.currentlyOpenRoute && this.currentlyOpenId) {
-        this.onRouteChange([this.currentlyOpenRoute, this.currentlyOpenId]);
+        if (this.isOpen()) {
+          this.onRouteChange([this.currentlyOpenRoute, this.currentlyOpenId]);
+        } else {
+          this.el.replaceChildren();
+        }
       }
     });
 

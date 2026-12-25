@@ -1,7 +1,10 @@
 import { $l } from '../../../../language';
 import type { songDetailContext } from './songDetail.context';
+
+import './songDetail.css';
 function songDetailTemplate(context: songDetailContext) {
-  const v1 = document.createDocumentFragment();
+  const v1 = document.createElement('div');
+  v1.className = 'song-detail';
   const v2 = document.createElement('div');
   v2.className = 'song-detail-artists';
   v1.appendChild(v2);

@@ -19,7 +19,7 @@ function albumDetailTemplate(context: albumDetailContext) {
   let v13: HTMLElementTagNameMap['div'] | undefined;
   if (context.isAllOnCooldown) {
     const v6 = document.createElement('div');
-    v6.className = 'album-all-cooldown';
+    v6.className = 'album-detail-cooldown-explanation';
     v5.appendChild(v6);
     const v7 = document.createElement('span');
     v7.appendChild(document.createTextNode($l('album_all_cooldown')));
@@ -32,7 +32,7 @@ function albumDetailTemplate(context: albumDetailContext) {
     let v12: HTMLElementTagNameMap['div'] | undefined;
     if (context.hasCooldown) {
       const v9 = document.createElement('div');
-      v9.className = 'album-has-cooldown';
+      v9.className = 'album-detail-cooldown-explanation';
       v5.appendChild(v9);
       const v10 = document.createElement('span');
       v10.appendChild(document.createTextNode($l('album_has_cooldown')));
@@ -44,7 +44,7 @@ function albumDetailTemplate(context: albumDetailContext) {
     }
     v13 = v12;
   }
-  if (context.album.rating_count) {
+  if (context.ratingPercentileMessage && context.formattedRating) {
     const v14 = document.createElement('div');
     v14.className = 'album-detail-rating-graph-label';
     v5.appendChild(v14);
@@ -55,7 +55,7 @@ function albumDetailTemplate(context: albumDetailContext) {
     v16.appendChild(
       document.createTextNode(
         $l('rating_detail_numbers', {
-          rating: context.album.rating,
+          rating: context.formattedRating,
           count: context.album.rating_count,
           percentile: context.album.rating_rank_percentile,
           percentile_message: context.ratingPercentileMessage,

@@ -8,12 +8,7 @@ import { songDetailTemplate } from './songDetail.template';
 function songDetail(
   song: detailSongRowContext['song'],
   detail: components['schemas']['song'],
-  colspan: number,
 ): HTMLElement {
-  const tr = document.createElement('tr');
-  tr.setAttribute('colspan', colspan.toString());
-  tr.className = 'song-detail';
-
   let ratingPercentileMessage;
   if (detail.rating_rank_percentile >= 50) {
     ratingPercentileMessage = $l('rating_percentile_top', {
@@ -48,7 +43,7 @@ function songDetail(
     }
   }
 
-  return tr;
+  return template.$root;
 }
 
 export { songDetail };

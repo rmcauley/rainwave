@@ -6,7 +6,8 @@ type albumDetailContext = {
   isAllOnCooldown: boolean;
   hasCooldown: boolean;
   user: typeof api.user;
-  ratingPercentileMessage: string;
+  ratingPercentileMessage: string | undefined;
+  formattedRating: string | undefined;
 };
 
 export type { albumDetailContext };

@@ -1,25 +1,32 @@
-<tr class="detail-table-row" bind="row">
-  <td class="detail-table-row-detail-icon" bind="detailIcon">
-    <div class="detail-table-row-detail-icon-icon">
-      <svg use="rw-info"></svg>
+<div class="detail-table-row">
+  <div class="detail-songs-table-row" bind="row">
+    <div
+      class="detail-songs-table-row-icon-cell detail-songs-table-row-detail-icon"
+      bind="detailIcon"
+    >
+      <div class="detail-songs-table-row-detail-icon-icon">
+        <svg use="rw-info"></svg>
+      </div>
     </div>
-  </td>
-  <td class="detail-table-row-fave" bind="fave"></td>
-  <td class="detail-table-row-title" title="{{ song.title }}" bind="title">{{ song.title }}</td>
-  <td class="detail-table-row-artists">
-    <for each="artists">
-      <a class="detail-table-row-artists-artist" href="#!/artist/{{ id }}">{{ name }}</a>
-    </for>
-  </td>
-  <td class="detail-table-row-cooldown" bind="cooldown"></td>
-  <td class="detail-table-row-length" bind="length"></td>
-  <td class="detail-table-row-rating" bind="rating"></td>
+    <div class="detail-songs-table-row-icon-cell detail-songs-table-row-fave" bind="fave"></div>
+    <div class="detail-songs-table-row-title" title="{{ song.title }}" bind="title">
+      {{ song.title }}
+    </div>
+    <div class="detail-songs-table-row-artists">
+      <for each="artists">
+        <a class="detail-songs-table-row-artists-artist" href="#!/artist/{{ id }}">{{ name }}</a>
+      </for>
+    </div>
+    <div class="detail-songs-table-row-cooldown" bind="cooldown"></div>
+    <div class="detail-songs-table-row-length" bind="length"></div>
+    <div class="detail-songs-table-row-rating" bind="rating"></div>
 
-  <td class="detail-table-row-url">
-    <if condition="song.url">
-      <a class="detail-table-row-url-link" href="{{ song.url }}" target="_blank">
-        <svg use="rw-external-link"></svg>
-      </a>
-    </if>
-  </td>
-</tr>
+    <div class="detail-songs-table-row-icon-cell detail-songs-table-row-url">
+      <if condition="song.url">
+        <a class="detail-songs-table-row-url-link" href="{{ song.url }}" target="_blank">
+          <svg use="rw-external-link"></svg>
+        </a>
+      </if>
+    </div>
+  </div>
+</div>

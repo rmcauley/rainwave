@@ -64,7 +64,7 @@
   width: var(--fave-width);
   height: var(--fave-width);
   padding: 0 var(--padding-standard);
-  margin: calc(-1 * var(--clickable-padding));
+  margin: calc(-1 * var(--padding-clickable));
   visibility: hidden;
 
   & svg {

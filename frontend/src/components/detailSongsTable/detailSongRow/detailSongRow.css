@@ -1,28 +1,116 @@
-td.detail-table-row-detail-icon,
-td.detail-table-row-fave,
-td.detail-table-row-url {
-  width: calc(var(--fave-width) + var(--clickable-padding));
+.detail-songs-table {
+  --artists-width: 30%;
+  --cooldown-width: 5em;
+  --length-width: 5em;
+  --icon-cell-width: calc(var(--fave-width) + var(--padding-standard) + var(--padding-clickable));
+
+  display: grid;
+  grid-template-columns: var(--icon-cell-width) /* 1 detail icon */
+    var(--icon-cell-width) /* 2 fave */
+    minmax(0, 1fr) /* 3 title — effective "*" */
+    var(--artists-width) /* 4 artists — fixed share */
+    var(--cooldown-width) /* 5 cooldown */
+    var(--length-width) /* 6 length */
+    var(--rating-box-width) /* 7 rating */
+    var(--icon-cell-width); /* 8 url */
 }
 
-td.detail-table-row-detail-icon,
-td.detail-table-row-fave {
-  padding-right: 0;
+@container detail-table (width < 500px) {
+  .detail-songs-table {
+    --artists-width: 0;
+    --cooldown-width: 0;
+    --length-width: 0;
+  }
+
+  .detail-songs-table-row-artists,
+  .detail-songs-table-row-cooldown,
+  .detail-songs-table-row-length {
+    display: none;
+  }
 }
 
-td.detail-table-row-url {
-  padding-left: calc(var(--padding-standard) / 2);
-  padding-right: calc(var(--padding-standard) / 2);
+.detail-songs-table > .detail-table-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  padding: 0;
 }
 
-.detail-table-row-detail-icon-icon,
-.detail-table-row-url-link {
+.detail-songs-table-row {
+  height: calc(var(--row-height) - 1px); /* -1px to accommodate border-bottom */
+  cursor: pointer;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  padding: 0 calc(var(--padding-standard) - var(--padding-clickable));
+  align-items: center;
+
+  & > * {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.detail-songs-table-row-detail-icon {
+  grid-column: 1;
+}
+
+.detail-songs-table-row-fave {
+  grid-column: 2;
+}
+
+.detail-songs-table-row-title {
+  grid-column: 3;
+  min-width: 0;
+  padding-left: calc(var(--padding-standard) - var(--padding-clickable));
+
+  &.detail-songs-table-row-title--requestable {
+    cursor: pointer;
+  }
+}
+
+.detail-songs-table-row-artists {
+  grid-column: 4;
+  min-width: 0;
+
+  .detail-songs-table-row-artists-artist + .detail-songs-table-row-artists-artist {
+    &::before {
+      content: ', ';
+    }
+  }
+}
+
+.detail-songs-table-row-cooldown {
+  grid-column: 5;
+}
+
+.detail-songs-table-row-length {
+  grid-column: 6;
+}
+
+.detail-songs-table-row-rating {
+  grid-column: 7;
+}
+
+.detail-songs-table-row-url {
+  grid-column: 8;
+}
+
+.detail-songs-table-row-icon-cell {
+  padding: 0 var(--padding-clickable);
+}
+
+/* Divs that contain the SVG icons */
+.detail-songs-table-row-detail-icon-icon,
+.detail-songs-table-row-url-link {
   color: var(--text-dark35);
 
   /* Same as .fave in baseFave.css */
   display: block;
   cursor: pointer;
-  padding: var(--clickable-padding);
-  margin: calc(-1 * var(--clickable-padding));
+  padding: var(--padding-clickable);
+  margin: calc(-1 * var(--padding-clickable));
   width: var(--fave-width);
   height: var(--fave-width);
 
@@ -36,20 +124,26 @@ td.detail-table-row-url {
   }
 }
 
-.detail-table-row-artists-artist + .detail-table-row-artists-artist {
-  &::before {
-    content: ', ';
+@keyframes detail-icon-loading-bounce {
+  0% {
+    color: var(--text-dark35);
+    transform: translateY(0);
+  }
+
+  30% {
+    color: var(--text);
+    transform: translateY(6px);
+  }
+
+  60% {
+    color: var(--text-dark35);
+    transform: translateY(0);
   }
 }
 
-.detail-table-row-rating {
-  width: var(--rating-box-width);
-}
-
-@container detail-table (width < 500px) {
-  .detail-table-row-artists,
-  .detail-table-row-cooldown,
-  .detail-table-row-length {
-    display: none;
+.detail-songs-table-row-detail-icon-icon {
+  &.detail-songs-table-row-detail-icon-icon--loading {
+    animation: 600ms ease-in-out forwards detail-icon-loading-bounce;
+    animation-iteration-count: infinite;
   }
 }

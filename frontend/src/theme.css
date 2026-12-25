@@ -119,7 +119,7 @@
   );
   --rating-background-size: 1664px var(--rating-bar-height);
   --fave-width: 1em;
-  --clickable-padding: 4px;
+  --padding-clickable: 4px;
   --row-height: round(1.7rem, 1px);
   --loading-effect-width: 50px;
 

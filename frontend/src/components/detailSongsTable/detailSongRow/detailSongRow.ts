@@ -40,7 +40,7 @@ function detailSongRow(
 
   template.rating.appendChild(rating);
   if (song.requestable) {
-    template.$root.classList.add('detail-table-row--requestable');
+    template.title.classList.add('detail-songs-table-row-title--requestable');
     template.title.addEventListener('click', (): void => {
       api.fetch('request', { song_id: song.id }).catch((err: unknown) => {
         showErrorTooltip(err, template.title);
@@ -49,12 +49,16 @@ function detailSongRow(
   }
 
   template.detailIcon.addEventListener('click', () => {
+    if (template.detailIcon.classList.contains('detail-table-row-detail-icon--loading')) {
+      return;
+    }
+
     template.detailIcon.classList.add('detail-table-row-detail-icon--loading');
     api
       .fetch('song', { id: song.id })
       .then((detailPayload) => {
-        const detailRow = songDetail(song, detailPayload.song, template.$root.children.length);
-        template.$root.parentNode?.insertBefore(detailRow, template.$root.nextSibling);
+        const detailRow = songDetail(song, detailPayload.song);
+        template.$root.appendChild(detailRow);
       })
       .catch((err: unknown) => {
         showErrorTooltip(err, template.detailIcon);

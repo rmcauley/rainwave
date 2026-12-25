@@ -74,6 +74,10 @@ abstract class Panel {
     }
   };
 
+  isOpen = (): boolean => {
+    return this.el.classList.contains('panel--open');
+  };
+
   open = (): void => {
     this.el.classList.add('panel--open');
   };
@@ -83,7 +87,7 @@ abstract class Panel {
   };
 
   toggle = (): void => {
-    if (this.el.classList.contains('panel--open')) {
+    if (this.isOpen()) {
       this.close();
     } else {
       this.open();

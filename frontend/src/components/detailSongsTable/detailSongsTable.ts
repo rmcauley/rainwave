@@ -6,6 +6,7 @@ import { detailSongsTableSort } from './detailSongsTableSort';
 
 function detailSongsTable(songs: Array<DetailSong>, header?: string, query?: string): HTMLElement {
   const template = detailTableTemplate({ header });
+  template.table.classList.add('detail-songs-table');
   songs.toSorted(detailSongsTableSort).map((song) => {
     const songTemplate = detailSongRow(song);
     if (query) {

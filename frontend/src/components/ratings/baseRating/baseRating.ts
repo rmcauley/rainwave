@@ -59,6 +59,17 @@ abstract class BaseRating extends HTMLElement {
     this.setRatingAttribute('global-rating', value);
   }
 
+  get showGlobalRating(): boolean {
+    return this.classList.contains('rating--show-global');
+  }
+  set showGlobalRating(showGlobalRating: boolean) {
+    if (showGlobalRating) {
+      this.classList.add('rating--show-global');
+    } else {
+      this.classList.remove('rating--show-global');
+    }
+  }
+
   render = (itemId: number, ratingObject: RatableObject): void => {
     this.ratingNumberContainer = document.createElement('div');
     this.ratingNumberContainer.classList.add('rating-number-container');

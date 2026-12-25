@@ -25,3 +25,8 @@
 .album-detail-header-ratings {
   flex: 0 1 auto;
 }
+
+.album-detail-cooldown-explanation {
+  cursor: pointer;
+  background: var(--item-cooldown-background);
+}

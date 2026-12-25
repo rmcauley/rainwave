@@ -1,3 +1,4 @@
+import { formatRating } from '../../../helpers/formatRating';
 import { getStationName } from '../../../helpers/getStationName';
 import { stations } from '../../../helpers/stations';
 import { $l } from '../../../language';
@@ -19,16 +20,18 @@ function albumDetail(album: components['schemas']['album']): {
 } {
   const hasCooldown = !album.cool && album.songs.some((s) => s.cool);
 
+  const formattedRating = album.rating ? formatRating(album.rating) : undefined;
+
   let ratingPercentileMessage;
-  if (album.rating_rank_percentile >= 50) {
+  if (formattedRating && album.rating_rank_percentile >= 50) {
     ratingPercentileMessage = $l('rating_percentile_top', {
-      rating: album.rating,
+      rating: formattedRating,
       percentile: album.rating_rank_percentile,
       percentile_top: 100 - album.rating_rank_percentile,
     });
-  } else {
+  } else if (formattedRating) {
     ratingPercentileMessage = $l('rating_percentile_bottom', {
-      rating: album.rating,
+      rating: formattedRating,
       percentile: album.rating_rank_percentile,
     });
   }
@@ -39,6 +42,7 @@ function albumDetail(album: components['schemas']['album']): {
     isAllOnCooldown: album.cool,
     ratingPercentileMessage,
     user: api.user,
+    formattedRating,
   });
 
   if (template.ratingGraph) {
@@ -128,6 +132,7 @@ function albumDetail(album: components['schemas']['album']): {
     rating_complete: false,
     rating_user: null,
   });
+  globalRating.showGlobalRating = true;
   globalRating.hideUserRating = true;
   globalRating.classList.add('rating--show-number');
   template.globalRating.appendChild(globalRating);

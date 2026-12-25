@@ -1,7 +1,7 @@
 .fave {
   display: block;
-  padding: var(--clickable-padding);
-  margin: calc(-1 * var(--clickable-padding));
+  padding: var(--padding-clickable);
+  margin: calc(-1 * var(--padding-clickable));
   width: var(--fave-width);
   height: var(--fave-width);
 

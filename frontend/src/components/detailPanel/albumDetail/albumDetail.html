@@ -4,25 +4,25 @@
 
     <div class="album-detail-header-info">
       <if condition="isAllOnCooldown">
-        <div class="album-all-cooldown" bind="albumCooldownExplanationLink">
+        <div class="album-detail-cooldown-explanation" bind="albumCooldownExplanationLink">
           <span>{{ $l("album_all_cooldown") }}</span>
           <sup>?</sup>
         </div>
       </if>
       <else>
         <if condition="hasCooldown">
-          <div class="album-has-cooldown" bind="albumCooldownExplanationLink">
+          <div class="album-detail-cooldown-explanation" bind="albumCooldownExplanationLink">
             <span>{{ $l("album_has_cooldown") }}</span>
             <sup>?</sup>
           </div>
         </if>
       </else>
 
-      <if condition="album.rating_count">
+      <if condition="ratingPercentileMessage && context.formattedRating">
         <div class="album-detail-rating-graph-label">
           <span>{{ $l("album_rating_detail") }}</span>
           <span>
-            {{ $l("rating_detail_numbers", { "rating": context.album.rating, "count":
+            {{ $l("rating_detail_numbers", { "rating": context.formattedRating, "count":
             context.album.rating_count, "percentile": context.album.rating_rank_percentile,
             "percentile_message": context.ratingPercentileMessage }) }}
           </span>

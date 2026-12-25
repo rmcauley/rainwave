@@ -13,20 +13,13 @@
   width: 100%;
   table-layout: fixed;
   border-collapse: collapse;
-
-  td {
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    overflow: hidden;
-    vertical-align: middle;
-    padding: 0 var(--padding-standard);
-  }
 }
 
 .detail-table-row {
-  height: calc(var(--row-height) - 1px); /* -1px to accommodate border-bottom */
   border-bottom: solid 1px transparent;
   transition-property: background-color, border-bottom-color, color;
+  align-items: center;
+  padding: 0 var(--padding-standard);
 
   /* 4. normal hover */
   &:where(:hover) {
@@ -49,9 +42,5 @@
   &.detail-table-row--fave:where(:hover) {
     background-color: var(--item-fave-hover-background);
     border-bottom-color: var(--item-fave-hover-border);
-  }
-
-  &.detail-table-row--requestable {
-    cursor: pointer;
   }
 }
