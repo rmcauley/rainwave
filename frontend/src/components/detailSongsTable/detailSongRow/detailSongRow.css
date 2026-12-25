@@ -38,11 +38,10 @@
 
 .detail-songs-table-row {
   height: calc(var(--row-height) - 1px); /* -1px to accommodate border-bottom */
-  cursor: pointer;
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
-  padding: 0 calc(var(--padding-standard) - var(--padding-clickable));
+  padding: 0 var(--padding-standard);
   align-items: center;
 
   & > * {
@@ -52,7 +51,7 @@
   }
 }
 
-.detail-songs-table-row-detail-icon {
+.detail-songs-table-row-detail-link {
   grid-column: 1;
 }
 
@@ -98,11 +97,12 @@
 }
 
 .detail-songs-table-row-icon-cell {
+  overflow: visible;
   padding: 0 var(--padding-clickable);
 }
 
 /* Divs that contain the SVG icons */
-.detail-songs-table-row-detail-icon-icon,
+.detail-songs-table-row-detail-link,
 .detail-songs-table-row-url-link {
   color: var(--text-dark35);
 
@@ -122,6 +122,12 @@
   &:hover {
     color: var(--link-hover);
   }
+
+  &.detail-songs-table-row-detail-link--loaded {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+  }
 }
 
 @keyframes detail-icon-loading-bounce {
@@ -130,20 +136,17 @@
     transform: translateY(0);
   }
 
-  30% {
+  20% {
     color: var(--text);
     transform: translateY(6px);
   }
 
-  60% {
+  40% {
     color: var(--text-dark35);
     transform: translateY(0);
   }
 }
 
-.detail-songs-table-row-detail-icon-icon {
-  &.detail-songs-table-row-detail-icon-icon--loading {
-    animation: 600ms ease-in-out forwards detail-icon-loading-bounce;
-    animation-iteration-count: infinite;
-  }
+.detail-songs-table-row-detail-link-icon--loading {
+  animation: detail-icon-loading-bounce 600ms ease-in-out infinite;
 }

@@ -42,13 +42,19 @@ class DetailPanel extends Panel {
     api.addEventListener('fave_all_songs_result', (payload) => {
       updateFaveElementsAllSongs(payload, this.el);
     });
-    api.addEventListener('sdk_schedule_synced', () => {
-      if (this.isOpen() && this.currentlyOpenRoute && this.currentlyOpenId) {
-        void this.loadRoutePayload(this.currentlyOpenRoute, this.currentlyOpenId);
-      } else {
+
+    api.addEventListener('album_diff', (payload) => {
+      if (!this.isOpen() || !this.currentlyOpenRoute || !this.currentlyOpenId) {
         this.el.replaceChildren();
         this.currentlyOpenId = undefined;
         this.currentlyOpenRoute = undefined;
+        return;
+      }
+
+      // TODO: This works for the album route, but not for artist or group
+      const isPanelAffectedByDiff = payload.find((album) => album.id === this.currentlyOpenId);
+      if (isPanelAffectedByDiff) {
+        void this.loadRoutePayload(this.currentlyOpenRoute, this.currentlyOpenId);
       }
     });
 

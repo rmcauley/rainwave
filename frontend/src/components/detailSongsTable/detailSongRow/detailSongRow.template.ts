@@ -9,10 +9,10 @@ function detailSongRowTemplate(context: detailSongRowContext) {
   v2.className = 'detail-songs-table-row';
   v1.appendChild(v2);
   const v3 = document.createElement('div');
-  v3.className = 'detail-songs-table-row-icon-cell detail-songs-table-row-detail-icon';
+  v3.className = 'detail-songs-table-row-icon-cell detail-songs-table-row-detail-link';
   v2.appendChild(v3);
   const v4 = document.createElement('div');
-  v4.className = 'detail-songs-table-row-detail-icon-icon';
+  v4.className = 'detail-songs-table-row-detail-link-icon';
   v3.appendChild(v4);
   const v5 = _svg('rw-info');
   v4.appendChild(v5);
@@ -58,7 +58,8 @@ function detailSongRowTemplate(context: detailSongRowContext) {
   return {
     $root: v1,
     row: v2,
-    detailIcon: v3,
+    detailLink: v3,
+    detailLinkIcon: v4,
     fave: v6,
     title: v7,
     cooldown: v10,

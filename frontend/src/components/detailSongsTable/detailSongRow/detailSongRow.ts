@@ -10,9 +10,14 @@ import type { detailSongRowContext } from './detailSongRow.context';
 import { detailSongRowTemplate } from './detailSongRow.template';
 import { songDetail } from './songDetail/songDetail';
 
+const DETAIL_LINK_CLASS = 'detail-songs-table-row-detail-link';
+const DETAIL_LINK_ICON_LOADING_CLASS = `${DETAIL_LINK_CLASS}-icon--loading`;
+
 function detailSongRow(
   song: detailSongRowContext['song'],
 ): ReturnType<typeof detailSongRowTemplate> {
+  let detailLoaded = false;
+
   const template = detailSongRowTemplate({
     song,
     power: preferences.store.powerUserMode,
@@ -48,12 +53,25 @@ function detailSongRow(
     });
   }
 
-  template.detailIcon.addEventListener('click', () => {
-    if (template.detailIcon.classList.contains('detail-table-row-detail-icon--loading')) {
+  template.detailLink.addEventListener('click', () => {
+    if (
+      detailLoaded ||
+      template.detailLinkIcon.classList.contains(DETAIL_LINK_ICON_LOADING_CLASS)
+    ) {
       return;
     }
 
-    template.detailIcon.classList.add('detail-table-row-detail-icon--loading');
+    // When the animation loops, we stop the animation.
+    // This lets the animation always show once in full before stopping,
+    // but looping infinitely if the load takes a long time.
+    template.detailLinkIcon.addEventListener('animationiteration', () => {
+      if (detailLoaded) {
+        template.detailLinkIcon.classList.remove(DETAIL_LINK_ICON_LOADING_CLASS);
+        template.detailLink.classList.add(`${DETAIL_LINK_CLASS}--loaded`);
+      }
+    });
+
+    template.detailLinkIcon.classList.add(DETAIL_LINK_ICON_LOADING_CLASS);
     api
       .fetch('song', { id: song.id })
       .then((detailPayload) => {
@@ -61,10 +79,12 @@ function detailSongRow(
         template.$root.appendChild(detailRow);
       })
       .catch((err: unknown) => {
-        showErrorTooltip(err, template.detailIcon);
+        // TODO: maybe show an error card here instead of the tooltip, and maybe allow reloading?
+        showErrorTooltip(err, template.detailLink);
       })
       .finally(() => {
-        template.detailIcon.classList.remove('detail-table-row-detail-icon--loading');
+        // Not allowing to reload on error is an intentional choice here for now, pending the TODO above
+        detailLoaded = true;
       });
   });
 

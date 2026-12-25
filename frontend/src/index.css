@@ -16,7 +16,7 @@ body {
   scrollbar-color: #555 #000;
   transition-duration: var(--transition-duration);
   transition-timing-function: var(--transition-timing-function);
-  transition-property: transform, opacity;
+  transition-property: transform, opacity, visibility;
 }
 
 a,
