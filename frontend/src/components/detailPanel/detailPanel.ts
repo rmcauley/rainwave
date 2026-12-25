@@ -60,7 +60,7 @@ class DetailPanel extends Panel {
       // TODO: This works for the album route, but not for artist or group
       const isPanelAffectedByDiff = payload.find((album) => album.id === this.currentlyOpenId);
       if (isPanelAffectedByDiff) {
-        void this.loadRoutePayload(this.currentlyOpenRoute, this.currentlyOpenId);
+        // TODO: refresh the contents, requires major rewrite of how the contents work
       }
     });
 
@@ -73,26 +73,8 @@ class DetailPanel extends Panel {
     });
   }
 
-  private hasInFlightPromise = (route: DetailRoute, id: number): boolean => {
-    return this.inFlightPromises[route].has(id);
-  };
-
-  private shouldOpenRoute = (route: DetailRoute, id: number): boolean => {
-    if (this.currentlyOpenRoute === route && this.currentlyOpenId === id) {
-      return false;
-    }
-    if (this.hasInFlightPromise(route, id)) {
-      return false;
-    }
-    return true;
-  };
-
   changeRoute = async (route: DetailRoute, id: number): Promise<void> => {
     this.open();
-
-    if (!this.shouldOpenRoute(route, id)) {
-      return;
-    }
 
     // This stores the loading promise first
     const loadingPromise = this.loadRoutePayload(route, id);
@@ -105,28 +87,44 @@ class DetailPanel extends Panel {
     return loadingPromise;
   };
 
+  private setBusy = (busy: boolean): void => {
+    this.el.querySelector('.loading-effect')?.remove();
+    if (busy) {
+      const header = this.getHeader() || this.setHeader('');
+      header.appendChild(LoadingEffect.create());
+    }
+    this.setLoading(busy);
+  };
+
+  private matchesCurrentRoute = (route: DetailRoute, id: number): boolean => {
+    if (router.currentRoute !== route) {
+      return false;
+    }
+    if (!router.currentId) {
+      return true;
+    }
+    return router.currentId === id;
+  };
+
   // oxlint-disable-next-line typescript/no-unnecessary-type-parameters
   private loadRoutePayload = async <T extends DetailRoute>(route: T, id: number): Promise<void> => {
     const inflight = this.inFlightPromises[route].get(id);
     if (inflight) {
+      this.setBusy(true);
       return inflight;
     }
 
-    const existingLoadingEffect = this.el.querySelector('.loading-effect');
-    if (existingLoadingEffect) {
-      existingLoadingEffect.remove();
+    if (this.currentlyOpenRoute === route && this.currentlyOpenId === id) {
+      this.setBusy(false);
+      return;
     }
 
-    const loadingEffect = LoadingEffect.create();
-    const loadingDest = this.getHeader() || this.setHeader('');
-    loadingDest.appendChild(loadingEffect);
-
-    this.setLoading(true);
+    this.setBusy(true);
 
     const loadingPromise = api
       .fetch(route, { id } as RainwaveParams<T>)
       .then((payload: RainwaveResponse<T>): void => {
-        if (router.currentRoute !== route || router.currentId !== id) {
+        if (!this.matchesCurrentRoute(route, id)) {
           return;
         }
         this.currentlyOpenRoute = route;
@@ -134,17 +132,16 @@ class DetailPanel extends Panel {
         const { header, body } = detailRenderers[route](payload);
         this.setHeader(header);
         this.replaceBody(body);
-        this.setLoading(false);
+        this.setBusy(false);
       })
       .catch((e: unknown) => {
-        if (router.currentRoute !== route || router.currentId !== id) {
+        if (!this.matchesCurrentRoute(route, id)) {
           return;
         }
         this.onError(e);
-        this.setLoading(false);
+        this.setBusy(false);
       })
       .finally(() => {
-        loadingEffect.remove();
         this.inFlightPromises[route].delete(id);
       });
 
@@ -155,10 +152,6 @@ class DetailPanel extends Panel {
 
   private onRouteChange = ([route, id]: [DetailRoute, number]): void => {
     this.open();
-
-    if (!this.shouldOpenRoute(route, id)) {
-      return;
-    }
 
     void this.loadRoutePayload(route, id);
   };

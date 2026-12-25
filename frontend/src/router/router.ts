@@ -56,6 +56,8 @@ class RouterClass extends RainwaveEventListener<RouterApi> {
     if (route === this.currentRoute && id === this.currentId) {
       return;
     }
+    this.currentRoute = route;
+    this.currentId = id;
     this.emit('change', [route, id]);
   };
 }

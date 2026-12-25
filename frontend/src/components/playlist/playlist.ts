@@ -63,12 +63,10 @@ class Playlist extends Panel {
   private groupList: GroupList;
   private requestLineList: RequestLineList;
   private headerTemplate: ReturnType<typeof playlistHeaderTemplate>;
-  private detailPanel: DetailPanel;
 
   constructor(detailPanel: DetailPanel) {
     super();
 
-    this.detailPanel = detailPanel;
     this.headerTemplate = playlistHeaderTemplate();
     this.setHeader(this.headerTemplate.$root, 'playlist-header-container');
 
@@ -108,10 +106,6 @@ class Playlist extends Panel {
   private onRoute: RouterOnChangeListener = ([newRoute, itemId]) => {
     if (!newRoute) {
       this.close();
-      return;
-    }
-
-    if (!itemId) {
       return;
     }
 
