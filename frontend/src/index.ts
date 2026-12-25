@@ -1,7 +1,7 @@
-import { DetailPanel } from './components/detailPanel/detailPanel';
+import { detailPanelSingleton } from './components/detailPanel/detailPanel';
 import { initMenu } from './components/menu/menu';
 import { showModal } from './components/modal/modal';
-import { Playlist } from './components/playlist/playlist';
+import { playlistPanelSingleton } from './components/playlistPanel/playlist';
 import { initRatingPreferences } from './components/ratings/ratingPreferences';
 import { onErrorHandler } from './helpers/errorHandler';
 import { syncClock } from './helpers/serverTime';
@@ -42,12 +42,9 @@ function rainwaveInit(): void {
   initMenu();
   initRatingPreferences();
 
-  const detailPanel = new DetailPanel();
-  const playlistPanel = new Playlist(detailPanel);
-
   const main = document.getElementById('main')!;
-  main.appendChild(playlistPanel.el);
-  main.appendChild(detailPanel.el);
+  main.appendChild(playlistPanelSingleton.el);
+  main.appendChild(detailPanelSingleton.el);
 
   api.addEventListener('wserror', function (payload) {
     if (payload.tl_key === 'auth_failed') {

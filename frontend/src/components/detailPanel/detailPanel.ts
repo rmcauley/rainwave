@@ -174,4 +174,6 @@ class DetailPanel extends Panel {
   };
 }
 
-export { DetailPanel };
+const detailPanelSingleton = new DetailPanel();
+
+export { detailPanelSingleton, DetailPanel };

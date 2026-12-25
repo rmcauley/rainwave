@@ -1,19 +1,32 @@
 import { $l } from '../../language';
 import { api } from '../../rainwaveApi/api';
-import type { paths } from '../../rainwaveApi/rainwave-openapi';
+import type { components, paths } from '../../rainwaveApi/rainwave-openapi';
 import { router } from '../../router/router';
 import { detailAlbumsTable } from '../detailAlbumsTable/detailAlbumsTable';
 import { detailArtistsTable } from '../detailArtistsTable/detailArtistsTable';
+import type { DetailSongRow } from '../detailPanel/detailPanel.context';
+import { updateDetailSongRows } from '../detailSongsTable/detailSongRow/updateDetailSongRows';
 import { detailSongsTable } from '../detailSongsTable/detailSongsTable';
 import { getErrorText } from '../errorTooltip/errorTooltip';
 import { Panel } from '../panel/panel';
 import { searchPanelTemplate } from './searchPanel.template';
 
 class SearchPanel extends Panel {
-  template: ReturnType<typeof searchPanelTemplate>;
+  private template: ReturnType<typeof searchPanelTemplate>;
+
+  // Used to refresh rendered song data on song change, so that if the user has
+  // an album open that just went on or came off cooldown, it gets updated
+  // without needing a reload from the server.
+  private detailSongRows: DetailSongRow[];
+  private schedHistory: components['schemas']['sched_history'];
+  private albumsDiff: components['schemas']['album_diff'];
 
   constructor() {
     super();
+
+    this.detailSongRows = [];
+    this.schedHistory = [];
+    this.albumsDiff = [];
 
     this.template = searchPanelTemplate();
     this.el.appendChild(this.template.$root);
@@ -22,6 +35,18 @@ class SearchPanel extends Panel {
     this.template.searchInput.addEventListener('keypress', this.onInputKeypress);
     this.template.searchInput.addEventListener('input', this.onInputChange);
     this.template.clearIcon.addEventListener('click', this.onCancelClick);
+
+    api.addEventListener('sched_history', (payload) => {
+      this.schedHistory = payload;
+    });
+    api.addEventListener('album_diff', (payload) => {
+      this.albumsDiff = payload;
+    });
+    api.addEventListener('sdk_schedule_synced', () => {
+      if (this.isOpen()) {
+        updateDetailSongRows(this.albumsDiff, this.schedHistory, this.detailSongRows);
+      }
+    });
 
     router.addEventListener('change', ([newKey]) => {
       if (newKey === 'search') {
@@ -110,7 +135,13 @@ class SearchPanel extends Panel {
     }
 
     if (payload.songs.length > 0) {
-      this.template.searchResults.appendChild(detailSongsTable(payload.songs, $l('Songs'), query));
+      const { el: detailTable, detailSongRows } = detailSongsTable(
+        payload.songs,
+        $l('Songs'),
+        query,
+      );
+      this.template.searchResults.appendChild(detailTable);
+      this.detailSongRows = detailSongRows;
     }
 
     if (

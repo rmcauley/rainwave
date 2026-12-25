@@ -6,6 +6,7 @@ import type { components } from '../../../rainwaveApi/rainwave-openapi';
 import { showErrorTooltip } from '../../errorTooltip/errorTooltip';
 import { SongFave } from '../../fave/songFave/songFave';
 import { SongRating } from '../../ratings/songRating/songRating';
+import { requestsPanelSingleton } from '../../requestsPanel/requestsPanel';
 import type { detailSongRowContext } from './detailSongRow.context';
 import { detailSongRowTemplate } from './detailSongRow.template';
 import { songDetail } from './songDetail/songDetail';
@@ -46,9 +47,7 @@ function detailSongRow(
   if (song.requestable) {
     template.title.classList.add('detail-songs-table-row-title--requestable');
     template.title.addEventListener('click', (): void => {
-      api.fetch('request', { song_id: song.id }).catch((err: unknown) => {
-        showErrorTooltip(err, template.title);
-      });
+      void requestsPanelSingleton.issueRequest(song.id);
     });
   }
 

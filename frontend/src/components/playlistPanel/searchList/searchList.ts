@@ -3,7 +3,6 @@ import { isCurrentlyPowerUserMode } from '../../../helpers/viewportSizeAndLayout
 import { makeSearchableString } from '../../../language/get-searchable-name.js';
 import { $l } from '../../../language/index.js';
 import { THEME_TRANSITION_DURATION } from '../../../theme.js';
-import type { DetailPanel } from '../../detailPanel/detailPanel.js';
 import { errorCard } from '../../errorCard/errorCard.js';
 import { LoadingEffect } from '../../loadingEffect/loadingEffect.js';
 import { searchListTemplate } from './searchList.template.js';
@@ -48,7 +47,6 @@ abstract class SearchList<T extends SearchListItem> {
   private loadingLastFrameTime = 0;
   private loadingLastProgressTime = 0;
 
-  protected detailPanel: DetailPanel;
   protected itemById: Map<number, T> = new Map();
   protected itemHeight = 0;
   protected items: Array<T> = [];
@@ -61,8 +59,7 @@ abstract class SearchList<T extends SearchListItem> {
   public template: ReturnType<typeof searchListTemplate>;
   public visibleItems: Array<T> = [];
 
-  constructor(detailPanel: DetailPanel) {
-    this.detailPanel = detailPanel;
+  constructor() {
     this.template = searchListTemplate();
     this.element = this.template.$root;
 

@@ -2,6 +2,7 @@ import { getViewportHeight } from '../../helpers/viewportSizeAndLayout';
 import { $l } from '../../language';
 import { api } from '../../rainwaveApi/api';
 import type { components } from '../../rainwaveApi/rainwave-openapi';
+import type { RainwaveResponse } from '../../rainwaveApi/types';
 import { setAlbumArt } from '../albumArt/albumArt';
 import { showErrorTooltip } from '../errorTooltip/errorTooltip';
 import { menuRequestsLabel } from '../menu/menu';
@@ -351,6 +352,12 @@ class RequestsPanel extends Panel {
       menuRequestsLabel.textContent = $l('Requests');
     }
   };
+
+  issueRequest = async (songId: number): Promise<RainwaveResponse<'request'>> => {
+    return api.fetch('request', { song_id: songId });
+  };
 }
 
-export { RequestsPanel };
+const requestsPanelSingleton = new RequestsPanel();
+
+export { RequestsPanel, requestsPanelSingleton };

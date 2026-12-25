@@ -3,7 +3,6 @@ import { preferences } from '../../preferences/preferences';
 import { navigateTo } from '../../router/navigateTo';
 import type { RouterOnChangeListener } from '../../router/router';
 import { router, type Routes } from '../../router/router';
-import type { DetailPanel } from '../detailPanel/detailPanel';
 import { Panel } from '../panel/panel';
 import { AlbumList } from './lists/albumList/albumList';
 import { ArtistList } from './lists/artistList';
@@ -56,7 +55,7 @@ const navKeys: Set<KeyboardEvent['key']> = new Set([
 const fKeys = /^F\d+$/;
 const searchChars = /^[\d\w\-.&':+~,]$/;
 
-class Playlist extends Panel {
+class PlaylistPanel extends Panel {
   private currentRoute: keyof typeof routeToList | undefined;
   private albumList: AlbumList;
   private artistList: ArtistList;
@@ -64,16 +63,16 @@ class Playlist extends Panel {
   private requestLineList: RequestLineList;
   private headerTemplate: ReturnType<typeof playlistHeaderTemplate>;
 
-  constructor(detailPanel: DetailPanel) {
+  constructor() {
     super();
 
     this.headerTemplate = playlistHeaderTemplate();
     this.setHeader(this.headerTemplate.$root, 'playlist-header-container');
 
-    this.albumList = new AlbumList(detailPanel);
-    this.artistList = new ArtistList(detailPanel);
-    this.groupList = new GroupList(detailPanel);
-    this.requestLineList = new RequestLineList(detailPanel);
+    this.albumList = new AlbumList();
+    this.artistList = new ArtistList();
+    this.groupList = new GroupList();
+    this.requestLineList = new RequestLineList();
 
     router.addEventListener('change', this.onRoute);
 
@@ -261,4 +260,6 @@ class Playlist extends Panel {
   };
 }
 
-export { Playlist };
+const playlistPanelSingleton = new PlaylistPanel();
+
+export { PlaylistPanel, playlistPanelSingleton };
