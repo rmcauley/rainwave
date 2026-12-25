@@ -326,7 +326,7 @@ def test_playlist_models_real_stack_behavior() -> None:
                         )
                     ),
                 )
-                existing_song_id = existing_song_file.existing_song_row["song_id"]
+                existing_song_id = existing_row["song_id"]
 
                 new_song_file = SongFile(
                     "/tmp/does-not-exist.mp3", None, existing_song_file.tags
@@ -847,14 +847,11 @@ def test_song_file_matches_moved_or_restored_song(tmp_path: Path) -> None:
                 )
                 == 1
             )
-            assert (
-                await cursor.fetch_var(
-                    "SELECT song_filename FROM r4_songs WHERE song_id = %s",
-                    (song_id,),
-                    var_type=str,
-                )
-                == str(moved)
-            )
+            assert await cursor.fetch_var(
+                "SELECT song_filename FROM r4_songs WHERE song_id = %s",
+                (song_id,),
+                var_type=str,
+            ) == str(moved)
 
             # Different title: no match.
             different = tmp_path / "different.mp3"
