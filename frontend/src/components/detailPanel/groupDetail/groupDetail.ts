@@ -2,21 +2,22 @@ import { getDetailTableDataFromSongsAcrossStations } from '../../../helpers/getD
 import { getStationName } from '../../../helpers/getStationName';
 import { $l } from '../../../language';
 import { api } from '../../../rainwaveApi/api';
-import type { components } from '../../../rainwaveApi/rainwave-openapi';
 import { detailSongsTable } from '../../detailSongsTable/detailSongsTable';
+import type { DetailRenderer, DetailSongRow } from '../detailPanel.context';
 
-function groupDetail(group: components['schemas']['group']): {
-  header: string;
-  body: HTMLDivElement;
-} {
+const groupDetail: DetailRenderer<'group'> = (payload) => {
+  const group = payload.group;
   const element = document.createElement('div');
 
   const tablesData = getDetailTableDataFromSongsAcrossStations(group.all_songs_for_sid, false);
 
+  const detailSongRows: DetailSongRow[] = [];
+
   if (tablesData.length > 0) {
     tablesData.forEach((tableData) => {
       const table = detailSongsTable(tableData.songs, tableData.header);
-      element.appendChild(table);
+      detailSongRows.push(...table.detailSongRows);
+      element.appendChild(table.el);
     });
   } else {
     const msg = document.createElement('div');
@@ -25,7 +26,7 @@ function groupDetail(group: components['schemas']['group']): {
     element.appendChild(msg);
   }
 
-  return { header: group.name, body: element };
-}
+  return { header: group.name, body: element, detailSongRows };
+};
 
 export { groupDetail };

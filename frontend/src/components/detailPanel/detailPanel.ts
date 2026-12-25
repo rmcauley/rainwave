@@ -1,30 +1,26 @@
 import { $l } from '../../language';
 import { api } from '../../rainwaveApi/api';
+import type { components } from '../../rainwaveApi/rainwave-openapi';
 import type { RainwaveParams, RainwaveResponse } from '../../rainwaveApi/types';
 import { navigateTo } from '../../router/navigateTo';
+import type { RouterOnChangeListener } from '../../router/router';
 import { router } from '../../router/router';
-import { setDetailTableRowsOnCooldown } from '../detailSongsTable/detailSongRow/updateDetailTableRow';
+import { updateDetailSongRows } from '../detailSongsTable/detailSongRow/updateDetailSongRows';
 import { errorCard } from '../errorCard/errorCard';
 import { updateFaveElements, updateFaveElementsAllSongs } from '../fave/updateFaveElements';
 import { LoadingEffect } from '../loadingEffect/loadingEffect';
 import { Panel } from '../panel/panel';
 import { albumDetail } from './albumDetail/albumDetail';
 import { artistDetail } from './artistDetail/artistDetail';
+import type { DetailRenderers, DetailRoute, DetailSongRow } from './detailPanel.context';
 import { groupDetail } from './groupDetail/groupDetail';
 import { listenerDetail } from './listenerDetail/listenerDetail';
 
-type DetailRoute = 'album' | 'artist' | 'group' | 'listener';
-
-const detailRenderers: {
-  [K in DetailRoute]: (payload: RainwaveResponse<K>) => {
-    header: string;
-    body: HTMLElement | DocumentFragment;
-  };
-} = {
-  album: (payload) => albumDetail(payload.album),
-  artist: (payload) => artistDetail(payload.artist),
-  group: (payload) => groupDetail(payload.group),
-  listener: (payload) => listenerDetail(payload.listener),
+const detailRenderers: DetailRenderers = {
+  album: (payload) => albumDetail(payload),
+  artist: (payload) => artistDetail(payload),
+  group: (payload) => groupDetail(payload),
+  listener: (payload) => listenerDetail(payload),
 };
 
 class DetailPanel extends Panel {
@@ -37,8 +33,19 @@ class DetailPanel extends Panel {
     listener: new Map(),
   };
 
+  // Used to refresh rendered song data on song change, so that if the user has
+  // an album open that just went on or came off cooldown, it gets updated
+  // without needing a reload from the server.
+  private detailSongRows: DetailSongRow[];
+  private schedHistory: components['schemas']['sched_history'];
+  private albumsDiff: components['schemas']['album_diff'];
+
   constructor() {
     super();
+
+    this.detailSongRows = [];
+    this.schedHistory = [];
+    this.albumsDiff = [];
 
     api.addEventListener('fave_album_result', (payload) => {
       updateFaveElements('album-fave', payload, this.el);
@@ -49,48 +56,27 @@ class DetailPanel extends Panel {
     api.addEventListener('fave_all_songs_result', (payload) => {
       updateFaveElementsAllSongs(payload, this.el);
     });
-
+    api.addEventListener('sched_history', (payload) => {
+      this.schedHistory = payload;
+    });
     api.addEventListener('album_diff', (payload) => {
-      if (!this.isOpen() || !this.currentlyOpenRoute || !this.currentlyOpenId) {
-        this.el.replaceChildren();
-        this.currentlyOpenId = undefined;
-        this.currentlyOpenRoute = undefined;
-        return;
-      }
-
-      // This solution is not perfect:
-      // - It does not set the cooldown text on a song (as the album's cooldown may not be correct for a song's cooldown period)
-      // - It does not un-set cooldowns, as an album coming off cooldown does not mean a song comes off cooldown
-      // - It does not make the "this album is on cooldown" message appear for an album detail page
-      //
-      // However:
-      // - An album going on cooldown does mean a cooldown does take effect though, so all songs for an album will be on cooldown
-      //
-      // The trade-off for this inaccuracy is that we do not need to do a refresh of the panel.
-      // A large source of traffic are people who have detail panels open, and every song switch it causes
-      // a rush of traffic to the server as all the panels refresh at exactly the same time.
-      // A further side-effect is that detail panel bodies are rendered as static content, not reactive,
-      // and would re-render fully, cancelling e.g. open song detail rows, ratings in progress, etc.
-      // Without that level of refactor and reactive re-rendering on new data, or a "song_diff" from the server,
-      // this will have to do in the meantime.
-      //
-      // TODO: song_diff?
-
-      payload.forEach((albumDiff) => {
-        if (albumDiff.cool) {
-          setDetailTableRowsOnCooldown(this.el, albumDiff.id);
-        }
-      });
+      this.albumsDiff = payload;
     });
+    api.addEventListener('sdk_schedule_synced', this.onScheduleSync);
 
-    router.addEventListener('change', ([route, itemId]) => {
-      if (route && route in detailRenderers && itemId) {
-        this.onRouteChange([route as DetailRoute, itemId]);
-      } else {
-        this.close();
-      }
-    });
+    router.addEventListener('change', this.onRouteChange);
   }
+
+  onScheduleSync = (): void => {
+    if (!this.isOpen() || !this.currentlyOpenRoute || !this.currentlyOpenId) {
+      this.el.replaceChildren();
+      this.currentlyOpenId = undefined;
+      this.currentlyOpenRoute = undefined;
+      return;
+    } else {
+      updateDetailSongRows(this.albumsDiff, this.schedHistory, this.detailSongRows);
+    }
+  };
 
   changeRoute = async (route: DetailRoute, id: number): Promise<void> => {
     this.open();
@@ -148,10 +134,11 @@ class DetailPanel extends Panel {
         }
         this.currentlyOpenRoute = route;
         this.currentlyOpenId = id;
-        const { header, body } = detailRenderers[route](payload);
+        const { header, body, detailSongRows } = detailRenderers[route](payload);
         this.setHeader(header);
         this.replaceBody(body);
         this.setBusy(false);
+        this.detailSongRows = detailSongRows;
       })
       .catch((e: unknown) => {
         if (!this.matchesCurrentRoute(route, id)) {
@@ -169,10 +156,14 @@ class DetailPanel extends Panel {
     return loadingPromise;
   };
 
-  private onRouteChange = ([route, id]: [DetailRoute, number]): void => {
-    this.open();
+  private onRouteChange: RouterOnChangeListener = ([route, id]): void => {
+    if (route && route in detailRenderers && id) {
+      this.open();
 
-    void this.loadRoutePayload(route, id);
+      void this.loadRoutePayload(route as DetailRoute, id);
+    } else {
+      this.close();
+    }
   };
 
   onError = (apiError: unknown): void => {

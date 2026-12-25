@@ -302,6 +302,7 @@ class SongOnStation:
             "albums": [result_album],
             "artists": [],
             "cool": self.data["song_cool"],
+            "cool_end": self.data["song_cool_end"],
             "elec_blocked": self.data["song_elec_blocked"],
             "elec_blocked_by": cast(
                 rainwave_typeddicts.ElecBlockedBy, self.data["song_elec_blocked_by"]

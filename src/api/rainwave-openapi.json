@@ -3936,6 +3936,16 @@
               "cool": {
                 "type": "boolean"
               },
+              "cool_end": {
+                "oneOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "elec_blocked": {
                 "type": "boolean"
               },
@@ -4010,6 +4020,7 @@
               "albums",
               "artists",
               "cool",
+              "cool_end",
               "elec_blocked_by",
               "elec_blocked",
               "elec_request_user_id",

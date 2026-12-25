@@ -1477,6 +1477,7 @@ export interface components {
       albums: [components['schemas']['_timeline_song_album']];
       artists: components['schemas']['_artist_with_order'][];
       cool: boolean;
+      cool_end: number | null;
       elec_blocked: boolean;
       elec_blocked_by: components['schemas']['_elec_blocked_by'];
       elec_request_user_id: number | null;

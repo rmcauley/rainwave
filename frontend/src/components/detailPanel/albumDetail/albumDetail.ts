@@ -3,7 +3,6 @@ import { getStationName } from '../../../helpers/getStationName';
 import { stations } from '../../../helpers/stations';
 import { $l } from '../../../language';
 import { api } from '../../../rainwaveApi/api';
-import type { components } from '../../../rainwaveApi/rainwave-openapi';
 import { setAlbumArt } from '../../albumArt/albumArt';
 import type {
   AlbumSongWithAlbumId,
@@ -13,14 +12,13 @@ import { detailSongsTable } from '../../detailSongsTable/detailSongsTable';
 import { ratingChart } from '../../horizontalStackChart/ratingChart';
 import { showModal } from '../../modal/modal';
 import { AlbumRating } from '../../ratings/albumRating/albumRating';
+import type { DetailRenderer, DetailSongRow } from '../detailPanel.context';
 import { albumDetailTemplate } from './albumDetail.template';
 
 import './albumDetail.css';
 
-function albumDetail(album: components['schemas']['album']): {
-  header: string;
-  body: ReturnType<typeof albumDetailTemplate>['$root'];
-} {
+const albumDetail: DetailRenderer<'album'> = (payload) => {
+  const album = payload.album;
   const songs: AlbumSongWithAlbumId[] = album.songs.map((song) =>
     Object.assign(song, { album_id: album.id }),
   );
@@ -104,6 +102,8 @@ function albumDetail(album: components['schemas']['album']): {
     tables[api.sid] = { songs };
   }
 
+  const detailSongRows: DetailSongRow[] = [];
+
   if (Object.keys(tables).length === 0) {
     const msg = document.createElement('div');
     msg.className = 'no-songs-message';
@@ -114,7 +114,8 @@ function albumDetail(album: components['schemas']['album']): {
       const tableData = tables[station.id];
       if (tableData) {
         const table = detailSongsTable(tableData.songs, tableData.header);
-        template.$root.appendChild(table);
+        detailSongRows.push(...table.detailSongRows);
+        template.$root.appendChild(table.el);
       }
     });
   }
@@ -144,7 +145,7 @@ function albumDetail(album: components['schemas']['album']): {
   globalRating.classList.add('rating--show-number');
   template.globalRating.appendChild(globalRating);
 
-  return { header: album.name, body: template.$root };
-}
+  return { header: album.name, body: template.$root, detailSongRows };
+};
 
 export { albumDetail };

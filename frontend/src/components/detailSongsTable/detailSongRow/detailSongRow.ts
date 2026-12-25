@@ -10,6 +10,7 @@ import type { detailSongRowContext } from './detailSongRow.context';
 import { detailSongRowTemplate } from './detailSongRow.template';
 import { songDetail } from './songDetail/songDetail';
 
+const DETAIL_SONG_ROW_COOL_CLASS = 'detail-table-row--cool';
 const DETAIL_LINK_CLASS = 'detail-songs-table-row-detail-link';
 const DETAIL_LINK_ICON_LOADING_CLASS = `${DETAIL_LINK_CLASS}-icon--loading`;
 
@@ -26,17 +27,9 @@ function detailSongRow(
       : [],
   });
 
-  if ('album_id' in song) {
-    template.$root.dataset.albumId = song.album_id.toString();
-  } else {
-    template.$root.dataset.albumId = song.albums[0].id.toString();
-  }
-
-  if (song.cool) {
-    template.$root.classList.add('detail-table-row--cool');
-    if (template.cooldown) {
-      template.cooldown.textContent = formatCooldownBrief(song.cool_end);
-    }
+  if (song.cool && song.cool_end) {
+    template.$root.classList.add(DETAIL_SONG_ROW_COOL_CLASS);
+    template.cooldown.textContent = formatCooldownBrief(song.cool_end);
   }
 
   if (template.length) {
@@ -97,4 +90,4 @@ function detailSongRow(
   return template;
 }
 
-export { detailSongRow };
+export { detailSongRow, DETAIL_SONG_ROW_COOL_CLASS };
