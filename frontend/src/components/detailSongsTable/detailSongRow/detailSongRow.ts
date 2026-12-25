@@ -26,6 +26,12 @@ function detailSongRow(
       : [],
   });
 
+  if ('album_id' in song) {
+    template.$root.dataset.albumId = song.album_id.toString();
+  } else {
+    template.$root.dataset.albumId = song.albums[0].id.toString();
+  }
+
   if (song.cool) {
     template.$root.classList.add('detail-table-row--cool');
     if (template.cooldown) {

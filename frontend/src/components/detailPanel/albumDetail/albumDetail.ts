@@ -5,6 +5,10 @@ import { $l } from '../../../language';
 import { api } from '../../../rainwaveApi/api';
 import type { components } from '../../../rainwaveApi/rainwave-openapi';
 import { setAlbumArt } from '../../albumArt/albumArt';
+import type {
+  AlbumSongWithAlbumId,
+  DetailSong,
+} from '../../detailSongsTable/detailSongRow/detailSongRow.context';
 import { detailSongsTable } from '../../detailSongsTable/detailSongsTable';
 import { ratingChart } from '../../horizontalStackChart/ratingChart';
 import { showModal } from '../../modal/modal';
@@ -17,7 +21,11 @@ function albumDetail(album: components['schemas']['album']): {
   header: string;
   body: ReturnType<typeof albumDetailTemplate>['$root'];
 } {
-  const hasCooldown = !album.cool && album.songs.some((s) => s.cool);
+  const songs: AlbumSongWithAlbumId[] = album.songs.map((song) =>
+    Object.assign(song, { album_id: album.id }),
+  );
+
+  const hasCooldown = !album.cool && songs.some((s) => s.cool);
 
   const formattedRating = album.rating ? formatRating(album.rating) : undefined;
 
@@ -83,12 +91,9 @@ function albumDetail(album: components['schemas']['album']): {
   //   });
   // }
 
-  const tables: Record<
-    string,
-    { header?: string; songs: components['schemas']['album']['songs'] }
-  > = {};
+  const tables: Record<string, { header?: string; songs: DetailSong[] }> = {};
   if (api.sid === 5) {
-    album.songs.forEach((song) => {
+    songs.forEach((song) => {
       tables[song.origin_sid] ??= {
         header: $l('songs_from', { station: getStationName(song.origin_sid) }),
         songs: [],
@@ -96,7 +101,7 @@ function albumDetail(album: components['schemas']['album']): {
       tables[song.origin_sid]?.songs.push(song);
     });
   } else {
-    tables[api.sid] = { songs: album.songs };
+    tables[api.sid] = { songs };
   }
 
   if (Object.keys(tables).length === 0) {

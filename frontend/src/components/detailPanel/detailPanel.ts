@@ -3,6 +3,7 @@ import { api } from '../../rainwaveApi/api';
 import type { RainwaveParams, RainwaveResponse } from '../../rainwaveApi/types';
 import { navigateTo } from '../../router/navigateTo';
 import { router } from '../../router/router';
+import { setDetailTableRowsOnCooldown } from '../detailSongsTable/detailSongRow/updateDetailTableRow';
 import { errorCard } from '../errorCard/errorCard';
 import { updateFaveElements, updateFaveElementsAllSongs } from '../fave/updateFaveElements';
 import { LoadingEffect } from '../loadingEffect/loadingEffect';
@@ -57,11 +58,29 @@ class DetailPanel extends Panel {
         return;
       }
 
-      // TODO: This works for the album route, but not for artist or group
-      const isPanelAffectedByDiff = payload.find((album) => album.id === this.currentlyOpenId);
-      if (isPanelAffectedByDiff) {
-        // TODO: refresh the contents, requires major rewrite of how the contents work
-      }
+      // This solution is not perfect:
+      // - It does not set the cooldown text on a song (as the album's cooldown may not be correct for a song's cooldown period)
+      // - It does not un-set cooldowns, as an album coming off cooldown does not mean a song comes off cooldown
+      // - It does not make the "this album is on cooldown" message appear for an album detail page
+      //
+      // However:
+      // - An album going on cooldown does mean a cooldown does take effect though, so all songs for an album will be on cooldown
+      //
+      // The trade-off for this inaccuracy is that we do not need to do a refresh of the panel.
+      // A large source of traffic are people who have detail panels open, and every song switch it causes
+      // a rush of traffic to the server as all the panels refresh at exactly the same time.
+      // A further side-effect is that detail panel bodies are rendered as static content, not reactive,
+      // and would re-render fully, cancelling e.g. open song detail rows, ratings in progress, etc.
+      // Without that level of refactor and reactive re-rendering on new data, or a "song_diff" from the server,
+      // this will have to do in the meantime.
+      //
+      // TODO: song_diff?
+
+      payload.forEach((albumDiff) => {
+        if (albumDiff.cool) {
+          setDetailTableRowsOnCooldown(this.el, albumDiff.id);
+        }
+      });
     });
 
     router.addEventListener('change', ([route, itemId]) => {
