@@ -1,5 +1,6 @@
 import { formatCooldownBrief } from '../../../helpers/cooldownFormatting';
 import { formatSongLength } from '../../../helpers/formatSongLength';
+import { svgIcon } from '../../../helpers/svg';
 import { preferences } from '../../../preferences/preferences';
 import { api } from '../../../rainwaveApi/api';
 import type { components } from '../../../rainwaveApi/rainwave-openapi';
@@ -52,11 +53,18 @@ function detailSongRow(
       template.title.insertBefore(loadingUnderline, template.title.firstChild);
       requestsPanelSingleton
         .issueRequest(song.id)
+        .then(() => {
+          const icons = document.createDocumentFragment();
+          icons.appendChild(svgIcon('rw-request'));
+          icons.appendChild(svgIcon('rw-checkmark'));
+          loadingUnderline.finishWithResult(icons, 'normal');
+        })
         .catch((err: unknown) => {
           showErrorTooltip(err, template.title);
-        })
-        .finally(() => {
-          loadingUnderline.finish();
+          const icons = document.createDocumentFragment();
+          icons.appendChild(svgIcon('rw-request'));
+          icons.appendChild(svgIcon('rw-error'));
+          loadingUnderline.finishWithResult(icons, 'error');
         });
     });
   }

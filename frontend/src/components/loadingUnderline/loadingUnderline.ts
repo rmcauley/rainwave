@@ -4,23 +4,48 @@ class LoadingUnderline extends HTMLElement {
   static create(): LoadingUnderline {
     const element = document.createElement('loading-underline');
     element.className = 'loading-underline';
-    element.addEventListener('animationend', () => {
-      element.remove();
+
+    const swipeOut = document.createElement('div');
+    swipeOut.className = 'loading-underline-out-swiper';
+    element.appendChild(swipeOut);
+    swipeOut.addEventListener('transitionend', (evt) => {
+      if (evt.target === swipeOut && evt.propertyName === 'transform') {
+        element.remove();
+      }
     });
 
     const creeper = document.createElement('div');
     creeper.className = 'loading-underline-creeper';
-    element.appendChild(creeper);
+    swipeOut.appendChild(creeper);
 
-    const bar = document.createElement('div');
-    bar.className = 'loading-underline-bar';
-    creeper.appendChild(bar);
+    const swipeIn = document.createElement('div');
+    swipeIn.className = 'loading-underline-in-swiper';
+    creeper.appendChild(swipeIn);
 
     return element;
   }
 
   finish = (): void => {
     this.classList.add('loading-underline--finish');
+  };
+
+  finishWithResult = (
+    result: HTMLElement | SVGSVGElement | DocumentFragment,
+    variant: 'normal' | 'error',
+  ): void => {
+    this.classList.add('loading-underline--with-result');
+    if (variant === 'error') {
+      this.classList.add('loading-underline--error');
+    }
+
+    const resultEl = document.createElement('div');
+    resultEl.className = 'loading-underline-result';
+    resultEl.appendChild(result);
+    this.appendChild(resultEl);
+
+    resultEl.addEventListener('transitionend', () => {
+      this.finish();
+    });
   };
 }
 

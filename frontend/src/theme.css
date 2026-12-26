@@ -128,7 +128,7 @@
 
      old timing function: --transition-timing-function: cubic-bezier(0.165, 0.84, 0.44, 1);
      ========================================== */
-  --transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1); /* easeOutQuart */
+  --transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
   --transition-duration-instant: 128ms;
   --transition-duration: 224ms;
   --transition-duration-long: 448ms;

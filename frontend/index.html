@@ -316,6 +316,24 @@
         <path d="M16 19h6" />
         <path d="M19 16v6" />
       </symbol>
+      <symbol id="rw-checkmark" class="icon-stroke" viewBox="0 0 24 24">
+        <path d="M5 12l5 5l10 -10" />
+      </symbol>
+      <symbol id="rw-error" class="icon-stroke" viewBox="0 0 24 24">
+        <path
+          d="M19.875 6.27c.7 .398 1.13 1.143 1.125 1.948v7.284c0 .809 -.443 1.555 -1.158 1.948l-6.75 4.27a2.269 2.269 0 0 1 -2.184 0l-6.75 -4.27a2.225 2.225 0 0 1 -1.158 -1.948v-7.285c0 -.809 .443 -1.554 1.158 -1.947l6.75 -3.98a2.33 2.33 0 0 1 2.25 0l6.75 3.98h-.033"
+        />
+        <path d="M12 8v4" />
+        <path d="M12 16h.01" />
+      </symbol>
+      <symbol id="rw-request" class="icon-stroke" viewBox="0 0 24 24">
+        <path d="M4 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+        <path d="M4 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+        <path d="M16 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+        <path d="M6 8l0 8" />
+        <path d="M11 6h5a2 2 0 0 1 2 2v8" />
+        <path d="M14 9l-3 -3l3 -3" />
+      </symbol>
     </svg>
 
     <div id="rainwave">
@@ -404,16 +422,11 @@
               <div id="requests-change-indicator" style="position: absolute"></div>
               <svg
                 id="requests-link-icon"
-                class="menu-right-icon icon-stroke"
+                class="menu-right-icon"
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
               >
-                <path d="M4 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
-                <path d="M4 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
-                <path d="M16 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
-                <path d="M6 8l0 8" />
-                <path d="M11 6h5a2 2 0 0 1 2 2v8" />
-                <path d="M14 9l-3 -3l3 -3" />
+                <use href="#rw-request"></use>
               </svg>
               <div id="requests-link-text" class="menu-right-text">Requests</div>
             </div>
