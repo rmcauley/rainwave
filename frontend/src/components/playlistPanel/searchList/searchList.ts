@@ -5,6 +5,7 @@ import { $l } from '../../../language/index.js';
 import { THEME_TRANSITION_DURATION } from '../../../theme.js';
 import { errorCard } from '../../errorCard/errorCard.js';
 import { LoadingEffect } from '../../loadingEffect/loadingEffect.js';
+import { LoadingUnderline } from '../../loadingUnderline/loadingUnderline.js';
 import { searchListTemplate } from './searchList.template.js';
 
 type SearchListItem = {
@@ -84,9 +85,7 @@ abstract class SearchList<T extends SearchListItem> {
       );
       this.loadingLastFrameTime = performance.now();
       this.loadingLastProgressTime = this.loadingLastFrameTime;
-      requestAnimationFrame(() => {
-        this.template.searchInput.placeholder = $l('Loading...');
-      });
+      this.template.searchInput.placeholder = $l('Loading...');
       requestAnimationFrame(this.drawLoadingBarLoop);
       this.startLoadApi().catch(this.showApiError);
     }
@@ -545,7 +544,8 @@ abstract class SearchList<T extends SearchListItem> {
             (newIndex - numItemsToDisplay + this.scrollMargin) * this.itemHeight,
           );
         } else {
-          // Backup plan - what does this do again?
+          // At this point, the only other case to handle is when the page needs to
+          // be scrolled up.
           newScrollTopPx = Math.max(0, (newIndex - this.scrollMargin) * this.itemHeight);
         }
       }
@@ -599,22 +599,15 @@ abstract class SearchList<T extends SearchListItem> {
     if (el.el.querySelector('.loading-effect')) {
       return;
     }
-    const loadingEffect = LoadingEffect.create();
-    this.addLoadingEffect(el, loadingEffect);
+    const loadingUnderline = LoadingUnderline.create();
+    el.el.appendChild(loadingUnderline);
 
     // Catch is not necessary here, the playlist will
     // not show loading failures for items.  The failure
     // will show up in the detail panel and is handled there.
     void this.navigateToItem(item).finally(() => {
-      removeElement(loadingEffect);
+      loadingUnderline.finish();
     });
-  };
-
-  protected addLoadingEffect = (
-    el: SearchListRenderElement,
-    loadingEffect: LoadingEffect,
-  ): void => {
-    el.el.appendChild(loadingEffect);
   };
 
   abstract navigateToItem(item: T): Promise<void>;

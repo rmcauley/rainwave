@@ -10,7 +10,7 @@ import { GroupList } from './lists/groupList';
 import { RequestLineList } from './lists/requestLineList';
 import { playlistHeaderTemplate } from './playlistHeader/playlistHeader.template';
 
-import './playlist.css';
+import './playlistPanel.css';
 
 // Taken from ./playlist.css, determines if the playlist is currently
 // "shadowed" behind the detail panel.  If it is shadowed, clicking on it
@@ -103,22 +103,23 @@ class PlaylistPanel extends Panel {
   };
 
   private onRoute: RouterOnChangeListener = ([newRoute, itemId]) => {
-    if (!newRoute) {
+    if (newRoute && Object.keys(routeToList).includes(newRoute)) {
+      if (itemId) {
+        this[routeToList[newRoute as keyof typeof routeToList]].setOpenItem(itemId);
+        this.el.classList.add('playlist--shadowed');
+        this.el.addEventListener('click', this.onShadowedClick, { capture: true });
+      } else {
+        this.el.classList.remove('playlist--shadowed');
+        this.el.removeEventListener('click', this.onShadowedClick, { capture: true });
+      }
+
+      this.onRouteValidated(newRoute as keyof typeof routeToList);
+    } else {
       this.close();
-      return;
     }
-
-    if (!Object.keys(routeToList).includes(newRoute)) {
-      return;
-    }
-
-    this.onRouteValidated(newRoute as keyof typeof routeToList, itemId);
   };
 
-  private onRouteValidated = (
-    newRoute: keyof typeof routeToList,
-    itemId: number | undefined,
-  ): void => {
+  private onRouteValidated = (newRoute: keyof typeof routeToList): void => {
     if (this.currentRoute !== newRoute) {
       if (this.currentRoute) {
         const currentTabKey = routeToTab[this.currentRoute];
@@ -128,20 +129,15 @@ class PlaylistPanel extends Panel {
       }
       this.headerTemplate[routeToTab[newRoute]].classList.add('playlist-header-tab--open');
       this.replaceBody(this[routeToList[newRoute]].element);
-      this.open();
     }
-
+    this.open();
     this.currentRoute = newRoute;
-    if (itemId) {
-      this[routeToList[newRoute]].setOpenItem(itemId);
-      this.el.classList.add('playlist--shadowed');
-      this.el.addEventListener('click', this.onShadowedClick, { capture: true });
-    } else {
-      this.el.classList.remove('playlist--shadowed');
-      this.el.removeEventListener('click', this.onShadowedClick, { capture: true });
-    }
     this[routeToList[newRoute]].startLoad();
     localStorage.setItem('playlist-tab', this.currentRoute);
+  };
+
+  onClose = (): void => {
+    navigateTo(undefined, undefined);
   };
 
   // TAB KEY HANDLING ***********************************

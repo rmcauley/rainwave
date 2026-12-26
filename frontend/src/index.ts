@@ -1,7 +1,7 @@
 import { detailPanelSingleton } from './components/detailPanel/detailPanel';
 import { initMenu } from './components/menu/menu';
 import { showModal } from './components/modal/modal';
-import { playlistPanelSingleton } from './components/playlistPanel/playlist';
+import { playlistPanelSingleton } from './components/playlistPanel/playlistPanel';
 import { initRatingPreferences } from './components/ratings/ratingPreferences';
 import { onErrorHandler } from './helpers/errorHandler';
 import { syncClock } from './helpers/serverTime';
@@ -55,7 +55,7 @@ function rainwaveInit(): void {
   if (window.location.pathname === '/') {
     const station = stations.get(api.sid);
     if (station) {
-      window.history.replaceState(null, '', station.url);
+      window.history.replaceState(null, '', `${station.url}/`);
     }
   }
 

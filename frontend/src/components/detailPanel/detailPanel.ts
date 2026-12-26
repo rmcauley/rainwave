@@ -92,6 +92,10 @@ class DetailPanel extends Panel {
     return loadingPromise;
   };
 
+  onClose = (): void => {
+    navigateTo(router.currentRoute, undefined);
+  };
+
   private setBusy = (busy: boolean): void => {
     this.el.querySelector('.loading-effect')?.remove();
     if (busy) {

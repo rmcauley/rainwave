@@ -60,6 +60,7 @@
 }
 
 .detail-songs-table-row-title {
+  position: relative;
   grid-column: 3;
   min-width: 0;
   padding-left: calc(var(--padding-standard) - var(--padding-clickable));

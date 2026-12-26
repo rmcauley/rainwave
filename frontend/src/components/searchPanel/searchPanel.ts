@@ -1,6 +1,7 @@
 import { $l } from '../../language';
 import { api } from '../../rainwaveApi/api';
 import type { components, paths } from '../../rainwaveApi/rainwave-openapi';
+import { navigateTo } from '../../router/navigateTo';
 import { router } from '../../router/router';
 import { detailAlbumsTable } from '../detailAlbumsTable/detailAlbumsTable';
 import { detailArtistsTable } from '../detailArtistsTable/detailArtistsTable';
@@ -166,6 +167,10 @@ class SearchPanel extends Panel {
       .catch((err: unknown): void => {
         this.onError(err);
       });
+  };
+
+  onClose = (): void => {
+    navigateTo(undefined, undefined);
   };
 }
 export { SearchPanel };

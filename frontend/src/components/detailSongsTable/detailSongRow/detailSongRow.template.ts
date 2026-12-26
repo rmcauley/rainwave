@@ -20,40 +20,42 @@ function detailSongRowTemplate(context: detailSongRowContext) {
   v6.className = 'detail-songs-table-row-icon-cell detail-songs-table-row-fave';
   v2.appendChild(v6);
   const v7 = document.createElement('div');
-  v7.appendChild(document.createTextNode(context.song.title));
   v7.className = 'detail-songs-table-row-title';
   v7.setAttribute('title', context.song.title);
   v2.appendChild(v7);
-  const v8 = document.createElement('div');
-  v8.className = 'detail-songs-table-row-artists';
-  v2.appendChild(v8);
+  const v8 = document.createElement('span');
+  v8.appendChild(document.createTextNode(context.song.title));
+  v7.appendChild(v8);
+  const v9 = document.createElement('div');
+  v9.className = 'detail-songs-table-row-artists';
+  v2.appendChild(v9);
   context.artists.forEach((context) => {
-    const v9 = document.createElement('a');
-    v9.appendChild(document.createTextNode(context.name));
-    v9.className = 'detail-songs-table-row-artists-artist';
-    v9.href = `#!/artist/` + context.id;
-    v8.appendChild(v9);
+    const v10 = document.createElement('a');
+    v10.appendChild(document.createTextNode(context.name));
+    v10.className = 'detail-songs-table-row-artists-artist';
+    v10.href = `#!/artist/` + context.id;
+    v9.appendChild(v10);
   });
-  const v10 = document.createElement('div');
-  v10.className = 'detail-songs-table-row-cooldown';
-  v2.appendChild(v10);
   const v11 = document.createElement('div');
-  v11.className = 'detail-songs-table-row-length';
+  v11.className = 'detail-songs-table-row-cooldown';
   v2.appendChild(v11);
   const v12 = document.createElement('div');
-  v12.className = 'detail-songs-table-row-rating';
+  v12.className = 'detail-songs-table-row-length';
   v2.appendChild(v12);
   const v13 = document.createElement('div');
-  v13.className = 'detail-songs-table-row-icon-cell detail-songs-table-row-url';
+  v13.className = 'detail-songs-table-row-rating';
   v2.appendChild(v13);
+  const v14 = document.createElement('div');
+  v14.className = 'detail-songs-table-row-icon-cell detail-songs-table-row-url';
+  v2.appendChild(v14);
   if (context.song.url) {
-    const v14 = document.createElement('a');
-    v14.className = 'detail-songs-table-row-url-link';
-    v14.href = context.song.url;
-    v14.setAttribute('target', `_blank`);
-    v13.appendChild(v14);
-    const v15 = _svg('rw-external-link');
+    const v15 = document.createElement('a');
+    v15.className = 'detail-songs-table-row-url-link';
+    v15.href = context.song.url;
+    v15.setAttribute('target', `_blank`);
     v14.appendChild(v15);
+    const v16 = _svg('rw-external-link');
+    v15.appendChild(v16);
   }
   return {
     $root: v1,
@@ -62,9 +64,9 @@ function detailSongRowTemplate(context: detailSongRowContext) {
     detailLinkIcon: v4,
     fave: v6,
     title: v7,
-    cooldown: v10,
-    length: v11,
-    rating: v12,
+    cooldown: v11,
+    length: v12,
+    rating: v13,
   };
 }
 export { detailSongRowTemplate };

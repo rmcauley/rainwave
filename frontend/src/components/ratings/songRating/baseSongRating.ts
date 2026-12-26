@@ -53,6 +53,7 @@ abstract class BaseSongRating extends BaseRating {
     confirm.textContent = formatRating(newRating);
     confirm.style.transform = `translateX(${Math.round((newRating / 5.0) * 50 - 15)}px) scaleX(0.2)`;
     this.insertBefore(confirm, this.firstChild);
+    // TODO: replace with @starting-style
     requestAnimationFrame(() => {
       confirm.classList.add('rating-confirm--confirming');
     });
@@ -72,9 +73,7 @@ abstract class BaseSongRating extends BaseRating {
       showErrorTooltip(payload.text, this);
       this.onRatingError(confirm);
     } else {
-      requestAnimationFrame(() => {
-        confirm.classList.add('rating-confirm--confirmed');
-      });
+      confirm.classList.add('rating-confirm--confirmed');
     }
     // Do not set this.rating here - the global rate_result API handler does this
     setTimeout(() => {

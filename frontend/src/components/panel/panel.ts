@@ -39,7 +39,7 @@ abstract class Panel {
     const closeIcon = svgIcon('rw-close');
     closeIcon.classList.add('panel-header-close-icon');
     header.appendChild(closeIcon);
-    closeIcon.addEventListener('click', this.close);
+    closeIcon.addEventListener('click', this.onClose);
 
     this.el.appendChild(header);
 
@@ -84,6 +84,8 @@ abstract class Panel {
   close = (): void => {
     this.el.classList.remove('panel--open');
   };
+
+  protected abstract onClose: () => void;
 
   toggle = (): void => {
     if (this.isOpen()) {

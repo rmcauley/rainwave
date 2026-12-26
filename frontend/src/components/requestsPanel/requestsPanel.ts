@@ -3,6 +3,7 @@ import { $l } from '../../language';
 import { api } from '../../rainwaveApi/api';
 import type { components } from '../../rainwaveApi/rainwave-openapi';
 import type { RainwaveResponse } from '../../rainwaveApi/types';
+import { navigateTo } from '../../router/navigateTo';
 import { setAlbumArt } from '../albumArt/albumArt';
 import { showErrorTooltip } from '../errorTooltip/errorTooltip';
 import { menuRequestsLabel } from '../menu/menu';
@@ -355,6 +356,10 @@ class RequestsPanel extends Panel {
 
   issueRequest = async (songId: number): Promise<RainwaveResponse<'request'>> => {
     return api.fetch('request', { song_id: songId });
+  };
+
+  onClose = (): void => {
+    navigateTo(undefined, undefined);
   };
 }
 

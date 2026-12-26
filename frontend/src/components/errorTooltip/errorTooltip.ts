@@ -42,6 +42,7 @@ function showErrorTooltip(payload: unknown, atElement: HTMLElement): void {
 
   document.body.appendChild(tooltip);
 
+  // TODO: replace with @starting-style
   requestAnimationFrame(function () {
     tooltip.className = 'error-tooltip--show';
   });

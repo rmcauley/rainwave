@@ -1,0 +1,84 @@
+/*
+Animation timing stolen from Endfield's regional development screen:
+
+at 0ms the underyling grey container appears with faint opacity, expanding inwards width EXTREMELY rapidly, while shifting slightly towards its final resting position
+after 33ms the container is now full opacity, the yellow bar first appears and with a good chunk (40% of the expanding container) of width, slightly inset from its container
+after 96ms, the first swipe animation is complete as the container completes its movement and the yellow box reaches 100% at the same time
+after 16ms the yellow box starts to move out, again with an extremely aggressive animation curve
+after 112ms, with about 20% remaining the yellow box hits 50% opacity
+after 16ms, the box has disappeared before fully finishing its swipe outwards
+
+the animation curves are all an aggressive ease-out.
+
+Differences here:
+- No underlying grey container
+- No "slightly inset" of the underline
+
+What needs to be controlled independently:
+- The start (left) of the bar only starts changing once the loading is complete
+- The width (transform scaleX) of the bar  
+*/
+
+@keyframes loading-underline-swipe-out {
+  0% {
+    transform: translateX(0%);
+  }
+
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.loading-underline {
+  --swipe-in-duration: var(--transition-duration);
+  --timing-function: cubic-bezier(0.25, 1, 0.5, 1); /* easeOutQuart */
+
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 100%;
+  animation-name: loading-underline-swipe-out;
+  animation-duration: var(--transition-duration);
+  animation-iteration-count: 1;
+  animation-timing-function: var(--timing-function);
+  animation-play-state: paused;
+
+  @starting-style {
+    transform: translateX(0%);
+  }
+
+  &.loading-underline--finish {
+    animation-play-state: running;
+  }
+
+  .loading-underline-creeper {
+    position: relative;
+    height: 100%;
+    width: 100%;
+    transform-origin: right center;
+    transform: scaleX(0.1);
+    transition-delay: var(--swipe-in-duration);
+    transition-duration: 15s;
+    transition-timing-function: linear;
+
+    @starting-style {
+      transform: scaleX(1);
+    }
+  }
+
+  .loading-underline-bar {
+    position: relative;
+    height: 100%;
+    width: 100%;
+    background-color: var(--orange);
+    transition-timing-function: var(--timing-function);
+    transition-duration: var(--swipe-in-duration);
+    transform-origin: left center;
+    transform: scaleX(1);
+
+    @starting-style {
+      transform: scaleX(0);
+    }
+  }
+}

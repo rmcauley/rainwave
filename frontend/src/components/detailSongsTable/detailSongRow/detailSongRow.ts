@@ -5,6 +5,7 @@ import { api } from '../../../rainwaveApi/api';
 import type { components } from '../../../rainwaveApi/rainwave-openapi';
 import { showErrorTooltip } from '../../errorTooltip/errorTooltip';
 import { SongFave } from '../../fave/songFave/songFave';
+import { LoadingUnderline } from '../../loadingUnderline/loadingUnderline';
 import { SongRating } from '../../ratings/songRating/songRating';
 import { requestsPanelSingleton } from '../../requestsPanel/requestsPanel';
 import type { detailSongRowContext } from './detailSongRow.context';
@@ -47,7 +48,16 @@ function detailSongRow(
   if (song.requestable) {
     template.title.classList.add('detail-songs-table-row-title--requestable');
     template.title.addEventListener('click', (): void => {
-      void requestsPanelSingleton.issueRequest(song.id);
+      const loadingUnderline = LoadingUnderline.create();
+      template.title.insertBefore(loadingUnderline, template.title.firstChild);
+      requestsPanelSingleton
+        .issueRequest(song.id)
+        .catch((err: unknown) => {
+          showErrorTooltip(err, template.title);
+        })
+        .finally(() => {
+          loadingUnderline.finish();
+        });
     });
   }
 
