@@ -1,3 +1,4 @@
+import { removeElement } from '../../helpers/removeElement';
 import { $l } from '../../language';
 import { api } from '../../rainwaveApi/api';
 import type { components, paths } from '../../rainwaveApi/rainwave-openapi';
@@ -9,11 +10,15 @@ import type { DetailSongRow } from '../detailPanel/detailPanel.context';
 import { updateDetailSongRows } from '../detailSongsTable/detailSongRow/updateDetailSongRows';
 import { detailSongsTable } from '../detailSongsTable/detailSongsTable';
 import { getErrorText } from '../errorTooltip/errorTooltip';
+import { LoadingEffect } from '../loadingEffect/loadingEffect';
 import { Panel } from '../panel/panel';
+import { panelSearchBoxTemplate } from '../panelSearchBox/panelSearchBox.template';
+import { searchResultMessage } from '../searchResultMessage/searchResultMessage';
 import { searchPanelTemplate } from './searchPanel.template';
 
 class SearchPanel extends Panel {
-  private template: ReturnType<typeof searchPanelTemplate>;
+  private template: ReturnType<typeof searchPanelTemplate> &
+    Omit<ReturnType<typeof panelSearchBoxTemplate>, '$root'>;
 
   // Used to refresh rendered song data on song change, so that if the user has
   // an album open that just went on or came off cooldown, it gets updated
@@ -29,13 +34,23 @@ class SearchPanel extends Panel {
     this.schedHistory = [];
     this.albumsDiff = [];
 
-    this.template = searchPanelTemplate();
+    const panelTemplate = searchPanelTemplate();
+    const searchBoxTemplate = panelSearchBoxTemplate({ showSubmitButton: true });
+    panelTemplate.searchForm.appendChild(searchBoxTemplate.$root);
+
+    this.template = {
+      ...searchBoxTemplate,
+      ...panelTemplate,
+    };
+
+    this.setHeader($l('search'));
     this.el.appendChild(this.template.$root);
 
-    this.template.searchForm.addEventListener('submit', this.onSubmit);
+    this.template.searchForm.addEventListener('submit', this.onFormSubmit);
+    this.template.searchSubmit?.addEventListener('click', this.onSubmitClick);
     this.template.searchInput.addEventListener('keypress', this.onInputKeypress);
     this.template.searchInput.addEventListener('input', this.onInputChange);
-    this.template.clearIcon.addEventListener('click', this.onCancelClick);
+    this.template.searchClear.addEventListener('click', this.onCancelClick);
 
     api.addEventListener('sched_history', (payload) => {
       this.schedHistory = payload;
@@ -56,6 +71,10 @@ class SearchPanel extends Panel {
         this.close();
       }
     });
+
+    document.getElementById('search-link')!.addEventListener('click', () => {
+      navigateTo('search', undefined);
+    });
   }
 
   resetColor = (): void => {
@@ -73,10 +92,7 @@ class SearchPanel extends Panel {
   onError = (payload: unknown): void => {
     this.clearResults();
 
-    const div = document.createElement('div');
-    div.className = 'search-panel-no-result-message';
-    div.textContent = getErrorText(payload);
-    this.template.searchResults.appendChild(div);
+    this.template.searchResults.appendChild(searchResultMessage(getErrorText(payload)));
 
     this.template.$root.classList.add('search-panel--error');
     this.template.searchInput.addEventListener('input', this.resetColor);
@@ -150,14 +166,24 @@ class SearchPanel extends Panel {
       payload.albums.length >= 50 ||
       payload.artists.length >= 50
     ) {
-      const limitReached = document.createElement('div');
-      limitReached.className = 'search-panel-limit-reached';
-      limitReached.textContent = $l('search_result_limit');
-      this.template.searchResults.appendChild(limitReached);
+      this.template.searchResults.appendChild(searchResultMessage($l('search_result_limit')));
+    }
+
+    if (payload.songs.length === 0 && payload.albums.length === 0 && payload.artists.length === 0) {
+      this.template.searchResults.appendChild(searchResultMessage($l('no_search_results')));
     }
   };
 
-  onSubmit = (): void => {
+  onSubmitClick = (): void => {
+    if (this.template.searchBoxLoadingContainer.hasChildNodes()) {
+      return;
+    }
+
+    const loadingEffect = LoadingEffect.create();
+    this.template.searchBoxLoadingContainer.appendChild(loadingEffect);
+    if (this.template.searchSubmit) {
+      this.template.searchSubmit.disabled = true;
+    }
     const search = this.template.searchInput.value;
     api
       .fetch('search', { search })
@@ -166,11 +192,26 @@ class SearchPanel extends Panel {
       })
       .catch((err: unknown): void => {
         this.onError(err);
+      })
+      .finally(() => {
+        removeElement(loadingEffect);
+        if (this.template.searchSubmit) {
+          this.template.searchSubmit.disabled = false;
+        }
       });
+  };
+
+  onFormSubmit = (evt: SubmitEvent): void => {
+    evt.preventDefault();
+    evt.stopPropagation();
+    this.onSubmitClick();
   };
 
   onClose = (): void => {
     navigateTo(undefined, undefined);
   };
 }
-export { SearchPanel };
+
+const searchPanelSingleton = new SearchPanel();
+
+export { SearchPanel, searchPanelSingleton };

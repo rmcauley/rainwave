@@ -1,0 +1,69 @@
+.panel-search-box {
+  position: relative;
+  border-bottom: solid 1px var(--panel-border-dark);
+  background-color: var(--panel-background-dark);
+}
+
+.panel-search-box-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--padding-standard);
+}
+
+.panel-search-box-input {
+  flex: 1 1 auto;
+  align-self: baseline;
+  padding: var(--padding-standard);
+  margin: 0;
+  border: none;
+  background: transparent;
+
+  &::placeholder {
+    color: var(--text-dark54);
+  }
+
+  &:focus-visible {
+    border: none;
+    outline: none;
+  }
+}
+
+.panel-search-box-clear-input {
+  flex: 0 0 auto;
+  align-self: baseline;
+  opacity: 0;
+  width: var(--fave-width);
+  height: var(--fave-width);
+  padding: 0 var(--padding-standard);
+  margin: calc(-1 * var(--padding-clickable));
+  visibility: hidden;
+
+  & svg {
+    vertical-align: -0.1em; /* the Tabler icon is fractionally lower and needs an individual fix */
+    width: var(--fave-width);
+    height: var(--fave-width);
+  }
+
+  .panel-search-box--active & {
+    opacity: 1;
+    visibility: visible;
+    cursor: pointer;
+  }
+}
+
+.panel-search-box-loading-container {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  container-type: size;
+  overflow: hidden;
+
+  .loading-effect {
+    position: absolute;
+    right: calc(var(--rating-box-width));
+    z-index: 1;
+  }
+}

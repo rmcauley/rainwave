@@ -13,12 +13,12 @@ type RequestLineListItem = components['schemas']['request_line'][number] & {
 
 class RequestLineList extends SearchList<RequestLineListItem> {
   loaded = true;
+  noResultText = $l('nobody_in_line');
 
   constructor() {
     super();
 
     this.itemHeight = 65;
-    this.template.noResultMessage.textContent = $l('nobody_in_line');
 
     api.addEventListener('request_line', this.#onRequestLineReceive);
   }

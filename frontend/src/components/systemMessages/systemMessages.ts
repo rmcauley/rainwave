@@ -28,7 +28,7 @@ function showSystemMessage(
   if (closeable) {
     const closeDiv = document.createElement('div');
     closeDiv.className = 'system-message-close-button';
-    closeDiv.appendChild(svgIcon('#rw-close'));
+    closeDiv.appendChild(svgIcon('rw-close'));
     parentDiv.appendChild(closeDiv);
     closeDiv.addEventListener('click', () => {
       removeElement(parentDiv);

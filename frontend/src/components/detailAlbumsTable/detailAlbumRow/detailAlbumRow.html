@@ -1,5 +1,9 @@
-<tr class="detail-table-row" bind="row">
-  <td class="detail-table-row-fave" bind="fave"></td>
-  <td class="detail-table-row-title" title="{{ album.name }}" bind="name">{{ album.name }}</td>
-  <td class="detail-table-row-rating" bind="rating"></td>
-</tr>
+<div class="detail-table-row">
+  <div class="detail-songs-table-row">
+    <div class="detail-songs-table-row-icon-cell detail-songs-table-row-fave" bind="fave"></div>
+    <div class="detail-songs-table-row-title" title="{{ album.name }}" bind="name">
+      {{ album.name }}
+    </div>
+    <div class="detail-songs-table-row-rating" bind="rating"></div>
+  </div>
+</div>

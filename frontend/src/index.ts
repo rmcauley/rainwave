@@ -3,6 +3,7 @@ import { initMenu } from './components/menu/menu';
 import { showModal } from './components/modal/modal';
 import { playlistPanelSingleton } from './components/playlistPanel/playlistPanel';
 import { initRatingPreferences } from './components/ratings/ratingPreferences';
+import { searchPanelSingleton } from './components/searchPanel/searchPanel';
 import { onErrorHandler } from './helpers/errorHandler';
 import { syncClock } from './helpers/serverTime';
 import { stations } from './helpers/stations';
@@ -30,6 +31,12 @@ function rainwaveInit(): void {
 
   api.processPayload({ user: window.BOOTSTRAP.user });
 
+  api.addEventListener('wserror', function (payload) {
+    if (payload.tl_key === 'auth_failed') {
+      showModal('authFailure');
+    }
+  });
+
   api.startWebSocketSync().catch((_err: unknown) => {
     showModal('authFailure');
   });
@@ -43,14 +50,13 @@ function rainwaveInit(): void {
   initRatingPreferences();
 
   const main = document.getElementById('main')!;
+
+  // Panels which affect power user mode layout and must be laid out in order
   main.appendChild(playlistPanelSingleton.el);
   main.appendChild(detailPanelSingleton.el);
 
-  api.addEventListener('wserror', function (payload) {
-    if (payload.tl_key === 'auth_failed') {
-      showModal('authFailure');
-    }
-  });
+  // Panels which always hide in/out
+  main.appendChild(searchPanelSingleton.el);
 
   if (window.location.pathname === '/') {
     const station = stations.get(api.sid);

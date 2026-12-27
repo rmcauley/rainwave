@@ -1,37 +1,5 @@
 <div class="search-list">
-  <div class="search-list-search-container">
-    <div class="search-list-loading-bar-container" bind="loadingBarContainer">
-      <div class="search-list-loading-bar" bind="loadingBar"></div>
-    </div>
-    <div class="search-list-search-container-inner" bind="containerInner">
-      <input
-        type="text"
-        bind="searchInput"
-        placeholder=""
-        autocomplete="off"
-        autocorrect="off"
-        autocapitalize="off"
-        spellcheck="false"
-        class="search-list-search-input"
-      />
-      <div class="search-list-search-clear-input" bind="searchClear">
-        <svg use="rw-clear-input" class="search-list-search-clear-input-icon"></svg>
-      </div>
-    </div>
-  </div>
-
   <div bind="list" class="search-list-list">
-    <div class="search-list-message search-list-message-empty" bind="noResultMessage">
-      {{ $l("empty_list") }}
-    </div>
-    <div
-      class="search-list-message search-list-message-no-results"
-      bind="noResultSearchActiveMessage"
-    >
-      {{ $l("no_search_results") }}
-    </div>
-
     <div class="search-list-list-contents" bind="listContents"></div>
-
     <div class="search-list-list-stretcher" bind="stretcher"></div>
   </div>

@@ -6,6 +6,8 @@ import { THEME_TRANSITION_DURATION } from '../../../theme.js';
 import { errorCard } from '../../errorCard/errorCard.js';
 import { LoadingEffect } from '../../loadingEffect/loadingEffect.js';
 import { LoadingUnderline } from '../../loadingUnderline/loadingUnderline.js';
+import { panelSearchBoxTemplate } from '../../panelSearchBox/panelSearchBox.template.js';
+import { searchResultMessage } from '../../searchResultMessage/searchResultMessage.js';
 import { searchListTemplate } from './searchList.template.js';
 
 type SearchListItem = {
@@ -35,6 +37,7 @@ abstract class SearchList<T extends SearchListItem> {
   private fullHeight = 0;
   private keyNavCurrentItem: T | undefined;
   private keyNavItemBeforeSearch: T | undefined;
+  private noResultMessage: HTMLElement | undefined;
   private onLoadOpenItemId: number | undefined;
   private rafTimer: ReturnType<typeof requestAnimationFrame> | undefined;
   private scrollMargin = 5; // in items
@@ -53,16 +56,33 @@ abstract class SearchList<T extends SearchListItem> {
   protected items: Array<T> = [];
   protected loaded = false;
   protected loading = false;
+  protected noResultText = $l('no_results');
   protected renderElements: Map<number, SearchListRenderElement> = new Map();
   protected searchString = '';
 
   public element: HTMLElement;
-  public template: ReturnType<typeof searchListTemplate>;
+  public template: ReturnType<typeof searchListTemplate> &
+    ReturnType<typeof panelSearchBoxTemplate> & {
+      loadingBar: HTMLElement;
+    };
   public visibleItems: Array<T> = [];
 
   constructor() {
-    this.template = searchListTemplate();
-    this.element = this.template.$root;
+    const panelTemplate = searchListTemplate();
+    this.element = panelTemplate.$root;
+
+    const searchBoxTemplate = panelSearchBoxTemplate({ showSubmitButton: false });
+    this.element.insertBefore(searchBoxTemplate.$root, this.element.firstChild);
+
+    const loadingBar = document.createElement('div');
+    loadingBar.className = 'search-list-loading-bar';
+    searchBoxTemplate.searchBoxLoadingContainer.appendChild(loadingBar);
+
+    this.template = {
+      ...searchBoxTemplate,
+      ...panelTemplate,
+      loadingBar,
+    };
 
     this.template.searchClear.addEventListener('click', this.onSearchCancelClick);
     this.template.searchInput.addEventListener('input', this.onSearchInput);
@@ -79,9 +99,9 @@ abstract class SearchList<T extends SearchListItem> {
   startLoad = (): void => {
     if (!this.loaded && !this.loading) {
       this.loading = true;
-      this.template.loadingBarContainer.insertBefore(
+      this.template.searchBoxLoadingContainer.insertBefore(
         LoadingEffect.create(),
-        this.template.loadingBarContainer.firstChild,
+        this.template.searchBoxLoadingContainer.firstChild,
       );
       this.loadingLastFrameTime = performance.now();
       this.loadingLastProgressTime = this.loadingLastFrameTime;
@@ -121,7 +141,7 @@ abstract class SearchList<T extends SearchListItem> {
     this.template.loadingBar.style.transform = `translateX(${-(1 - this.loadingBarScaleX) * 100}%)`;
 
     // Stops once removeElement has taken the bar out of the page, or on API error
-    if (this.template.loadingBarContainer.parentElement) {
+    if (this.template.searchBoxLoadingContainer.parentElement) {
       requestAnimationFrame(this.drawLoadingBarLoop);
     }
   };
@@ -247,7 +267,7 @@ abstract class SearchList<T extends SearchListItem> {
 
   protected onLoadFinish = (): void => {
     this.updateLoadingBarProgress(100);
-    removeElement(this.template.loadingBarContainer);
+    removeElement(this.template.searchBoxLoadingContainer);
     this.loading = false;
     this.loaded = true;
     if (this.onLoadOpenItemId) {
@@ -482,31 +502,21 @@ abstract class SearchList<T extends SearchListItem> {
       if (isCurrentlyPowerUserMode() && !inputFocused) {
         this.template.searchInput.value = this.searchString;
       }
-
       this.template.$root.classList.add('search-list--searching');
-      this.template.noResultMessage.classList.remove('search-list-message--visible');
-
-      if (this.visibleItems.length === 0) {
-        this.template.$root.classList.add('search-list--no-results');
-        this.template.noResultSearchActiveMessage.classList.add('search-list-message--visible');
-      } else {
-        this.template.$root.classList.remove('search-list--no-results');
-        this.template.noResultSearchActiveMessage.classList.remove('search-list-message--visible');
-      }
     } else {
       if (isCurrentlyPowerUserMode() && !inputFocused) {
         this.template.searchInput.value = '';
       }
       this.template.$root.classList.remove('search-list--searching');
-      this.template.noResultSearchActiveMessage.classList.remove('search-list-message--visible');
+    }
 
-      if (this.visibleItems.length === 0) {
-        this.template.$root.classList.add('search-list--no-results');
-        this.template.noResultMessage.classList.add('search-list-message--visible');
-      } else {
-        this.template.$root.classList.remove('search-list--no-results');
-        this.template.noResultMessage.classList.remove('search-list-message--visible');
-      }
+    if (this.visibleItems.length === 0) {
+      this.template.$root.classList.add('search-list--no-results');
+      this.noResultMessage = searchResultMessage(this.noResultText);
+      this.template.$root.append(this.noResultMessage);
+    } else if (this.noResultMessage) {
+      this.noResultMessage.remove();
+      this.noResultMessage = undefined;
     }
   };
 

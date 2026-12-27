@@ -1,0 +1,21 @@
+<div class="panel-search-box" bind="searchBox">
+  <div class="panel-search-box-loading-container" bind="searchBoxLoadingContainer"></div>
+  <div class="panel-search-box-inner" bind="searchBoxInner">
+    <input
+      type="text"
+      bind="searchInput"
+      placeholder=""
+      autocomplete="off"
+      autocorrect="off"
+      autocapitalize="off"
+      spellcheck="false"
+      class="panel-search-box-input"
+    />
+    <div class="panel-search-box-clear-input" bind="searchClear">
+      <svg use="rw-clear-input" class="panel-search-box-clear-input-icon"></svg>
+    </div>
+    <if condition="showSubmitButton">
+      <button class="panel-search-box-submit" bind="searchSubmit">{{ $l('go') }}</button>
+    </if>
+  </div>
+</div>

@@ -48,13 +48,13 @@ class AlbumList extends SearchList<AlbumListItem> {
       this.setVisibleItems(this.items, this.searchString);
     });
     faveFilter.classList.add('album-list-fave-filter');
-    this.template.containerInner.insertBefore(faveFilter, this.template.searchInput);
+    this.template.searchBoxInner.insertBefore(faveFilter, this.template.searchInput);
 
     const ratingFilter = FakeRating.create((newRating) => {
       this.filterToRating = newRating;
       this.setVisibleItems(this.items, this.searchString);
     });
-    this.template.containerInner.appendChild(ratingFilter);
+    this.template.searchBoxInner.appendChild(ratingFilter);
   }
 
   onSearchKeyPress = (evt: KeyboardEvent): void => {

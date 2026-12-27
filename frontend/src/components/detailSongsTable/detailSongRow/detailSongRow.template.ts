@@ -59,7 +59,6 @@ function detailSongRowTemplate(context: detailSongRowContext) {
   }
   return {
     $root: v1,
-    row: v2,
     detailLink: v3,
     detailLinkIcon: v4,
     fave: v6,

@@ -1,0 +1,5 @@
+.search-result-message {
+  text-align: center;
+  color: var(--text-dark35);
+  padding: var(--padding-standard);
+}

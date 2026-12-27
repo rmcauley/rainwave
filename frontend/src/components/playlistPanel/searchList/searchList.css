@@ -1,24 +1,3 @@
-.search-list-search-container {
-  position: relative;
-  border-bottom: solid 1px var(--panel-border-dark);
-  background-color: var(--panel-background-dark);
-}
-
-.search-list-loading-bar-container {
-  position: absolute;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  container-type: size;
-  overflow: hidden;
-
-  .loading-effect {
-    position: absolute;
-    right: calc(var(--rating-box-width));
-    z-index: 1;
-  }
-}
-
 .search-list-loading-bar {
   position: relative;
   width: calc(100cqw + 100cqh);
@@ -26,72 +5,6 @@
   transform: translateX(calc(-100cqw - 100cqh));
   clip-path: polygon(0 0, calc(100% - 100cqh) 0, 100% 100cqh, 0 100%);
   background: var(--loading-bar);
-}
-
-.search-list-search-container-inner {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  padding: 0 var(--padding-standard);
-}
-
-.search-list-search-input {
-  flex: 1 1 auto;
-  align-self: baseline;
-  padding: var(--padding-standard);
-  margin: 0;
-  border: none;
-  background: transparent;
-
-  &::placeholder {
-    color: var(--text-dark54);
-  }
-
-  &:focus-visible {
-    border: none;
-    outline: none;
-  }
-
-  .search-list-search-box-container--active & {
-    color: var(--text);
-  }
-}
-
-.search-list-search-clear-input {
-  flex: 0 0 auto;
-  align-self: baseline;
-  opacity: 0;
-  width: var(--fave-width);
-  height: var(--fave-width);
-  padding: 0 var(--padding-standard);
-  margin: calc(-1 * var(--padding-clickable));
-  visibility: hidden;
-
-  & svg {
-    vertical-align: -0.1em; /* the Tabler icon is fractionally lower and needs an individual fix */
-    width: var(--fave-width);
-    height: var(--fave-width);
-  }
-
-  .search-list--searching & {
-    opacity: 1;
-    visibility: visible;
-    cursor: pointer;
-  }
-}
-
-.search-list-message {
-  position: absolute;
-  width: 100%;
-  text-align: center;
-  color: var(--text-dark35);
-  padding: var(--padding-standard);
-  display: none;
-
-  &.search-list-message--visible {
-    display: block;
-  }
 }
 
 .search-list-list {

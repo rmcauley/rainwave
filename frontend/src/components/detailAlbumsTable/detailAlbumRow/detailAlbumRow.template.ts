@@ -1,18 +1,21 @@
 import type { detailAlbumRowContext } from './detailAlbumRow.context';
 function detailAlbumRowTemplate(context: detailAlbumRowContext) {
-  const v1 = document.createElement('tr');
+  const v1 = document.createElement('div');
   v1.className = 'detail-table-row';
-  const v2 = document.createElement('td');
-  v2.className = 'detail-table-row-fave';
+  const v2 = document.createElement('div');
+  v2.className = 'detail-songs-table-row';
   v1.appendChild(v2);
-  const v3 = document.createElement('td');
-  v3.appendChild(document.createTextNode(context.album.name));
-  v3.className = 'detail-table-row-title';
-  v3.setAttribute('title', context.album.name);
-  v1.appendChild(v3);
-  const v4 = document.createElement('td');
-  v4.className = 'detail-table-row-rating';
-  v1.appendChild(v4);
-  return { $root: v1, row: v1, fave: v2, name: v3, rating: v4 };
+  const v3 = document.createElement('div');
+  v3.className = 'detail-songs-table-row-icon-cell detail-songs-table-row-fave';
+  v2.appendChild(v3);
+  const v4 = document.createElement('div');
+  v4.appendChild(document.createTextNode(context.album.name));
+  v4.className = 'detail-songs-table-row-title';
+  v4.setAttribute('title', context.album.name);
+  v2.appendChild(v4);
+  const v5 = document.createElement('div');
+  v5.className = 'detail-songs-table-row-rating';
+  v2.appendChild(v5);
+  return { $root: v1, fave: v3, name: v4, rating: v5 };
 }
 export { detailAlbumRowTemplate };
