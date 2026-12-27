@@ -1,43 +1,38 @@
 import { formatCooldownBrief } from '../../../helpers/cooldownFormatting';
 import { formatSongLength } from '../../../helpers/formatSongLength';
 import { svgIcon } from '../../../helpers/svg';
-import { preferences } from '../../../preferences/preferences';
 import { api } from '../../../rainwaveApi/api';
 import type { components } from '../../../rainwaveApi/rainwave-openapi';
+import {
+  DETAIL_LINK_CLASS,
+  DETAIL_LINK_ICON_LOADING_CLASS,
+  detailTableRow,
+} from '../../detailTable/detailTableRow/detailTableRow';
 import { showErrorTooltip } from '../../errorTooltip/errorTooltip';
 import { SongFave } from '../../fave/songFave/songFave';
 import { LoadingUnderline } from '../../loadingUnderline/loadingUnderline';
 import { SongRating } from '../../ratings/songRating/songRating';
 import { requestsPanelSingleton } from '../../requestsPanel/requestsPanel';
 import type { detailSongRowContext } from './detailSongRow.context';
-import { detailSongRowTemplate } from './detailSongRow.template';
 import { songDetail } from './songDetail/songDetail';
 
-const DETAIL_SONG_ROW_COOL_CLASS = 'detail-table-row--cool';
-const DETAIL_LINK_CLASS = 'detail-songs-table-row-detail-link';
-const DETAIL_LINK_ICON_LOADING_CLASS = `${DETAIL_LINK_CLASS}-icon--loading`;
-
-function detailSongRow(
-  song: detailSongRowContext['song'],
-): ReturnType<typeof detailSongRowTemplate> {
+function detailSongRow(song: detailSongRowContext['song']): ReturnType<typeof detailTableRow> {
   let detailLoaded = false;
 
-  const template = detailSongRowTemplate({
-    song,
-    power: preferences.store.powerUserMode,
+  const template = detailTableRow({
+    title: song.title,
+    cool: song.cool,
+    url: song.url,
     artists: song.artist_parseable
       ? (JSON.parse(song.artist_parseable) as Array<components['schemas']['_artist']>)
       : [],
   });
 
   if (song.cool && song.cool_end) {
-    template.$root.classList.add(DETAIL_SONG_ROW_COOL_CLASS);
     template.cooldown.textContent = formatCooldownBrief(song.cool_end);
   }
 
-  if (template.length) {
-    template.length.textContent = formatSongLength(song.length);
-  }
+  template.length.textContent = formatSongLength(song.length);
 
   const rating = SongRating.create(song.id, song);
   template.fave.appendChild(SongFave.create(song.id, song, template.title, rating));
@@ -47,7 +42,7 @@ function detailSongRow(
 
   template.rating.appendChild(rating);
   if (song.requestable) {
-    template.title.classList.add('detail-songs-table-row-title--requestable');
+    template.title.classList.add('detail-table-row-title--requestable');
     template.title.addEventListener('click', (): void => {
       const loadingUnderline = LoadingUnderline.create();
       template.title.insertBefore(loadingUnderline, template.title.firstChild);
@@ -107,4 +102,4 @@ function detailSongRow(
   return template;
 }
 
-export { detailSongRow, DETAIL_SONG_ROW_COOL_CLASS };
+export { detailSongRow };

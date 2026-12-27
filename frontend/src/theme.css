@@ -89,6 +89,9 @@
   --row-bkg-alternating: #1f2123;
   --row-cool-bkg: --cooldown;
   --row-cool-bkg-alternating: #25264d;
+  --detail-table-icon-cell-width: calc(
+    var(--fave-width) + var(--padding-standard) + var(--padding-clickable)
+  );
 
   /* ==========================================
      IMAGES

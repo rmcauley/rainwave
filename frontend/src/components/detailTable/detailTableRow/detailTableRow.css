@@ -1,0 +1,144 @@
+.detail-table-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+
+  /* First row is the fixed-height data row (-1px for border-bottom); anything
+     appended after it (e.g. .song-detail) flows into an auto-height row. */
+  grid-template-rows: calc(var(--row-height) - 1px);
+  grid-auto-rows: auto;
+  padding: 0 var(--padding-standard);
+  align-items: center;
+  border-bottom: solid 1px transparent;
+  transition-property: background-color, border-bottom-color, color;
+
+  & > * {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 4. normal hover */
+  &:where(:hover) {
+    background-color: var(--item-hover-background);
+    border-bottom-color: var(--item-hover-border);
+  }
+
+  /* 3. cool */
+  &.detail-table-row--cool {
+    background-color: var(--item-cooldown-background);
+  }
+
+  /* 2. cool + hover */
+  &.detail-table-row--cool:where(:hover) {
+    background-color: var(--item-cooldown-hover-background);
+    border-bottom-color: var(--item-cooldown-hover-border);
+  }
+
+  /* 1. fave + hover */
+  &.detail-table-row--fave:where(:hover) {
+    background-color: var(--item-fave-hover-background);
+    border-bottom-color: var(--item-fave-hover-border);
+  }
+}
+
+.detail-table-row-detail-link {
+  grid-column: 1;
+}
+
+.detail-table-row-fave {
+  grid-column: 2;
+}
+
+.detail-table-row-title {
+  position: relative;
+  grid-column: 3;
+  min-width: 0;
+  padding-left: calc(var(--padding-standard) - var(--padding-clickable));
+
+  &.detail-table-row-title--requestable {
+    cursor: pointer;
+  }
+}
+
+.detail-table-row-artists {
+  grid-column: 4;
+  min-width: 0;
+
+  .detail-table-row-artists-artist + .detail-table-row-artists-artist {
+    &::before {
+      content: ', ';
+    }
+  }
+}
+
+.detail-table-row-cooldown {
+  grid-column: 5;
+}
+
+.detail-table-row-length {
+  grid-column: 6;
+}
+
+.detail-table-row-rating {
+  grid-column: 7;
+}
+
+.detail-table-row-url {
+  grid-column: 8;
+}
+
+.detail-table-row-icon-cell {
+  overflow: visible;
+  padding: 0 var(--padding-clickable);
+}
+
+/* Divs that contain the SVG icons */
+.detail-table-row-detail-link,
+.detail-table-row-url-link {
+  color: var(--text-dark35);
+
+  /* Same as .fave in baseFave.css */
+  display: block;
+  cursor: pointer;
+  padding: var(--padding-clickable);
+  margin: calc(-1 * var(--padding-clickable));
+  width: var(--fave-width);
+  height: var(--fave-width);
+
+  & svg {
+    width: var(--fave-width);
+    height: var(--fave-width);
+  }
+
+  &:hover {
+    color: var(--link-hover);
+  }
+
+  &.detail-table-row-detail-link--loaded {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+  }
+}
+
+@keyframes detail-icon-loading-bounce {
+  0% {
+    color: var(--text-dark35);
+    transform: translateY(0);
+  }
+
+  20% {
+    color: var(--text);
+    transform: translateY(6px);
+  }
+
+  40% {
+    color: var(--text-dark35);
+    transform: translateY(0);
+  }
+}
+
+.detail-table-row-detail-link-icon--loading {
+  animation: detail-icon-loading-bounce 600ms ease-in-out infinite;
+}

@@ -1,0 +1,26 @@
+.detail-songs-table {
+  --artists-width: 30%;
+  --cooldown-width: 5em;
+  --length-width: 5em;
+
+  grid-template-columns: var(--detail-table-icon-cell-width) /* 1 detail icon */
+    var(--detail-table-icon-cell-width) /* 2 fave */
+    minmax(0, 1fr) /* 3 title — effective "*" */
+    var(--artists-width) /* 4 artists — fixed share */
+    var(--cooldown-width) /* 5 cooldown */
+    var(--length-width) /* 6 length */
+    var(--rating-box-width) /* 7 rating */
+    var(--detail-table-icon-cell-width); /* 8 url */
+
+  @container detail-table (width < 500px) {
+    --artists-width: 0;
+    --cooldown-width: 0;
+    --length-width: 0;
+
+    .detail-table-row-artists,
+    .detail-table-row-cooldown,
+    .detail-table-row-length {
+      display: none;
+    }
+  }
+}

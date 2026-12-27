@@ -491,9 +491,10 @@ abstract class SearchList<T extends SearchListItem> {
     this.doSearch(this.template.searchInput.value);
   };
 
-  // oxlint-disable-next-line no-unused-vars
   onSearchKeyPress = (evt: KeyboardEvent): void => {
-    this.clearSearch();
+    if (evt.key === 'Escape') {
+      this.clearSearch();
+    }
   };
 
   private doSearchbarStyle = (): void => {

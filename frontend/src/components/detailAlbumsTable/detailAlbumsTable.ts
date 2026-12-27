@@ -1,23 +1,29 @@
 import { textHighlight } from '../../helpers/textHighlight';
 import type { components } from '../../rainwaveApi/rainwave-openapi';
 import { detailTableTemplate } from '../detailTable/detailTable.template';
+import type { DetailAlbumRow } from './detailAlbumRow/detailAlbumRow';
 import { detailAlbumRow } from './detailAlbumRow/detailAlbumRow';
+
+import './detailAlbumsTable.css';
 
 function detailAlbumsTable(
   albums: components['schemas']['albums'],
   header?: string,
   query?: string,
-): HTMLElement {
+): { el: HTMLElement; detailAlbumRows: DetailAlbumRow[] } {
+  const detailAlbumRows: DetailAlbumRow[] = [];
   const template = detailTableTemplate({ header });
+  template.table.classList.add('detail-albums-table');
   albums.forEach((album) => {
-    const albumTemplate = detailAlbumRow(album);
+    const albumRow = detailAlbumRow(album);
     if (query) {
-      textHighlight(albumTemplate.name, query);
+      textHighlight(albumRow.row.title, query);
     }
-    template.table.appendChild(albumTemplate.$root);
+    detailAlbumRows.push(albumRow);
+    template.table.appendChild(albumRow.row.$root);
   });
 
-  return template.$root;
+  return { el: template.$root, detailAlbumRows };
 }
 
 export { detailAlbumsTable };

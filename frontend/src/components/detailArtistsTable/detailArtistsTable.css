@@ -1,0 +1,20 @@
+.detail-artists-table {
+  grid-template-columns: 0 /* 1 detail icon */
+    0 /* 2 fave */
+    minmax(0, 1fr) /* 3 title */
+    0 /* 4 artists */
+    0 /* 5 cooldown */
+    0 /* 6 length */
+    0 /* 7 rating */
+    0; /* 8 url */
+
+  .detail-table-row-detail-link,
+  .detail-table-row-fave,
+  .detail-table-row-artists,
+  .detail-table-row-cooldown,
+  .detail-table-row-length,
+  .detail-table-row-rating,
+  .detail-table-row-url {
+    display: none;
+  }
+}

@@ -7,14 +7,17 @@ import { router } from '../../router/router';
 import { detailAlbumsTable } from '../detailAlbumsTable/detailAlbumsTable';
 import { detailArtistsTable } from '../detailArtistsTable/detailArtistsTable';
 import type { DetailSongRow } from '../detailPanel/detailPanel.context';
-import { updateDetailSongRows } from '../detailSongsTable/detailSongRow/updateDetailSongRows';
 import { detailSongsTable } from '../detailSongsTable/detailSongsTable';
+import type { DetailAlbumRow } from '../detailTable/detailTableRow/updateDetailTableRows';
+import { updateDetailTableRows } from '../detailTable/detailTableRow/updateDetailTableRows';
 import { getErrorText } from '../errorTooltip/errorTooltip';
 import { LoadingEffect } from '../loadingEffect/loadingEffect';
 import { Panel } from '../panel/panel';
 import { panelSearchBoxTemplate } from '../panelSearchBox/panelSearchBox.template';
 import { searchResultMessage } from '../searchResultMessage/searchResultMessage';
 import { searchPanelTemplate } from './searchPanel.template';
+
+import './searchPanel.css';
 
 class SearchPanel extends Panel {
   private template: ReturnType<typeof searchPanelTemplate> &
@@ -24,6 +27,7 @@ class SearchPanel extends Panel {
   // an album open that just went on or came off cooldown, it gets updated
   // without needing a reload from the server.
   private detailSongRows: DetailSongRow[];
+  private detailAlbumRows: DetailAlbumRow[];
   private schedHistory: components['schemas']['sched_history'];
   private albumsDiff: components['schemas']['album_diff'];
 
@@ -31,6 +35,7 @@ class SearchPanel extends Panel {
     super();
 
     this.detailSongRows = [];
+    this.detailAlbumRows = [];
     this.schedHistory = [];
     this.albumsDiff = [];
 
@@ -44,7 +49,7 @@ class SearchPanel extends Panel {
     };
 
     this.setHeader($l('search'));
-    this.el.appendChild(this.template.$root);
+    this.addBody(this.template.$root);
 
     this.template.searchForm.addEventListener('submit', this.onFormSubmit);
     this.template.searchSubmit?.addEventListener('click', this.onSubmitClick);
@@ -60,7 +65,12 @@ class SearchPanel extends Panel {
     });
     api.addEventListener('sdk_schedule_synced', () => {
       if (this.isOpen()) {
-        updateDetailSongRows(this.albumsDiff, this.schedHistory, this.detailSongRows);
+        updateDetailTableRows(
+          this.albumsDiff,
+          this.schedHistory,
+          this.detailSongRows,
+          this.detailAlbumRows,
+        );
       }
     });
 
@@ -146,9 +156,13 @@ class SearchPanel extends Panel {
     }
 
     if (payload.albums.length > 0) {
-      this.template.searchResults.appendChild(
-        detailAlbumsTable(payload.albums, $l('Albums'), query),
+      const { el: detailTable, detailAlbumRows } = detailAlbumsTable(
+        payload.albums,
+        $l('Albums'),
+        query,
       );
+      this.template.searchResults.appendChild(detailTable);
+      this.detailAlbumRows = detailAlbumRows;
     }
 
     if (payload.songs.length > 0) {

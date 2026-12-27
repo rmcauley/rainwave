@@ -1,0 +1,18 @@
+.detail-albums-table {
+  grid-template-columns: 0 /* 1 detail icon */
+    var(--detail-table-icon-cell-width) /* 2 fave */
+    minmax(0, 1fr) /* 3 title */
+    0 /* 4 artists */
+    0 /* 5 cooldown */
+    0 /* 6 length */
+    var(--rating-box-width) /* 7 rating */
+    0; /* 8 url */
+
+  .detail-table-row-detail-link,
+  .detail-table-row-artists,
+  .detail-table-row-cooldown,
+  .detail-table-row-length,
+  .detail-table-row-url {
+    display: none;
+  }
+}

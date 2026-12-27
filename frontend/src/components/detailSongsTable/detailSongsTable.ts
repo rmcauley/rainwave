@@ -5,6 +5,8 @@ import { detailSongRow } from './detailSongRow/detailSongRow';
 import type { DetailSong } from './detailSongRow/detailSongRow.context';
 import { detailSongsTableSort } from './detailSongsTableSort';
 
+import './detailSongsTable.css';
+
 function detailSongsTable(
   songs: Array<DetailSong>,
   header?: string,
