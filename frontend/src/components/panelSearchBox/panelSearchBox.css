@@ -67,3 +67,19 @@
     z-index: 1;
   }
 }
+
+/* 
+
+TODO: Javascript stateless clear button handling
+Remove clear button handling when done
+
+.panel-search-box-clear-input {
+  opacity: 0;
+  visibility: hidden;
+
+  .panel-search-box:has(.panel-search-box-input:not(:placeholder-shown)) & {
+    opacity: 1;
+    visibility: visible;
+    cursor: pointer;
+  }
+} */

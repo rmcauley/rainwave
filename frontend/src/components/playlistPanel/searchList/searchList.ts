@@ -1,14 +1,14 @@
-import { removeElement } from '../../../helpers/removeElement.js';
-import { isCurrentlyPowerUserMode } from '../../../helpers/viewportSizeAndLayout.js';
-import { makeSearchableString } from '../../../language/get-searchable-name.js';
-import { $l } from '../../../language/index.js';
-import { THEME_TRANSITION_DURATION } from '../../../theme.js';
-import { errorCard } from '../../errorCard/errorCard.js';
-import { LoadingEffect } from '../../loadingEffect/loadingEffect.js';
-import { LoadingUnderline } from '../../loadingUnderline/loadingUnderline.js';
-import { panelSearchBoxTemplate } from '../../panelSearchBox/panelSearchBox.template.js';
-import { searchResultMessage } from '../../searchResultMessage/searchResultMessage.js';
-import { searchListTemplate } from './searchList.template.js';
+import { removeElement } from '../../../helpers/removeElement';
+import { isCurrentlyPowerUserMode } from '../../../helpers/viewportSizeAndLayout';
+import { makeSearchableString } from '../../../language/get-searchable-name';
+import { $l } from '../../../language/index';
+import { THEME_TRANSITION_DURATION } from '../../../theme';
+import { errorCard } from '../../errorCard/errorCard';
+import { LoadingEffect } from '../../loadingEffect/loadingEffect';
+import { LoadingUnderline } from '../../loadingUnderline/loadingUnderline';
+import { panelSearchBoxTemplate } from '../../panelSearchBox/panelSearchBox.template';
+import { searchResultMessage } from '../../searchResultMessage/searchResultMessage';
+import { searchListTemplate } from './searchList.template';
 
 type SearchListItem = {
   id: number;
@@ -86,7 +86,7 @@ abstract class SearchList<T extends SearchListItem> {
 
     this.template.searchClear.addEventListener('click', this.onSearchCancelClick);
     this.template.searchInput.addEventListener('input', this.onSearchInput);
-    this.template.searchInput.addEventListener('keypress', this.onSearchKeyPress);
+    this.template.searchInput.addEventListener('keydown', this.onSearchKeyDown);
     this.template.list.addEventListener('scroll', this.onScroll, { passive: true });
 
     window.addEventListener('resize', this.onResize, { passive: true });
@@ -491,7 +491,7 @@ abstract class SearchList<T extends SearchListItem> {
     this.doSearch(this.template.searchInput.value);
   };
 
-  onSearchKeyPress = (evt: KeyboardEvent): void => {
+  onSearchKeyDown = (evt: KeyboardEvent): void => {
     if (evt.key === 'Escape') {
       this.clearSearch();
     }

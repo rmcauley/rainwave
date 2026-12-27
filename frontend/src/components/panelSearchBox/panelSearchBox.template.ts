@@ -14,7 +14,7 @@ function panelSearchBoxTemplate(context: panelSearchBoxContext) {
   v1.appendChild(v3);
   const v4 = document.createElement('input');
   v4.setAttribute('type', `text`);
-  v4.setAttribute('placeholder', '');
+  v4.setAttribute('placeholder', $l('search...'));
   v4.setAttribute('autocomplete', `off`);
   v4.setAttribute('autocorrect', `off`);
   v4.setAttribute('autocapitalize', `off`);

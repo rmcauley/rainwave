@@ -29,7 +29,7 @@ function updateDetailTableRows(
         row.$root.classList.add(DETAIL_TABLE_ROW_COOL_CLASS);
       } else if (albumDiff.cool) {
         song.cool = true;
-        song.cool_end = albumDiff.cool_lowest;
+        song.cool_end = Math.max(song.cool_end || 0, albumDiff.cool_lowest);
         row.$root.classList.add(DETAIL_TABLE_ROW_COOL_CLASS);
       } else if (song.cool_end && getServerTime() < song.cool_end) {
         song.cool = false;
@@ -57,4 +57,3 @@ function updateDetailTableRows(
 }
 
 export { updateDetailTableRows };
-export type { DetailAlbumRow };

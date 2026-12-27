@@ -5,7 +5,7 @@ import { AlbumFave } from '../../fave/albumFave/albumFave';
 import { AlbumRating } from '../../ratings/albumRating/albumRating';
 
 type DetailAlbumRow = {
-  album: { id: number; cool: boolean };
+  album: { id: number };
   row: ReturnType<typeof detailTableRow>;
 };
 
@@ -19,6 +19,9 @@ function detailAlbumRow(album: components['schemas']['albums'][number]): DetailA
 
   const rating = AlbumRating.create(album.id, album);
   template.fave.appendChild(AlbumFave.create(album.id, album, template.title, rating));
+  if (album.fave) {
+    template.$root.classList.add('detail-table-row--fave');
+  }
   template.rating.appendChild(rating);
 
   template.title.addEventListener('click', () => {

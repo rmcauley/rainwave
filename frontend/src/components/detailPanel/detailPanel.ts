@@ -67,11 +67,16 @@ class DetailPanel extends Panel {
     router.addEventListener('change', this.onRouteChange);
   }
 
+  clearContent = (): void => {
+    this.el.replaceChildren();
+    this.currentlyOpenId = undefined;
+    this.currentlyOpenRoute = undefined;
+    this.detailSongRows = [];
+  };
+
   onScheduleSync = (): void => {
     if (!this.isOpen() || !this.currentlyOpenRoute || !this.currentlyOpenId) {
-      this.el.replaceChildren();
-      this.currentlyOpenId = undefined;
-      this.currentlyOpenRoute = undefined;
+      this.clearContent();
       return;
     } else {
       updateDetailTableRows(this.albumsDiff, this.schedHistory, this.detailSongRows, []);
@@ -171,10 +176,9 @@ class DetailPanel extends Panel {
   };
 
   onError = (apiError: unknown): void => {
+    this.clearContent();
     this.setHeader($l('error'));
     this.replaceBody(errorCard(apiError));
-    this.currentlyOpenId = undefined;
-    this.currentlyOpenRoute = undefined;
   };
 }
 

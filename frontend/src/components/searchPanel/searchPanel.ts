@@ -4,11 +4,11 @@ import { api } from '../../rainwaveApi/api';
 import type { components, paths } from '../../rainwaveApi/rainwave-openapi';
 import { navigateTo } from '../../router/navigateTo';
 import { router } from '../../router/router';
+import type { DetailAlbumRow } from '../detailAlbumsTable/detailAlbumRow/detailAlbumRow';
 import { detailAlbumsTable } from '../detailAlbumsTable/detailAlbumsTable';
 import { detailArtistsTable } from '../detailArtistsTable/detailArtistsTable';
 import type { DetailSongRow } from '../detailPanel/detailPanel.context';
 import { detailSongsTable } from '../detailSongsTable/detailSongsTable';
-import type { DetailAlbumRow } from '../detailTable/detailTableRow/updateDetailTableRows';
 import { updateDetailTableRows } from '../detailTable/detailTableRow/updateDetailTableRows';
 import { getErrorText } from '../errorTooltip/errorTooltip';
 import { LoadingEffect } from '../loadingEffect/loadingEffect';
@@ -16,8 +16,6 @@ import { Panel } from '../panel/panel';
 import { panelSearchBoxTemplate } from '../panelSearchBox/panelSearchBox.template';
 import { searchResultMessage } from '../searchResultMessage/searchResultMessage';
 import { searchPanelTemplate } from './searchPanel.template';
-
-import './searchPanel.css';
 
 class SearchPanel extends Panel {
   private template: ReturnType<typeof searchPanelTemplate> &
@@ -53,7 +51,7 @@ class SearchPanel extends Panel {
 
     this.template.searchForm.addEventListener('submit', this.onFormSubmit);
     this.template.searchSubmit?.addEventListener('click', this.onSubmitClick);
-    this.template.searchInput.addEventListener('keypress', this.onInputKeypress);
+    this.template.searchInput.addEventListener('keydown', this.onInputKeyDown);
     this.template.searchInput.addEventListener('input', this.onInputChange);
     this.template.searchClear.addEventListener('click', this.onCancelClick);
 
@@ -94,9 +92,9 @@ class SearchPanel extends Panel {
   };
 
   clearResults = (): void => {
-    while (this.template.searchResults.lastChild) {
-      this.template.searchResults.removeChild(this.template.searchResults.lastChild);
-    }
+    this.template.searchResults.replaceChildren();
+    this.detailAlbumRows = [];
+    this.detailSongRows = [];
   };
 
   onError = (payload: unknown): void => {
@@ -117,11 +115,10 @@ class SearchPanel extends Panel {
     this.clearResults();
 
     this.template.searchInput.value = '';
-    this.template.$root.classList.remove('search-panel--has-value');
     this.resetColor();
   };
 
-  onInputKeypress = (evt: KeyboardEvent): void => {
+  onInputKeyDown = (evt: KeyboardEvent): void => {
     if (evt.key === 'Escape') {
       this.onClear();
     } else {
@@ -130,17 +127,7 @@ class SearchPanel extends Panel {
   };
 
   onInputChange = (): void => {
-    if (
-      this.template.searchInput.value &&
-      !this.template.$root.classList.contains('search-panel--has-value')
-    ) {
-      this.template.$root.classList.add('search-panel--has-value');
-    } else if (
-      !this.template.searchInput.value &&
-      this.template.$root.classList.contains('search-panel--has-value')
-    ) {
-      this.template.$root.classList.remove('search-panel--has-value');
-    }
+    // TODO: show search clear button here
   };
 
   onResults = (

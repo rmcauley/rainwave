@@ -39,8 +39,8 @@ function detailSongRow(song: detailSongRowContext['song']): ReturnType<typeof de
   if (song.fave) {
     template.$root.classList.add('detail-table-row--fave');
   }
-
   template.rating.appendChild(rating);
+
   if (song.requestable) {
     template.title.classList.add('detail-table-row-title--requestable');
     template.title.addEventListener('click', (): void => {

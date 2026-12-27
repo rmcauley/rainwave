@@ -17,4 +17,8 @@
   .detail-table-row-url {
     display: none;
   }
+
+  .detail-table-row-title {
+    cursor: pointer;
+  }
 }

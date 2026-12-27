@@ -57,7 +57,7 @@ class AlbumList extends SearchList<AlbumListItem> {
     this.template.searchBoxInner.appendChild(ratingFilter);
   }
 
-  onSearchKeyPress = (evt: KeyboardEvent): void => {
+  onSearchKeyDown = (evt: KeyboardEvent): void => {
     if (evt.key === 'Escape') {
       if (this.searchString === '') {
         this.filterToFave = false;
