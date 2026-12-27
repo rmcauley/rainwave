@@ -1,0 +1,10 @@
+.detail-table.detail-albums-table {
+  grid-template-columns: 0 /* 1 detail icon */
+    var(--detail-table-icon-cell-width) /* 2 fave */
+    minmax(0, 1fr) /* 3 title — effective "*" */
+    0 /* 4 artists — fixed share */
+    0 /* 5 cooldown */
+    0 /* 6 length */
+    var(--rating-box-width) /* 7 rating */
+    0; /* 8 url */
+}

@@ -5,7 +5,7 @@ import type { RainwaveParams, RainwaveResponse } from '../../rainwaveApi/types';
 import { navigateTo } from '../../router/navigateTo';
 import type { RouterOnChangeListener } from '../../router/router';
 import { router } from '../../router/router';
-import { updateDetailSongRows } from '../detailSongsTable/detailSongRow/updateDetailSongRows';
+import { updateDetailTableRows } from '../detailTable/detailTableRow/updateDetailTableRows';
 import { errorCard } from '../errorCard/errorCard';
 import { updateFaveElements, updateFaveElementsAllSongs } from '../fave/updateFaveElements';
 import { LoadingEffect } from '../loadingEffect/loadingEffect';
@@ -74,7 +74,7 @@ class DetailPanel extends Panel {
       this.currentlyOpenRoute = undefined;
       return;
     } else {
-      updateDetailSongRows(this.albumsDiff, this.schedHistory, this.detailSongRows);
+      updateDetailTableRows(this.albumsDiff, this.schedHistory, this.detailSongRows, []);
     }
   };
 

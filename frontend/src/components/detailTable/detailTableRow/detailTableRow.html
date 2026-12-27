@@ -1,0 +1,27 @@
+<div class="detail-table-row">
+  <div class="detail-table-row-icon-cell detail-table-row-detail-link" bind="detailLink">
+    <div class="detail-table-row-detail-link-icon" bind="detailLinkIcon">
+      <svg use="rw-info"></svg>
+    </div>
+  </div>
+  <div class="detail-table-row-icon-cell detail-table-row-fave" bind="fave"></div>
+  <div class="detail-table-row-title" title="{{ title }}" bind="title">
+    <span>{{ title }}</span>
+  </div>
+  <div class="detail-table-row-artists">
+    <for each="artists">
+      <a class="detail-table-row-artists-artist" href="#!/artist/{{ id }}">{{ name }}</a>
+    </for>
+  </div>
+  <div class="detail-table-row-cooldown" bind="cooldown"></div>
+  <div class="detail-table-row-length" bind="length"></div>
+  <div class="detail-table-row-rating" bind="rating"></div>
+
+  <div class="detail-table-row-icon-cell detail-table-row-url">
+    <if condition="url">
+      <a class="detail-table-row-url-link" href="{{ url }}" target="_blank">
+        <svg use="rw-external-link"></svg>
+      </a>
+    </if>
+  </div>
+</div>

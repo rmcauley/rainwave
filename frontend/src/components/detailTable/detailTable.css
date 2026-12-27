@@ -8,39 +8,3 @@
   padding: 0 var(--padding-standard);
   border-bottom: solid 1px var(--text-dark54);
 }
-
-.detail-table-table {
-  width: 100%;
-  table-layout: fixed;
-  border-collapse: collapse;
-}
-
-.detail-table-row {
-  border-bottom: solid 1px transparent;
-  transition-property: background-color, border-bottom-color, color;
-  align-items: center;
-  padding: 0 var(--padding-standard);
-
-  /* 4. normal hover */
-  &:where(:hover) {
-    background-color: var(--item-hover-background);
-    border-bottom-color: var(--item-hover-border);
-  }
-
-  /* 3. cool */
-  &.detail-table-row--cool {
-    background-color: var(--item-cooldown-background);
-  }
-
-  /* 2. cool + hover */
-  &.detail-table-row--cool:where(:hover) {
-    background-color: var(--item-cooldown-hover-background);
-    border-bottom-color: var(--item-cooldown-hover-border);
-  }
-
-  /* 1. fave + hover */
-  &.detail-table-row--fave:where(:hover) {
-    background-color: var(--item-fave-hover-background);
-    border-bottom-color: var(--item-fave-hover-border);
-  }
-}
