@@ -56,7 +56,7 @@ class SubmitRatingRequest(RegisteredUserAPIHandler):
             )
 
             self.response["rate_result"] = {
-                "rating_user": None,
+                "rating_user": float(input.rating),
                 "song_id": song_id,
                 "success": True,
                 "text": self.rainwave_locale.translate("rating_submitted"),

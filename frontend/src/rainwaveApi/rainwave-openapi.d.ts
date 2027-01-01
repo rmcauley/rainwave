@@ -742,6 +742,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/current_listeners': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['getCurrentListeners'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/delete_request': {
     parameters: {
       query?: never;
@@ -1294,8 +1310,9 @@ export interface components {
      */
     _election_song_type: 2 | 4;
     _error: {
-      code?: number;
-      success?: boolean;
+      code: number;
+      /** @enum {boolean} */
+      success: false;
       text: string;
       tl_key: components['schemas']['_api_error_key'];
       traceback?: string;
@@ -1363,7 +1380,7 @@ export interface components {
       port: number;
       protocol: string;
     };
-    _request_album: {
+    _song_album: {
       art: components['schemas']['_album_art'];
       id: number;
       name: string;
@@ -1372,6 +1389,8 @@ export interface components {
       rating_user: components['schemas']['_rating_user'];
       fave: boolean;
     };
+    /** @description The album a song belongs to, as an array that always has exactly one item. This is the permanent, canonical shape: clients can rely on albums[0] always existing. */
+    _song_albums: [components['schemas']['_song_album']];
     _request_line_entry: {
       line_expiry_election: components['schemas']['_time'] | null;
       line_expiry_tune_in: components['schemas']['_time'] | null;
@@ -1412,16 +1431,19 @@ export interface components {
       title: string;
       url: string | null;
     };
+    _song_album_bare: {
+      id: number;
+      name: string;
+    };
     _song_bare_album: {
-      albums: [
-        {
-          id: number;
-          name: string;
-        },
-      ];
+      albums: [components['schemas']['_song_album_bare']];
     };
     _song_bare_artist: {
       artists: components['schemas']['_artist'][];
+    };
+    _song_artist_parseable: {
+      /** @description JSON-encoded array of artists, each with id and name. */
+      artist_parseable: string;
     };
     _song_group: {
       id: number;
@@ -1434,14 +1456,16 @@ export interface components {
         requestable: boolean;
         sid: components['schemas']['_station_id'];
       };
-    _song_on_album: components['schemas']['_song_bare'] & {
-      artist_parseable: string;
-      added_on: components['schemas']['_time'];
-      cool: boolean;
-      cool_end: components['schemas']['_time'] | null;
-      origin_sid: components['schemas']['_station_id'];
-      requestable: boolean;
-    };
+    _song_in_group: components['schemas']['_song_in_cross_station_query'] &
+      components['schemas']['_song_artist_parseable'];
+    _song_on_album: components['schemas']['_song_bare'] &
+      components['schemas']['_song_artist_parseable'] & {
+        added_on: components['schemas']['_time'];
+        cool: boolean;
+        cool_end: components['schemas']['_time'] | null;
+        origin_sid: components['schemas']['_station_id'];
+        requestable: boolean;
+      };
     _station_id: number;
     _station_info: {
       album: string;
@@ -1474,7 +1498,7 @@ export interface components {
     /** @enum {string} */
     _timeline_entry_type: 'Election' | 'OneUp' | 'PVPElection';
     _timeline_song: components['schemas']['_song_bare'] & {
-      albums: [components['schemas']['_timeline_song_album']];
+      albums: components['schemas']['_song_albums'];
       artists: components['schemas']['_artist_with_order'][];
       cool: boolean;
       cool_end: number | null;
@@ -1493,15 +1517,6 @@ export interface components {
       request_count: number;
       request_id?: number | null;
       sid: components['schemas']['_station_id'];
-    };
-    _timeline_song_album: {
-      art: components['schemas']['_album_art'];
-      fave: boolean;
-      id: number;
-      name: string;
-      rating: number;
-      rating_user: components['schemas']['_rating_user'];
-      rating_complete: boolean;
     };
     _updated_album_rating: {
       id: number;
@@ -1628,7 +1643,10 @@ export interface components {
       sid: components['schemas']['_station_id'];
     };
     group: components['schemas']['_song_group'] & {
-      all_songs_for_sid: components['schemas']['_all_songs_in_cross_station_query'];
+      /** @description all_songs_for_sid[album_id] = [song1, song2, ...] - only songs on the station of the API request. */
+      all_songs_for_sid: {
+        [key: string]: components['schemas']['_song_in_group'][];
+      };
     };
     listener: {
       avatar: string | null;
@@ -1641,7 +1659,7 @@ export interface components {
       rank: string | null;
       rating_spread: components['schemas']['_listener_rating_spread_item'][];
       ratings_by_station: components['schemas']['_listener_ratings_by_station'][];
-      ratings_completion: {
+      rating_completion: {
         1: number;
         2: number;
         3: number;
@@ -1702,7 +1720,7 @@ export interface components {
     request_unrated_songs_result: components['schemas']['_boolean_result'];
     requests: (components['schemas']['_song_bare'] &
       components['schemas']['_song_bare_artist'] & {
-        albums: [components['schemas']['_request_album']];
+        albums: components['schemas']['_song_albums'];
         cool: boolean;
         cool_end: components['schemas']['_time'] | null;
         elec_blocked: boolean;
@@ -1720,8 +1738,8 @@ export interface components {
     sched_current: components['schemas']['_timeline_entry'];
     sched_history: components['schemas']['_timeline_entry'][];
     sched_next: components['schemas']['_timeline_entry'][];
-    song: {
-      album: [components['schemas']['_request_album']];
+    song: components['schemas']['_song_bare'] & {
+      albums: components['schemas']['_song_albums'];
       artists: components['schemas']['_artist_with_order'][];
       cool: boolean;
       elec_blocked: boolean;
@@ -1739,7 +1757,7 @@ export interface components {
       /** @deprecated */
       request_rank_percentile: number;
       sid: components['schemas']['_station_id'];
-      rating_histogram?: components['schemas']['_rating_histogram'];
+      rating_histogram: components['schemas']['_rating_histogram'];
     };
     _search_song: components['schemas']['_song_bare'] & {
       added_on: components['schemas']['_time'];
@@ -1754,6 +1772,10 @@ export interface components {
     station_list: {
       [key: string]: components['schemas']['_station_list_station'];
     };
+    current_listeners: {
+      id: number;
+      name: string;
+    }[];
     station_song_count: {
       sid: components['schemas']['_station_id'];
       song_count: number;
@@ -3533,6 +3555,31 @@ export interface operations {
       };
     };
   };
+  getCurrentListeners: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            current_listeners: components['schemas']['current_listeners'];
+          };
+        };
+      };
+    };
+  };
   deleteRequest: {
     parameters: {
       query?: never;
@@ -3923,7 +3970,7 @@ export interface operations {
         };
         content: {
           'application/json': {
-            request_line_result: components['schemas']['request_line'];
+            request_line: components['schemas']['request_line'];
           };
         };
       };

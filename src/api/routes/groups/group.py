@@ -1,5 +1,3 @@
-from typing import Literal, cast
-
 from psycopg import sql
 from api import rainwave_dto, rainwave_typeddicts
 from api.exceptions import APIException
@@ -11,6 +9,7 @@ from common.db.cursor import get_cursor
 from common.playlist.artist.get_song_list_for_artist_display import (
     SongListForArtistDisplayRow,
     get_select_sql_for_songs_for_artist_or_group_display,
+    song_for_artist_or_group_display_to_api,
 )
 from common.playlist.song_group.song_group import SongGroupRow
 
@@ -51,8 +50,8 @@ class GroupHandler(APIHandler):
                 input.id,
             )
 
-            # all_songs_for_sid[album_id][station_id] = [song1, song2...]
-            all_songs_for_sid: rainwave_typeddicts.AllSongsInCrossStationQuery = {}
+            # all_songs_for_sid[album_id] = [song1, song2...]
+            all_songs_for_sid: dict[str, list[rainwave_typeddicts.SongInGroup]] = {}
             requestable = (
                 True
                 if self.optional_user and not self.optional_user.is_anonymous()
@@ -66,35 +65,10 @@ class GroupHandler(APIHandler):
 
                 song["requestable"] = requestable and song["requestable"]
 
-                album_id_index = str(song["album_id"])
-                sid_index = cast(
-                    Literal["1", "2", "3", "4", "5", "6"], str(song["sid"])
-                )
-
-                if not all_songs_for_sid.get(album_id_index, None):
-                    all_songs_for_sid[album_id_index] = {}
-                album_dict = all_songs_for_sid.get(album_id_index, {})
-
-                if not sid_index in album_dict:
-                    album_dict[sid_index] = []
-
-                album_dict[sid_index].append(
+                all_songs_for_sid.setdefault(str(song["album_id"]), []).append(
                     {
-                        "albums": [
-                            {"id": song["album_id"], "name": song["album_name"]}
-                        ],
-                        "id": song["id"],
-                        "sid": song["sid"],
-                        "title": song["title"],
-                        "rating": song["rating"],
-                        "requestable": song["requestable"],
-                        "length": song["length"],
-                        "cool": song["cool"],
-                        "url": song["url"],
-                        "link_text": song["link_text"],
-                        "rating_user": song["rating_user"],
-                        "fave": song["fave"],
-                        "cool_end": song["cool_end"],
+                        **song_for_artist_or_group_display_to_api(song),
+                        "artist_parseable": song["artist_parseable"],
                     }
                 )
             self.response["group"] = {

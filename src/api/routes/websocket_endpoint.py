@@ -12,7 +12,7 @@ from tornado import httputil
 from tornado.httputil import HTTPConnection
 
 from api import fieldtypes
-from api.exceptions import APIException
+from api.exceptions import APIException, make_api_error
 from api.helpers.get_station_info import get_station_info
 from api.helpers.get_browser_locale import get_browser_locale
 from api.helpers.rating_preload import RatingPreload
@@ -112,10 +112,9 @@ class WebsocketEndpoint(RainwaveWebsocketHandler):
         if not self.sid in stations.station_ids:
             self.write_rainwave_response(
                 {
-                    "wserror": {
-                        "tl_key": "invalid_station_id",
-                        "text": self.rainwave_locale.translate("invalid_station_id"),
-                    }
+                    "wserror": make_api_error(
+                        self.rainwave_locale, "invalid_station_id", 400
+                    )
                 }
             )
             return
@@ -206,10 +205,12 @@ class WebsocketEndpoint(RainwaveWebsocketHandler):
         except:
             self.write_rainwave_response(
                 {
-                    "wserror": {
-                        "tl_key": "invalid_request",
-                        "text": "Invalid JSON sent on websocket.",
-                    }
+                    "wserror": make_api_error(
+                        self.rainwave_locale,
+                        "invalid_request",
+                        400,
+                        text="Invalid JSON sent on websocket.",
+                    )
                 }
             )
             return
@@ -219,13 +220,12 @@ class WebsocketEndpoint(RainwaveWebsocketHandler):
         if not rw_message.get("action"):
             self.write_rainwave_response(
                 {
-                    "wserror": {
-                        "tl_key": "missing_argument",
-                        "text": self.rainwave_locale.translate(
-                            "missing_argument",
-                            {"argument": "action"},
-                        ),
-                    }
+                    "wserror": make_api_error(
+                        self.rainwave_locale,
+                        "missing_argument",
+                        400,
+                        {"argument": "action"},
+                    )
                 }
             )
             return
@@ -238,10 +238,12 @@ class WebsocketEndpoint(RainwaveWebsocketHandler):
                 # used to guess other users' keys without ever being closed.
                 self.write_rainwave_response(
                     {
-                        "wserror": {
-                            "tl_key": "invalid_request",
-                            "text": "Already authenticated on this websocket.",
-                        }
+                        "wserror": make_api_error(
+                            self.rainwave_locale,
+                            "invalid_request",
+                            400,
+                            text="Already authenticated on this websocket.",
+                        )
                     }
                 )
                 return
@@ -256,12 +258,7 @@ class WebsocketEndpoint(RainwaveWebsocketHandler):
             return
         elif user is None:
             self.write_rainwave_response(
-                {
-                    "wserror": {
-                        "tl_key": "auth_required",
-                        "text": self.rainwave_locale.translate("auth_required"),
-                    }
-                }
+                {"wserror": make_api_error(self.rainwave_locale, "auth_required", 403)}
             )
             # The frontend always authenticates first, so this is not a normal
             # client. Closing hands it to nginx's connection limits.
@@ -307,12 +304,7 @@ class WebsocketEndpoint(RainwaveWebsocketHandler):
         endpoint_class = api_endpoints.get(api_endpoint, None)
         if endpoint_class is None or not issubclass(endpoint_class, APIHandler):
             self.write_rainwave_response(
-                {
-                    "wserror": {
-                        "tl_key": "404",
-                        "text": self.rainwave_locale.translate("404"),
-                    }
-                }
+                {"wserror": make_api_error(self.rainwave_locale, "404", 404)}
             )
             return
 
@@ -396,12 +388,9 @@ class WebsocketEndpoint(RainwaveWebsocketHandler):
         if not await cache_get_station(self.sid, "backend_ok"):
             await self.write_rainwave_response_async(
                 {
-                    "sync_result": {
-                        "code": 403,
-                        "success": False,
-                        "text": self.rainwave_locale.translate("station_offline"),
-                        "tl_key": "station_offline",
-                    }
+                    "sync_result": make_api_error(
+                        self.rainwave_locale, "station_offline", 403
+                    )
                 }
             )
             return
@@ -429,12 +418,9 @@ class WebsocketEndpoint(RainwaveWebsocketHandler):
             try:
                 await self.write_rainwave_response_async(
                     {
-                        "sync_result": {
-                            "code": 500,
-                            "success": False,
-                            "text": self.rainwave_locale.translate("internal_error"),
-                            "tl_key": "internal_error",
-                        }
+                        "sync_result": make_api_error(
+                            self.rainwave_locale, "internal_error", 500
+                        )
                     }
                 )
             except Exception:
@@ -454,10 +440,9 @@ class WebsocketEndpoint(RainwaveWebsocketHandler):
             # shamelessly fake an error.
             await self.write_rainwave_response_async(
                 {
-                    "sync_result": {
-                        "tl_key": "station_offline",
-                        "text": self.rainwave_locale.translate("station_offline"),
-                    }
+                    "sync_result": make_api_error(
+                        self.rainwave_locale, "station_offline", 403
+                    )
                 }
             )
 
@@ -465,24 +450,24 @@ class WebsocketEndpoint(RainwaveWebsocketHandler):
         if not "sched_id" in message or not message["sched_id"]:
             self.write_rainwave_response(
                 {
-                    "wserror": {
-                        "tl_key": "missing_argument",
-                        "text": self.rainwave_locale.translate(
-                            "missing_argument", {"argument": "sched_id"}
-                        ),
-                    }
+                    "wserror": make_api_error(
+                        self.rainwave_locale,
+                        "missing_argument",
+                        400,
+                        {"argument": "sched_id"},
+                    )
                 }
             )
             return
         if not isinstance(message["sched_id"], numbers.Number):
             self.write_rainwave_response(
                 {
-                    "wserror": {
-                        "tl_key": "invalid_argument",
-                        "text": self.rainwave_locale.translate(
-                            "invalid_argument", {"argument": "sched_id"}
-                        ),
-                    }
+                    "wserror": make_api_error(
+                        self.rainwave_locale,
+                        "invalid_argument",
+                        400,
+                        {"argument": "sched_id"},
+                    )
                 }
             )
             return

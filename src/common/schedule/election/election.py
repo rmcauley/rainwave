@@ -301,6 +301,8 @@ class Election(TimelineEntryBase):
         self, cursor: RainwaveCursor, entry: ElectionEntry
     ) -> rainwave_typeddicts.TimelineSong:
         timeline_song = await entry["song_on_station"].to_api_timeline_song(cursor)
+        timeline_song["elec_request_user_id"] = entry["elec_request_user_id"]
+        timeline_song["elec_request_username"] = entry["elec_request_username"]
         timeline_song["entry_id"] = entry["entry_id"]
         timeline_song["entry_position"] = entry["entry_position"]
         timeline_song["entry_type"] = cast(

@@ -1924,6 +1924,42 @@
         "tags": ["Core"]
       }
     },
+    "/current_listeners": {
+      "post": {
+        "operationId": "getCurrentListeners",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {},
+                "required": [],
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "current_listeners": {
+                      "$ref": "#/components/schemas/current_listeners"
+                    }
+                  },
+                  "required": ["current_listeners"],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": ["Core"]
+      }
+    },
     "/delete_request": {
       "post": {
         "operationId": "deleteRequest",
@@ -2366,7 +2402,10 @@
               "schema": {
                 "properties": {
                   "rating": {
-                    "type": "number"
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 5,
+                    "multipleOf": 0.5
                   },
                   "song_id": {
                     "type": "integer"
@@ -2488,11 +2527,11 @@
               "application/json": {
                 "schema": {
                   "properties": {
-                    "request_line_result": {
+                    "request_line": {
                       "$ref": "#/components/schemas/request_line"
                     }
                   },
-                  "required": ["request_line_result"],
+                  "required": ["request_line"],
                   "type": "object"
                 }
               }
@@ -3207,7 +3246,8 @@
             "type": "number"
           },
           "success": {
-            "type": "boolean"
+            "type": "boolean",
+            "enum": [false]
           },
           "text": {
             "type": "string"
@@ -3219,7 +3259,7 @@
             "type": "string"
           }
         },
-        "required": ["status", "tl_key", "text"],
+        "required": ["code", "success", "tl_key", "text"],
         "type": "object"
       },
       "_listener_rating_spread_item": {
@@ -3428,7 +3468,7 @@
         "required": ["name", "protocol", "hostname", "port"],
         "type": "object"
       },
-      "_request_album": {
+      "_song_album": {
         "properties": {
           "art": {
             "$ref": "#/components/schemas/_album_art"
@@ -3454,6 +3494,17 @@
         },
         "required": ["name", "id", "rating", "rating_user", "rating_complete", "art", "fave"],
         "type": "object"
+      },
+      "_song_albums": {
+        "description": "The album a song belongs to, as an array that always has exactly one item. This is the permanent, canonical shape: clients can rely on albums[0] always existing.",
+        "type": "array",
+        "prefixItems": [
+          {
+            "$ref": "#/components/schemas/_song_album"
+          }
+        ],
+        "minItems": 1,
+        "maxItems": 1
       },
       "_request_line_entry": {
         "properties": {
@@ -3631,38 +3682,32 @@
             ]
           }
         },
-        "required": [
-          "albums",
-          "artists",
-          "fave",
-          "id",
-          "length",
-          "link_text",
-          "rating_user",
-          "rating",
-          "title",
-          "url"
-        ],
+        "required": ["fave", "id", "length", "link_text", "rating_user", "rating", "title", "url"],
+        "type": "object"
+      },
+      "_song_album_bare": {
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": ["id", "name"],
         "type": "object"
       },
       "_song_bare_album": {
         "properties": {
           "albums": {
+            "type": "array",
             "prefixItems": [
               {
-                "properties": {
-                  "id": {
-                    "type": "integer"
-                  },
-                  "name": {
-                    "type": "string"
-                  }
-                },
-                "required": ["id", "name"],
-                "type": "object"
+                "$ref": "#/components/schemas/_song_album_bare"
               }
             ],
-            "type": "array"
+            "minItems": 1,
+            "maxItems": 1
           }
         },
         "required": ["albums"],
@@ -3678,6 +3723,16 @@
           }
         },
         "required": ["artists"],
+        "type": "object"
+      },
+      "_song_artist_parseable": {
+        "properties": {
+          "artist_parseable": {
+            "description": "JSON-encoded array of artists, each with id and name.",
+            "type": "string"
+          }
+        },
+        "required": ["artist_parseable"],
         "type": "object"
       },
       "_song_group": {
@@ -3727,16 +3782,26 @@
           }
         ]
       },
+      "_song_in_group": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/_song_in_cross_station_query"
+          },
+          {
+            "$ref": "#/components/schemas/_song_artist_parseable"
+          }
+        ]
+      },
       "_song_on_album": {
         "allOf": [
           {
             "$ref": "#/components/schemas/_song_bare"
           },
           {
+            "$ref": "#/components/schemas/_song_artist_parseable"
+          },
+          {
             "properties": {
-              "artist_parseable": {
-                "type": "string"
-              },
               "added_on": {
                 "$ref": "#/components/schemas/_time"
               },
@@ -3760,14 +3825,7 @@
                 "type": "boolean"
               }
             },
-            "required": [
-              "origin_sid",
-              "added_on",
-              "requestable",
-              "cool",
-              "cool_end",
-              "artist_parseable"
-            ],
+            "required": ["origin_sid", "added_on", "requestable", "cool", "cool_end"],
             "type": "object"
           }
         ]
@@ -3920,12 +3978,7 @@
           {
             "properties": {
               "albums": {
-                "prefixItems": [
-                  {
-                    "$ref": "#/components/schemas/_timeline_song_album"
-                  }
-                ],
-                "type": "array"
+                "$ref": "#/components/schemas/_song_albums"
               },
               "artists": {
                 "items": {
@@ -4039,33 +4092,6 @@
             "type": "object"
           }
         ]
-      },
-      "_timeline_song_album": {
-        "properties": {
-          "art": {
-            "$ref": "#/components/schemas/_album_art"
-          },
-          "fave": {
-            "type": "boolean"
-          },
-          "id": {
-            "type": "integer"
-          },
-          "name": {
-            "type": "string"
-          },
-          "rating": {
-            "type": "number"
-          },
-          "rating_user": {
-            "$ref": "#/components/schemas/_rating_user"
-          },
-          "rating_complete": {
-            "type": "boolean"
-          }
-        },
-        "required": ["id", "rating", "art", "name", "rating_user", "fave", "rating_complete"],
-        "type": "object"
       },
       "_updated_album_rating": {
         "properties": {
@@ -4559,7 +4585,14 @@
           {
             "properties": {
               "all_songs_for_sid": {
-                "$ref": "#/components/schemas/_all_songs_in_cross_station_query"
+                "description": "all_songs_for_sid[album_id] = [song1, song2, ...] - only songs on the station of the API request.",
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/_song_in_group"
+                  }
+                }
               }
             },
             "required": ["all_songs_for_sid"],
@@ -4622,7 +4655,7 @@
             },
             "type": "array"
           },
-          "ratings_completion": {
+          "rating_completion": {
             "properties": {
               "1": {
                 "type": "integer"
@@ -4705,7 +4738,7 @@
           "rank",
           "rating_spread",
           "ratings_by_station",
-          "ratings_completion",
+          "rating_completion",
           "regdate",
           "requests_by_source_station",
           "requests_by_station",
@@ -4864,12 +4897,7 @@
             {
               "properties": {
                 "albums": {
-                  "prefixItems": [
-                    {
-                      "$ref": "#/components/schemas/_request_album"
-                    }
-                  ],
-                  "type": "array"
+                  "$ref": "#/components/schemas/_song_albums"
                 },
                 "cool": {
                   "type": "boolean"
@@ -4961,88 +4989,91 @@
         "type": "array"
       },
       "song": {
-        "properties": {
-          "album": {
-            "prefixItems": [
-              {
-                "$ref": "#/components/schemas/_request_album"
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/_song_bare"
+          },
+          {
+            "properties": {
+              "albums": {
+                "$ref": "#/components/schemas/_song_albums"
+              },
+              "artists": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/_artist_with_order"
+                }
+              },
+              "cool": {
+                "type": "boolean"
+              },
+              "elec_blocked": {
+                "type": "boolean"
+              },
+              "elec_blocked_by": {
+                "$ref": "#/components/schemas/_elec_blocked_by"
+              },
+              "groups": {
+                "items": {
+                  "$ref": "#/components/schemas/_song_group"
+                },
+                "type": "array"
+              },
+              "origin_sid": {
+                "$ref": "#/components/schemas/_station_id"
+              },
+              "rating_allowed": {
+                "type": "boolean"
+              },
+              "rating_count": {
+                "type": "integer"
+              },
+              "rating_rank": {
+                "type": "integer"
+              },
+              "rating_rank_percentile": {
+                "type": "integer"
+              },
+              "request_count": {
+                "deprecated": true,
+                "type": "integer"
+              },
+              "request_rank": {
+                "deprecated": true,
+                "type": "integer"
+              },
+              "request_rank_percentile": {
+                "deprecated": true,
+                "type": "integer"
+              },
+              "sid": {
+                "$ref": "#/components/schemas/_station_id"
+              },
+              "rating_histogram": {
+                "$ref": "#/components/schemas/_rating_histogram"
               }
-            ],
-            "type": "array"
-          },
-          "artists": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/_artist_with_order"
-            }
-          },
-          "cool": {
-            "type": "boolean"
-          },
-          "elec_blocked": {
-            "type": "boolean"
-          },
-          "elec_blocked_by": {
-            "$ref": "#/components/schemas/_elec_blocked_by"
-          },
-          "groups": {
-            "items": {
-              "$ref": "#/components/schemas/_song_group"
             },
-            "type": "array"
-          },
-          "origin_sid": {
-            "$ref": "#/components/schemas/_station_id"
-          },
-          "rating_allowed": {
-            "type": "boolean"
-          },
-          "rating_count": {
-            "type": "integer"
-          },
-          "rating_rank": {
-            "type": "integer"
-          },
-          "rating_rank_percentile": {
-            "type": "integer"
-          },
-          "request_count": {
-            "deprecated": true,
-            "type": "integer"
-          },
-          "request_rank": {
-            "deprecated": true,
-            "type": "integer"
-          },
-          "request_rank_percentile": {
-            "deprecated": true,
-            "type": "integer"
-          },
-          "sid": {
-            "$ref": "#/components/schemas/_station_id"
-          },
-          "rating_histogram": {
-            "$ref": "#/components/schemas/_rating_histogram"
+            "required": [
+              "albums",
+              "artists",
+              "cool",
+              "elec_blocked_by",
+              "elec_blocked",
+              "groups",
+              "origin_sid",
+              "rating_allowed",
+              "rating_count",
+              "rating_rank_percentile",
+              "rating_rank",
+              "request_count",
+              "request_rank_percentile",
+              "request_rank",
+              "sid",
+              "rating_histogram"
+            ],
+            "type": "object"
           }
-        },
-        "required": [
-          "album",
-          "artists",
-          "cool",
-          "elec_blocked_by",
-          "elec_blocked",
-          "groups",
-          "origin_sid",
-          "rating_allowed",
-          "rating_count",
-          "rating_rank_percentile",
-          "rating_rank",
-          "request_count",
-          "request_rank_percentile",
-          "request_rank",
-          "sid"
-        ],
-        "type": "object"
+        ]
       },
       "_search_song": {
         "allOf": [
@@ -5104,6 +5135,21 @@
           "$ref": "#/components/schemas/_station_list_station"
         },
         "type": "object"
+      },
+      "current_listeners": {
+        "items": {
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": ["id", "name"],
+          "type": "object"
+        },
+        "type": "array"
       },
       "station_song_count": {
         "items": {

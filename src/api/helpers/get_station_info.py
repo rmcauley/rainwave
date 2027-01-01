@@ -2,9 +2,8 @@ from typing import TypedDict
 
 from api.exceptions import APIException
 from api.helpers.rating_preload import (
-    AlbumRatings,
     RatingPreload,
-    SongRatings,
+    attach_rating_to_song,
     collect_timeline_song_album_ids,
 )
 from api.helpers.user_vote_cache import get_user_vote_cache
@@ -12,7 +11,6 @@ from api.rainwave_return_key_to_open_api import RainwaveResponse
 from common.cache.station_cache import cache_get_station
 from common.cache.timeline_cache import get_timeline_api_cache
 from common.db.cursor import RainwaveCursor
-from api import rainwave_typeddicts
 from common.locale.rainwave_locale import RainwaveLocale
 from common.requests.get_user_requests import get_user_requests, user_requests_to_api
 from common.schedule.is_api_timeline_entry_an_election import (
@@ -30,22 +28,8 @@ class SongRatingRow(TypedDict):
 class AlbumRatingRow(TypedDict):
     album_id: int
     album_rating_user: float | None
+    album_rating_complete: bool | None
     album_fave: bool | None
-
-
-def _attach_rating_to_song(
-    song_ratings: SongRatings,
-    album_ratings: AlbumRatings,
-    song: rainwave_typeddicts.TimelineSong,
-) -> None:
-    rating_user, fave = song_ratings.get(song["id"], (None, None))
-    album_rating_user, album_fave = album_ratings.get(
-        song["albums"][0]["id"], (None, None)
-    )
-    song["rating_user"] = rating_user
-    song["fave"] = fave
-    song["albums"][0]["rating_user"] = album_rating_user
-    song["albums"][0]["fave"] = album_fave
 
 
 async def get_station_info(
@@ -106,6 +90,7 @@ async def get_station_info(
                     SELECT 
                         r4_album_sid.album_id AS album_id,
                         album_rating_user, 
+                        album_rating_complete,
                         album_fave 
                     FROM r4_album_sid 
                         LEFT JOIN r4_album_ratings ON (
@@ -133,6 +118,7 @@ async def get_station_info(
                     row["album_id"]: (
                         row["album_rating_user"],
                         row["album_fave"],
+                        row["album_rating_complete"] or False,
                     )
                     for row in album_rating_rows
                 }
@@ -158,12 +144,12 @@ async def get_station_info(
 
             for upnext in sched_next:
                 for song in upnext["songs"]:
-                    _attach_rating_to_song(song_ratings, album_ratings, song)
+                    attach_rating_to_song(song_ratings, album_ratings, song)
             for song in sched_current["songs"]:
-                _attach_rating_to_song(song_ratings, album_ratings, song)
+                attach_rating_to_song(song_ratings, album_ratings, song)
             for history_entry in sched_history:
                 for song in history_entry["songs"]:
-                    _attach_rating_to_song(song_ratings, album_ratings, song)
+                    attach_rating_to_song(song_ratings, album_ratings, song)
                     if optional_user.has_perks():
                         song["rating_allowed"] = True
                     elif (

@@ -223,7 +223,7 @@ class ListenerDetailRequest(APIHandler):
                     / float(object_counts.num_origin_songs[row["sid"]])
                     * 100
                 )
-            rating_completion: rainwave_typeddicts.RatingsCompletion = {
+            rating_completion: rainwave_typeddicts.RatingCompletion = {
                 "1": rating_completion_dict.get("1", 0),
                 "2": rating_completion_dict.get("2", 0),
                 "3": rating_completion_dict.get("3", 0),
@@ -244,7 +244,7 @@ class ListenerDetailRequest(APIHandler):
                 "rank": user["rank"],
                 "rating_spread": rating_spread,
                 "ratings_by_station": ratings_by_station,
-                "ratings_completion": rating_completion,
+                "rating_completion": rating_completion,
                 "regdate": user["regdate"],
                 "requests_by_source_station": requests_by_source_station,
                 "requests_by_station": requests_by_station,

@@ -24,12 +24,13 @@ class ErrorReport(AuthRequiredAPIHandler):
     sid_required = False
 
     async def prepare(self):
-        if not self.request.headers.get("Referer"):
+        referer = self.request.headers.get("Referer")
+        if not referer:
             raise APIException(
                 "auth_failed",
                 "Error reporting cannot be made from an external address. (no referral)",
             )
-        refhost = urlsplit(self.request.headers.get("Referer")).hostname
+        refhost = urlsplit(referer).hostname
         failed = True
         if refhost == config.hostname:
             failed = False

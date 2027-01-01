@@ -41,6 +41,20 @@ class TestInfo(RequestClassesTestCase):
         assert payload["all_stations_info"]["1"]["title"]
 
     @gen_test
+    async def test_timeline_songs_have_album_artists_and_groups(self) -> None:
+        for auth_data in (self._auth_data(), self._anon_auth_data()):
+            payload = self.payload(await self.post_form("/api4/info", auth_data))
+            timeline = [
+                payload["sched_current"],
+                *payload["sched_next"],
+                *payload["sched_history"],
+            ]
+            for song in [song for entry in timeline for song in entry["songs"]]:
+                assert len(song["albums"]) == 1
+                assert song["artists"]
+                assert song["groups"]
+
+    @gen_test
     async def test_stations_returns_list(self) -> None:
         response = await self.post_form("/api4/stations", self._auth_data())
         payload = self.payload(response)

@@ -16,7 +16,7 @@ def user_to_api_private(user: UserBase) -> rainwave_typeddicts.UserInfo:
         "lock_sid": private_data["lock_sid"],
         "lock": private_data["lock"],
         "name": public_data["name"],
-        "new_privmsg": False,
+        "new_privmsg": 0,
         "perks": private_data["perks"],
         "rate_anything": private_data["rate_anything"],
         "request_expires_at": private_data["request_expires_at"],

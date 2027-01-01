@@ -9,7 +9,10 @@ const groupDetail: DetailRenderer<'group'> = (payload) => {
   const group = payload.group;
   const element = document.createElement('div');
 
-  const tablesData = getDetailTableDataFromSongsAcrossStations(group.all_songs_for_sid, false);
+  const tablesData = getDetailTableDataFromSongsAcrossStations(
+    { [api.sid]: group.all_songs_for_sid },
+    false,
+  );
 
   const detailSongRows: DetailSongRow[] = [];
 

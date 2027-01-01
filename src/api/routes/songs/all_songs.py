@@ -36,7 +36,7 @@ class AllSongsHandler(RegisteredUserAPIHandler):
                         album_name,
                         CAST(ROUND(CAST(song_rating AS NUMERIC), 1) AS REAL) AS rating,
                         song_rating_user AS rating_user,
-                        song_fave AS fave
+                        COALESCE(song_fave, FALSE) AS fave
                     FROM r4_songs
                     JOIN r4_song_sid USING (song_id)
                     JOIN r4_albums USING (album_id)

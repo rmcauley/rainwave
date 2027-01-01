@@ -43,6 +43,7 @@ class FakeCursor:
                     "user_id": 2,
                     "album_id": 100,
                     "album_rating_user": 4.0,
+                    "album_rating_complete": True,
                 }
             ]
         if "FROM r4_album_faves" in query_text:
@@ -108,8 +109,8 @@ def test_get_rating_preload_batches_and_merges_album_faves() -> None:
     assert preload.user_ids == {2, 3}
     assert preload.song_ratings_by_user[2][10] == (4.5, True)
     assert preload.song_ratings_by_user[3][20] == (3.5, False)
-    assert preload.album_ratings_by_user[2][100] == (4.0, True)
-    assert preload.album_ratings_by_user[3][200] == (None, True)
+    assert preload.album_ratings_by_user[2][100] == (4.0, True, True)
+    assert preload.album_ratings_by_user[3][200] == (None, True, False)
 
 
 def test_websocket_update_all_passes_one_preload_to_snapshot_sessions(

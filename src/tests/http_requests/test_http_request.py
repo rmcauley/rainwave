@@ -45,6 +45,31 @@ class TestRequest(RequestClassesTestCase):
         assert payload["error"]["tl_key"] == "login_required"
 
     @gen_test
+    async def test_request_song(self) -> None:
+        song_id = 50
+        await self.post_form("/api4/clear_requests", self._auth_data())
+        response = await self.post_form(
+            "/api4/request", self._auth_data(song_id=song_id)
+        )
+        payload = self.payload(response)
+        assert payload["request_result"]["success"] is True
+
+        song = self.payload(
+            await self.post_form("/api4/song", self._auth_data(id=song_id))
+        )["song"]
+        requests = self.payload(await self.post_form("/api4/info", self._auth_data()))[
+            "requests"
+        ]
+        assert [request["id"] for request in requests] == [song_id]
+        assert requests[0]["artists"] == [
+            {"id": artist["id"], "name": artist["name"]} for artist in song["artists"]
+        ]
+        # The album must carry its own ratings, not the song's.
+        for field in ("id", "name", "rating", "fave"):
+            assert requests[0]["albums"][0][field] == song["albums"][0][field]
+        await self.post_form("/api4/clear_requests", self._auth_data())
+
+    @gen_test
     async def test_request_favorited_fails(self) -> None:
         response = await self.post_form(
             "/api4/request_favorited_songs",

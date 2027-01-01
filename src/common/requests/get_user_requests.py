@@ -1,9 +1,8 @@
 from typing import TypedDict, cast
 
-import fastsimdjson
-
 from api import rainwave_typeddicts
 from common.db.cursor import RainwaveCursor
+from common.playlist.song.model.song_on_station import parse_artist_parseable
 
 
 class UserRequestedSong(TypedDict):
@@ -59,12 +58,12 @@ async def get_user_requests(
             r4_song_sid.song_exists AS valid,
             COALESCE(song_rating_user, 0) AS rating_user,
             COALESCE(album_rating_user, 0) AS album_rating_user,
-            song_fave AS fave,
-            album_fave AS album_fave,
+            COALESCE(song_fave, FALSE) AS fave,
+            COALESCE(album_fave, FALSE) AS album_fave,
             r4_songs.album_id AS album_id,
             r4_albums.album_name,
             r4_album_sid.album_rating AS album_rating,
-            album_rating_complete,
+            COALESCE(album_rating_complete, FALSE) AS album_rating_complete,
             album_art_url,
             song_artist_parseable AS artist_parseable,
             song_link_text,
@@ -117,20 +116,20 @@ def user_requests_to_api(
 ) -> list[rainwave_typeddicts.Request]:
     requests_api: list[rainwave_typeddicts.Request] = []
     for song_request in requests:
-        album: rainwave_typeddicts.RequestAlbum = {
+        album: rainwave_typeddicts.SongAlbum = {
             "art": song_request["album_art_url"],
             "id": song_request["album_id"],
             "name": song_request["album_name"],
-            "rating": song_request["rating"],
+            "rating": song_request["album_rating"],
             "rating_complete": song_request["album_rating_complete"],
-            "rating_user": song_request["rating_user"],
+            "rating_user": song_request["album_rating_user"],
             "fave": song_request["album_fave"],
         }
         song_request_api: rainwave_typeddicts.Request = {
-            "albums": [album],
+            "albums": (album,),
             "artists": [
-                {"id": artist["name"], "name": artist["name"]}
-                for artist in fastsimdjson.loads(song_request["artist_parseable"])
+                {"id": artist["id"], "name": artist["name"]}
+                for artist in parse_artist_parseable(song_request["artist_parseable"])
             ],
             "cool": song_request["cool"],
             "cool_end": song_request["cool_end"],

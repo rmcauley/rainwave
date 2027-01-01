@@ -3,7 +3,9 @@ from __future__ import annotations
 import asyncio
 import shutil
 from pathlib import Path
+from typing import Any
 
+import mutagen.id3 as mutagen_id3
 import pytest
 
 from common import stations
@@ -17,6 +19,8 @@ from common.playlist.song.set_song_sids import set_song_sids
 from tests.db import get_test_cursor
 
 TEMP_HELPER_SID = 98
+
+id3: Any = mutagen_id3
 
 
 def test_playlist_helper_queries_and_sid_reconciliation(tmp_path: Path) -> None:
@@ -160,7 +164,13 @@ def test_song_file_create_matches_moved_file_by_title_artist_and_length(
             original = tmp_path / "original_location.mp3"
             moved = tmp_path / "moved_location.mp3"
             shutil.copy2(fixture_source, original)
-            shutil.copy2(fixture_source, moved)
+            # Other tests leave songs with the fixture's own tags in the shared
+            # database, so this test needs a title that only it uses.
+            tags = id3.ID3(original)
+            tags.delall("TIT2")
+            tags.add(id3.TIT2(encoding=3, text="Moved File Matching Song"))
+            tags.save()
+            shutil.copy2(original, moved)
 
             original_song_file = await SongFile.create(cursor, str(original))
             assert original_song_file.existing_song_row is None

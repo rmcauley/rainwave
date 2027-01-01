@@ -81,6 +81,10 @@ class ArtistParseable(TypedDict):
     name: str
 
 
+def parse_artist_parseable(artist_parseable: str | None) -> list[ArtistParseable]:
+    return fastsimdjson.loads(artist_parseable or "[]")
+
+
 class SongOnStationExtraDetail(TypedDict):
     song_rating_rank: int
     song_rating_rank_percentile: int
@@ -118,8 +122,7 @@ class SongOnStation:
         return SongOnStation(song_on_station_data)
 
     def get_artists_from_parseable(self) -> list[ArtistParseable]:
-        artist_parseable = self.data["song_artist_parseable"] or "[]"
-        return fastsimdjson.loads(artist_parseable)
+        return parse_artist_parseable(self.data["song_artist_parseable"])
 
     async def start_cooldown(self, cursor: RainwaveCursor) -> None:
         cool_time = cooldown_config[self.sid]["max_song_cool"]
@@ -283,24 +286,48 @@ class SongOnStation:
                 config.stations[self.sid]["num_planned_elections"] + 1,
             )
 
+    async def to_api_albums(
+        self, cursor: RainwaveCursor
+    ) -> rainwave_typeddicts.SongAlbums:
+        """User-specific fields are blank until attach_rating_to_song is used."""
+        album = await get_album_on_station(cursor, self.data["album_id"], self.sid)
+        return (
+            {
+                "art": album.data["album_art_url"],
+                "fave": False,
+                "id": album.data["album_id"],
+                "name": album.data["album_name"],
+                "rating": album.data["album_rating"],
+                "rating_complete": False,
+                "rating_user": 0,
+            },
+        )
+
+    def to_api_artists(self) -> list[rainwave_typeddicts.ArtistWithOrder]:
+        # Artists must always be gotten from the stored parseable here.
+        # If parseable is not available, this is a bug in either test setup
+        # or in the SongFile class when songs are written to the database.
+        return [
+            {"id": artist["id"], "name": artist["name"], "order": artist_idx}
+            for artist_idx, artist in enumerate(self.get_artists_from_parseable())
+        ]
+
+    async def to_api_groups(
+        self, cursor: RainwaveCursor
+    ) -> list[rainwave_typeddicts.SongGroup]:
+        return [
+            {"id": group["group_id"], "name": group["group_name"]}
+            for group in await load_groups_for_song_on_station(
+                cursor, self.id, self.sid
+            )
+        ]
+
     async def to_api_timeline_song(
         self, cursor: RainwaveCursor
     ) -> rainwave_typeddicts.TimelineSong:
-        album = await get_album_on_station(cursor, self.data["album_id"], self.sid)
-
-        result_album: rainwave_typeddicts.TimelineSongAlbum = {
-            "art": album.data["album_art_url"],
-            "fave": False,
-            "id": album.data["album_id"],
-            "name": album.data["album_name"],
-            "rating": album.data["album_rating"],
-            "rating_complete": False,
-            "rating_user": 0,
-        }
-
         result: rainwave_typeddicts.TimelineSong = {
-            "albums": [result_album],
-            "artists": [],
+            "albums": await self.to_api_albums(cursor),
+            "artists": self.to_api_artists(),
             "cool": self.data["song_cool"],
             "cool_end": self.data["song_cool_end"],
             "elec_blocked": self.data["song_elec_blocked"],
@@ -314,12 +341,12 @@ class SongOnStation:
             "entry_type": 2,
             "entry_votes": 0,
             "fave": False,
-            "groups": [],
+            "groups": await self.to_api_groups(cursor),
             "id": self.id,
             "length": self.data["song_length"],
             "link_text": self.data["song_link_text"],
             "origin_sid": self.data["song_origin_sid"],
-            "rating": self.data["song_rating"],
+            "rating": round(self.data["song_rating"], 1),
             "rating_allowed": False,
             "rating_count": self.data["song_rating_count"],
             "rating_user": None,

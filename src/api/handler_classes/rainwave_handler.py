@@ -14,7 +14,7 @@ from tornado.web import Application, HTTPError, RequestHandler
 
 from api import fieldtypes
 from api import rainwave_typeddicts
-from api.exceptions import APIException
+from api.exceptions import APIException, make_api_error
 from api.helpers.paginated_requests import get_pagination_params
 from api.rainwave_return_key_to_open_api import RainwaveResponse, RainwaveResponseKey
 from api.routes.auth.errors import OAuthRejectedError
@@ -338,43 +338,26 @@ class RainwaveHandler(RequestHandler, ABC):
         if "message_id" in self.response:
             response["message_id"] = self.response["message_id"]
 
-        response["error"] = {
-            "tl_key": "internal_error",
-            "text": self.locale.translate("internal_error"),
-            "code": 500,
-            "success": False,
-        }
-
         if "exc_info" in kwargs:
             exc = kwargs["exc_info"][1]
 
             if isinstance(exc, db_connection_errors):
-                response["error"] = {
-                    "code": 500,
-                    "tl_key": "db_error_retry",
-                    "text": self.locale.translate("db_error_retry"),
-                }
+                response["error"] = make_api_error(self.locale, "db_error_retry", 500)
             elif isinstance(exc, APIException):
                 response["error"] = exc.to_api(self.locale)
             else:
-                response["error"] = {
-                    "code": status_code,
-                    "tl_key": "internal_error",
-                    "text": repr(exc),
-                    "traceback": "\n".join(
-                        traceback.format_exception(
-                            kwargs["exc_info"][0],
-                            kwargs["exc_info"][1],
-                            kwargs["exc_info"][2],
-                        )
-                    ),
-                }
+                response["error"] = make_api_error(
+                    self.locale, "internal_error", status_code, text=repr(exc)
+                )
+                response["error"]["traceback"] = "\n".join(
+                    traceback.format_exception(
+                        kwargs["exc_info"][0],
+                        kwargs["exc_info"][1],
+                        kwargs["exc_info"][2],
+                    )
+                )
         else:
-            response["error"] = {
-                "code": 500,
-                "tl_key": "internal_error",
-                "text": self.locale.translate("internal_error"),
-            }
+            response["error"] = make_api_error(self.locale, "internal_error", 500)
 
         return response
 

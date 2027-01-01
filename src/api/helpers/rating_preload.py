@@ -4,9 +4,9 @@ from typing import TypedDict
 from api import rainwave_typeddicts
 from common.db.cursor import RainwaveCursor
 
-
 SongRatings = dict[int, tuple[float | None, bool | None]]
-AlbumRatings = dict[int, tuple[float | None, bool | None]]
+# album_id: (rating_user, fave, rating_complete)
+AlbumRatings = dict[int, tuple[float | None, bool | None, bool]]
 
 
 class SongRatingPreloadRow(TypedDict):
@@ -20,6 +20,7 @@ class AlbumRatingPreloadRow(TypedDict):
     user_id: int
     album_id: int
     album_rating_user: float | None
+    album_rating_complete: bool | None
 
 
 class AlbumFavePreloadRow(TypedDict):
@@ -33,6 +34,23 @@ class RatingPreload:
     user_ids: set[int]
     song_ratings_by_user: dict[int, SongRatings]
     album_ratings_by_user: dict[int, AlbumRatings]
+
+
+def attach_rating_to_song(
+    song_ratings: SongRatings,
+    album_ratings: AlbumRatings,
+    song: rainwave_typeddicts.Song | rainwave_typeddicts.TimelineSong,
+) -> None:
+    rating_user, fave = song_ratings.get(song["id"], (None, None))
+    album = song["albums"][0]
+    album_rating_user, album_fave, album_rating_complete = album_ratings.get(
+        album["id"], (None, None, False)
+    )
+    song["rating_user"] = rating_user
+    song["fave"] = fave
+    album["rating_user"] = album_rating_user
+    album["fave"] = album_fave or False
+    album["rating_complete"] = album_rating_complete
 
 
 def collect_timeline_song_album_ids(
@@ -107,7 +125,8 @@ async def get_rating_preload(
             SELECT
                 user_id,
                 album_id,
-                album_rating_user
+                album_rating_user,
+                album_rating_complete
             FROM r4_album_ratings
             WHERE
                 user_id = ANY (%s)
@@ -123,6 +142,7 @@ async def get_rating_preload(
             ] = (
                 album_rating_row["album_rating_user"],
                 None,
+                album_rating_row["album_rating_complete"] or False,
             )
 
         album_fave_rows = await cursor.fetch_all(
@@ -143,12 +163,13 @@ async def get_rating_preload(
             user_album_ratings = album_ratings_by_user.setdefault(
                 album_fave_row["user_id"], {}
             )
-            album_rating_user, _ = user_album_ratings.get(
-                album_fave_row["album_id"], (None, None)
+            album_rating_user, _, album_rating_complete = user_album_ratings.get(
+                album_fave_row["album_id"], (None, None, False)
             )
             user_album_ratings[album_fave_row["album_id"]] = (
                 album_rating_user,
                 album_fave_row["album_fave"],
+                album_rating_complete,
             )
 
     return RatingPreload(

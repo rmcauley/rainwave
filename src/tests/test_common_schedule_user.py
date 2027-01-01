@@ -300,9 +300,16 @@ def test_election_power_hour_and_user_request_management() -> None:
                 assert election.data["elec_in_progress"] is True
                 assert election.length() == playing_song.data["song_length"]
 
+                election.entries[0]["elec_request_user_id"] = TUNED_IN_LOGGED_IN_USER_ID
+                election.entries[0]["elec_request_username"] = "Requester"
                 election_api = await election.to_api(cursor)
                 assert election_api["type"] == "Election"
                 assert len(election_api["songs"]) == 3
+                requested_song = election_api["songs"][0]
+                assert (
+                    requested_song["elec_request_user_id"] == TUNED_IN_LOGGED_IN_USER_ID
+                )
+                assert requested_song["elec_request_username"] == "Requester"
 
                 await election.finish(cursor)
                 assert election.data["elec_in_progress"] is False

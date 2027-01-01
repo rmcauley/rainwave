@@ -81,6 +81,7 @@ class TestRating(RequestClassesTestCase):
         )
         payload = self.payload(response)
         assert payload["rate_result"]["success"] is True
+        assert payload["rate_result"]["rating_user"] == 4.5
 
         info_payload: Any = self.payload(await self.post_form("/api4/info", auth_data))
         sched_current: Any = info_payload.get("sched_current") or {}
@@ -88,6 +89,23 @@ class TestRating(RequestClassesTestCase):
         assert songs
         assert songs[0]["id"] == song_id
         assert songs[0]["rating_user"] == 4.5
+
+    @gen_test
+    async def test_rate_rejects_invalid_ratings(self) -> None:
+        auth_data = self._auth_data(
+            user_id=TUNED_OUT_DONOR_USER_ID,
+            key=TUNED_OUT_DONOR_API_KEY,
+        )
+        song_id = await self._current_song_id(auth_data)
+        for rating in (0, 0.5, 3.2, 5.5):
+            response = await self.post_form(
+                "/api4/rate",
+                {**auth_data, "song_id": song_id, "rating": rating},
+                raise_error=False,
+            )
+            payload = self.payload(response)
+            assert payload["error"]["success"] is False
+            assert "rate_result" not in payload
 
     @gen_test
     async def test_rate_allows_tuned_in_user(self) -> None:

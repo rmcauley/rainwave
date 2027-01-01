@@ -1,3 +1,4 @@
+import json
 from typing import Any
 
 from tornado.testing import gen_test  # pyright: ignore[reportUnknownVariableType]
@@ -234,13 +235,21 @@ class TestAllAlbums(RequestClassesTestCase):
         assert payload["artist"]["id"] == artist_id
         assert "all_songs" in payload["artist"]
 
+    def _assert_group_songs_by_album(self, group: Any) -> None:
+        # Clients read this as all_songs_for_sid[album_id] = [song, ...].
+        assert group["all_songs_for_sid"]
+        for album_id, songs in group["all_songs_for_sid"].items():
+            for song in songs:
+                assert song["albums"][0]["id"] == int(album_id)
+                assert json.loads(song["artist_parseable"])[0]["name"]
+
     @gen_test
     async def test_group_details(self) -> None:
         group_id = (await self._all_groups_paginated())["data"][0]["id"]
         response = await self.post_form("/api4/group", self._auth_data(id=group_id))
         payload = self.payload(response)
         assert payload["group"]["id"] == group_id
-        assert "all_songs_for_sid" in payload["group"]
+        self._assert_group_songs_by_album(payload["group"])
 
     @gen_test
     async def test_group_details_anonymous(self) -> None:
@@ -251,7 +260,7 @@ class TestAllAlbums(RequestClassesTestCase):
         )
         payload = self.payload(response)
         assert payload["group"]["id"] == group_id
-        assert "all_songs_for_sid" in payload["group"]
+        self._assert_group_songs_by_album(payload["group"])
 
     @gen_test
     async def test_album_details(self) -> None:
@@ -282,10 +291,12 @@ class TestAllAlbums(RequestClassesTestCase):
         response = await self.post_form("/api4/song", self._auth_data(id=song_id))
         payload = self.payload(response)
         song = payload["song"]
-        assert song["album"]
+        assert song["id"] == song_id
+        assert song["title"]
+        assert len(song["albums"]) == 1
         assert song["artists"]
         assert song["groups"]
-        assert song["album"][0]["id"] == album_id
+        assert song["albums"][0]["id"] == album_id
 
     @gen_test
     async def test_song_details_anonymous(self) -> None:
@@ -297,10 +308,12 @@ class TestAllAlbums(RequestClassesTestCase):
         response = await self.post_form("/api4/song", self._anon_auth_data(id=song_id))
         payload = self.payload(response)
         song = payload["song"]
-        assert song["album"]
+        assert song["id"] == song_id
+        assert song["title"]
+        assert len(song["albums"]) == 1
         assert song["artists"]
         assert song["groups"]
-        assert song["album"][0]["id"] == album_id
+        assert song["albums"][0]["id"] == album_id
 
     @gen_test
     async def test_all_songs_default_limit(self) -> None:

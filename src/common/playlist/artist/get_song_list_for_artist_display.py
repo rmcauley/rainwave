@@ -20,6 +20,7 @@ class SongListForArtistDisplayRow(TypedDict):
     fave: bool
     album_name: str
     album_id: int
+    artist_parseable: str
 
 
 class SongForArtistAlbum(TypedDict):
@@ -59,8 +60,29 @@ def get_select_sql_for_songs_for_artist_or_group_display() -> sql.SQL:
             COALESCE(song_rating_user, 0) AS rating_user, 
             COALESCE(song_fave, FALSE) AS fave, 
             album_name, 
-            r4_albums.album_id 
+            r4_albums.album_id,
+            COALESCE(song_artist_parseable, '[]') AS artist_parseable 
         """)
+
+
+def song_for_artist_or_group_display_to_api(
+    song: SongListForArtistDisplayRow,
+) -> rainwave_typeddicts.SongInCrossStationQuery:
+    return {
+        "albums": ({"id": song["album_id"], "name": song["album_name"]},),
+        "id": song["id"],
+        "sid": song["sid"],
+        "title": song["title"],
+        "rating": song["rating"],
+        "requestable": song["requestable"],
+        "length": song["length"],
+        "cool": song["cool"],
+        "url": song["url"],
+        "link_text": song["link_text"],
+        "rating_user": song["rating_user"],
+        "fave": song["fave"],
+        "cool_end": song["cool_end"],
+    }
 
 
 async def get_song_list_by_album_for_artist_display(
@@ -88,22 +110,6 @@ async def get_song_list_by_album_for_artist_display(
         song["requestable"] = requestable and song["requestable"]
         sid_dict = to_return.setdefault(str(song["sid"]), {})
         album_song_list = sid_dict.setdefault(str(song["album_id"]), [])
-        album_song_list.append(
-            {
-                "albums": [{"id": song["album_id"], "name": song["album_name"]}],
-                "id": song["id"],
-                "sid": song["sid"],
-                "title": song["title"],
-                "rating": song["rating"],
-                "requestable": song["requestable"],
-                "length": song["length"],
-                "cool": song["cool"],
-                "url": song["url"],
-                "link_text": song["link_text"],
-                "rating_user": song["rating_user"],
-                "fave": song["fave"],
-                "cool_end": song["cool_end"],
-            }
-        )
+        album_song_list.append(song_for_artist_or_group_display_to_api(song))
 
     return to_return

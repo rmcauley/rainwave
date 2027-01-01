@@ -60,6 +60,7 @@ class RainwaveResponse(TypedDict, total=False):
     artist: rainwave_typeddicts.Artist1
     build_version: rainwave_typeddicts.BuildVersion
     cookie_domain: rainwave_typeddicts.CookieDomain
+    current_listeners: rainwave_typeddicts.CurrentListeners
     delete_request_result: rainwave_typeddicts.DeleteRequestResult
     error_report_result: rainwave_typeddicts.ErrorReportResult
     error: rainwave_typeddicts.Error
@@ -136,6 +137,7 @@ RainwaveResponseKey = Literal[
     "artist",
     "build_version",
     "cookie_domain",
+    "current_listeners",
     "delete_request_result",
     "error_report_result",
     "error",

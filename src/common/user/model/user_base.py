@@ -136,7 +136,7 @@ class UserBase(ABC):
             "lock_sid": self.private_data["lock_sid"],
             "lock": self.private_data["lock"],
             "name": self.public_data["name"],
-            "new_privmsg": False,
+            "new_privmsg": 0,
             "perks": self.private_data["perks"],
             "rate_anything": self.private_data["rate_anything"],
             "request_expires_at": self.private_data["request_expires_at"],
