@@ -54,7 +54,7 @@ class ElectionHour(ScheduleEntry):
             )
 
         elec_type: ElectionType = "Election"
-        if self.data["sched_type"] == "PVPElection":
+        if self.data["sched_type"] == "PVPElectionProducer":
             elec_type = "PVPElection"
 
         election = await Election.create(

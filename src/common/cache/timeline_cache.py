@@ -1,7 +1,8 @@
 import asyncio
 from typing import Any, Coroutine, TypedDict, cast
 
-from common.cache.cache import cache_get
+from common import stations
+from common.cache.cache import cache_get, cache_set
 from common.cache.station_cache import cache_get_station, cache_set_station
 from common.cache.update_user_rating_acl import UserRatingACL
 from common.db.cursor import RainwaveCursor
@@ -33,7 +34,7 @@ async def update_timeline_api_cache(
     for timeline_entry in timeline.upnext:
         api_entry = await timeline_entry.to_api(cursor)
         sched_next.append(api_entry)
-        if api_entry["type"] == "Election" or api_entry["type"] == "PVPElection":
+        if api_entry["type"] == "Election":
             await update_live_voting_cache(cursor, sid, api_entry["id"])
     await cache_set_station(sid, "sched_next_dict", sched_next)
 
@@ -60,10 +61,20 @@ async def update_timeline_api_cache(
         "event_type": sched_current["type"],
     }
     await cache_set_station(sid, "all_station_info", all_station)
+    await _update_all_stations_info_cache()
 
     await cache_set_station(
         sid, "album_diff", [album.to_album_diff() for album in modified_albums]
     )
+
+
+async def _update_all_stations_info_cache() -> None:
+    all_stations_info: rainwave_typeddicts.AllStationsInfo = {}
+    for station_id in stations.station_ids:
+        station_info = await cache_get_station(station_id, "all_station_info")
+        if station_info is not None:
+            all_stations_info[str(station_id)] = station_info
+    await cache_set("all_stations_info", all_stations_info)
 
 
 def get_station_timeline_from_cache(

@@ -41,6 +41,7 @@ class ElectionNotStartedYetError(Exception):
     pass
 
 
+# Stored in r4_elections.elec_type.  Not sent to API clients, see Election.to_api.
 ElectionType = Literal["Election", "PVPElection"]
 
 
@@ -72,7 +73,6 @@ class Election(TimelineEntryBase):
     ) -> None:
         super().__init__(data["sid"], sched_name, sched_url)
         self.id = data["elec_id"]
-        self.type = data["elec_type"]
         self.sid = data["sid"]
         self.data = data
         self.entries = entries
@@ -323,9 +323,12 @@ class Election(TimelineEntryBase):
             ],
             "start": self.data["elec_start_actual"] or 0,
             "start_actual": self.data["elec_start_actual"],
-            "type": self.type,
+            # API clients see PvP elections as ordinary elections, and only allow
+            # voting when the type is exactly "Election".
+            "type": "Election",
             "url": self.sched_url,
             "used": self.data["elec_used"],
-            "voting_allowed": True,
+            # Turned on for each user who is allowed to vote, in get_station_info.
+            "voting_allowed": False,
         }
         return result

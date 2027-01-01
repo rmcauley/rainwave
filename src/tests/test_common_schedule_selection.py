@@ -172,7 +172,7 @@ def test_election_hour_creation_queueing_and_empty_in_progress_paths() -> None:
                     {
                         "sched_start": now - 5,
                         "sched_end": now + 600,
-                        "sched_type": "PVPElection",
+                        "sched_type": "PVPElectionProducer",
                         "sched_name": "PVP Test",
                         "sched_url": "/pvp",
                         "sid": 1,
@@ -181,7 +181,7 @@ def test_election_hour_creation_queueing_and_empty_in_progress_paths() -> None:
                         "sched_is_auto_ph": False,
                     },
                 )
-                election_hour = ElectionHour("PVPElection", schedule_row)
+                election_hour = ElectionHour("PVPElectionProducer", schedule_row)
 
                 assert (
                     await election_hour.has_timeline_entries_remaining(cursor) is False
@@ -288,6 +288,7 @@ def test_timeline_single_song_from_history_load_and_to_api() -> None:
             assert oldest.get_song_on_station_to_play().id == song_ids[1]
             api_payload = await latest.to_api(cursor)
             assert api_payload["used"] is True
+            assert api_payload["type"] == "SingleSong"
             assert api_payload["voting_allowed"] is False
             assert api_payload["songs"][0]["id"] == song_ids[-1]
             assert api_payload["end"] > api_payload["start"]
@@ -464,6 +465,7 @@ def test_load_timeline_uses_current_and_upnext_schedule_entries() -> None:
                     cursor, [], None
                 )
                 assert current_entry is not None
+                await current_entry.start(cursor)
 
                 future_schedule = await create_schedule_entry(
                     cursor,

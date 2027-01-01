@@ -9,7 +9,7 @@ Type=simple
 User=rainwave
 Group=www-data
 WorkingDirectory=/home/rainwave/rainwave
-ExecStart=/home/rainwave/.local/bin/uv run python src/rw_song_change_api.py
+ExecStart=/home/rainwave/.local/bin/uv run python src/rw_backend.py
 
 [Install]
 WantedBy=multi-user.target

@@ -175,7 +175,9 @@ class RainwaveHandler(RequestHandler, ABC):
     def set_cookie(self, name: str, value: Any, *args: Any, **kwargs: Any) -> None:
         if isinstance(value, int):
             value = repr(value)
-        super().set_cookie(name, value, *args, secure=True, samesite="strict", **kwargs)
+        # This must not be "strict": browsers do not send strict cookies when Discord
+        # redirects the user back to us, which breaks logging in through Discord.
+        super().set_cookie(name, value, *args, secure=True, samesite="lax", **kwargs)
 
     def permission_checks(self, user: UserBase | None, sid: int) -> None:
         if self.auth_required and not user:

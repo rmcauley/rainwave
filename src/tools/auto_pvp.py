@@ -45,7 +45,7 @@ def get_auto_pvp_schedule_entry(
         "sched_name": pvp_hour_names.get(sid, "PvP Hour"),
         "sched_start": start_epoch,
         "sched_timed": True,
-        "sched_type": "PVPElection",
+        "sched_type": "PVPElectionProducer",
         "sched_url": None,
         "sid": sid,
         "sched_is_auto_ph": False,

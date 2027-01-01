@@ -126,6 +126,10 @@ async def create_tables() -> None:
                 user_id					SERIAL		PRIMARY KEY, \
                 group_id				INT			DEFAULT 1, \
                 username				TEXT 		DEFAULT 'Test', \
+                username_clean			TEXT 		DEFAULT '', \
+                user_email              TEXT		DEFAULT '', \
+                user_email_hash         BIGINT		DEFAULT 0, \
+                user_login_attempts     INT		DEFAULT 0, \
                 user_new_privmsg		INT			DEFAULT 0, \
                 user_avatar				TEXT		DEFAULT '', \
                 user_avatar_type		TEXT	    , \

@@ -137,7 +137,7 @@ def test_album_on_station_methods_and_schedule_dispatch(tmp_path: Path) -> None:
                 {
                     "sched_start": now - 10,
                     "sched_end": now + 180,
-                    "sched_type": "PVPElection",
+                    "sched_type": "PVPElectionProducer",
                     "sched_name": "PVP",
                     "sched_url": "/pvp",
                     "sid": 1,

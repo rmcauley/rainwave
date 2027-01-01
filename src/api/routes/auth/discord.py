@@ -1,8 +1,8 @@
-from api.exceptions import APIException
 import asyncio
 import uuid
 import secrets
 import bcrypt
+from typing import TypedDict
 
 import aiohttp
 from api.handle_url import handle_url
@@ -23,6 +23,15 @@ DEFAULT_TIMEOUT = aiohttp.ClientTimeout(total=10)
 REDIRECT_URI = config.base_site_url + "oauth/discord"
 OAUTH_STATE_SALT = bcrypt.gensalt()
 
+# Discord requires this format, and may block requests that don't use it.
+USER_AGENT = f"DiscordBot ({config.base_site_url}, 5)"
+
+
+class DiscordUser(TypedDict):
+    id: str
+    username: str
+    avatar: str | None
+
 
 @handle_url("/oauth/discord")
 class DiscordAuth(OAuthHandler, OAuth2Mixin):
@@ -31,15 +40,21 @@ class DiscordAuth(OAuthHandler, OAuth2Mixin):
 
     _OAUTH_AUTHORIZE_URL = "https://discord.com/api/oauth2/authorize"
     _OAUTH_ACCESS_TOKEN_URL = "https://discord.com/api/oauth2/token"
+    _CURRENT_USER_URL = "https://discord.com/api/users/@me"
 
     async def get(self):
-        if not self.get_argument("id"):
+        # Discord redirects back to us with either "code" or "error" (e.g. if the user
+        # presses Cancel), both with the "state" we sent.  If we have neither, the user
+        # is coming from Rainwave.
+        if self.get_argument("error", None):
+            self.set_cookie("r4_oauth_secret", "")
+            self.redirect("/")
+            return
+
+        code = self.get_argument("code", None)
+        if not code:
             # step 1 - redirect to Discord login page
             destination = self.get_destination()
-            if not destination:
-                raise APIException(
-                    "missing_argument", "No destination for OAuth2.", 400
-                )
             oauth_secret = secrets.token_hex()
             self.set_cookie("r4_oauth_secret", oauth_secret)
             oauth_state = (
@@ -66,22 +81,12 @@ class DiscordAuth(OAuthHandler, OAuth2Mixin):
                 oauth_secret_cookie.encode(), OAUTH_STATE_SALT
             ).decode("utf-8")
             self.set_cookie("r4_oauth_secret", "")
-            state_argument = self.get_argument("state_argument")
-            if not state_argument:
-                raise OAuthRejectedError(
-                    "State argument was not passed back to Rainwave from Discord."
-                )
-            destination, oauth_state = state_argument.split("$", maxsplit=1)
+            destination, _, oauth_state = self.get_argument("state", "").partition("$")
             if oauth_expected_state != oauth_state:
                 raise OAuthRejectedError("oAuth State Mismatch")
             # step 3 - we've come back from Discord with a unique auth code, get
             # token that we can use to act on behalf of user with discord
-            token_argument = self.get_argument("token")
-            if not token_argument:
-                raise OAuthRejectedError(
-                    "Token argument was not passed back to Rainwave from Discord."
-                )
-            token = await self.get_token(token_argument)
+            token = await self.get_token(code)
             # step 4 - get user info from Discord and login to Rainwave
             await self.register_and_login(token, destination)
 
@@ -94,7 +99,10 @@ class DiscordAuth(OAuthHandler, OAuth2Mixin):
             "redirect_uri": REDIRECT_URI,
             "scope": "identify",
         }
-        headers = {"Content-Type": "application/x-www-form-urlencoded"}
+        headers = {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "User-Agent": USER_AGENT,
+        }
         try:
             async with aiohttp.ClientSession(
                 headers=headers,
@@ -115,15 +123,33 @@ class DiscordAuth(OAuthHandler, OAuth2Mixin):
         except aiohttp.ClientConnectionError:
             raise OAuthNetworkError()
 
-    async def register_and_login(self, token: str, destination: str):
-        async with get_cursor() as cursor:
-            discord_user = await self.oauth2_request(
-                "https://discord.com/api/users/@me", access_token=token
-            )
+    async def get_discord_user(self, token: str) -> DiscordUser:
+        # Tornado's OAuth2Mixin.oauth2_request can't be used here.  It sends the token
+        # in the URL, and Discord only accepts it in the Authorization header.
+        try:
+            async with aiohttp.ClientSession(
+                headers={"Authorization": token, "User-Agent": USER_AGENT},
+                loop=asyncio.get_running_loop(),
+                timeout=DEFAULT_TIMEOUT,
+            ) as session:
+                async with session.get(self._CURRENT_USER_URL) as response:
+                    if response.status != 200:
+                        raise OAuthRejectedError("Discord response was not HTTP 200")
+                    return await response.json()
+        except aiohttp.ClientConnectionError:
+            raise OAuthNetworkError()
 
+    async def register_and_login(self, token: str, destination: str):
+        discord_user = await self.get_discord_user(token)
+        async with get_cursor() as cursor:
             radio_username = discord_user["username"]
             discord_user_id = discord_user["id"]
-            user_avatar = f"https://cdn.discordapp.com/avatars/{discord_user_id}/{discord_user['avatar']}.png?size=320"
+            # Discord users without an avatar get the default Rainwave avatar.
+            user_avatar = (
+                f"https://cdn.discordapp.com/avatars/{discord_user_id}/{discord_user['avatar']}.png?size=512"
+                if discord_user["avatar"]
+                else ""
+            )
             user_avatar_type = "avatar.driver.remote"
             user_id = 1
             username = str(uuid.uuid4())

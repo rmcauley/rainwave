@@ -68,22 +68,11 @@ class TestAdditionalContracts(RequestClassesTestCase):
 
     @gen_test
     async def test_auth_widget_and_tune_in_pages(self) -> None:
-        response = await self.get_path("/oauth/login?destination=web")
-        assert response.code == 200
-        assert "destination" in response.body.decode("utf-8")
-
-        response = await self.get_path(
-            "/oauth/discord?destination=web",
-            raise_error=False,
-            follow_redirects=False,
-        )
-        assert response.code == 400
-
-        response = await self.get_path(
-            "/oauth/discord?id=1&state_argument=web$badstate&token=badtoken",
-            raise_error=False,
-        )
-        assert response.code == 500
+        # The website links to this page without a destination.
+        for path in ("/oauth/login", "/oauth/login?destination=web"):
+            response = await self.get_path(path)
+            assert response.code == 200
+            assert "destination" in response.body.decode("utf-8")
 
         response = await self.get_path("/oauth/debug")
         assert response.code == 200

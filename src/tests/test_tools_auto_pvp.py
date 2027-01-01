@@ -41,7 +41,7 @@ def test_get_auto_pvp_schedule_entry_covers_normal_special_and_skip_paths() -> N
     assert monday_entry["sched_name"] == "PvP Hour"
     assert monday_entry["sched_start"] == int(monday.timestamp())
     assert monday_entry["sched_end"] == int(monday.timestamp()) + 3600
-    assert monday_entry["sched_type"] == "PVPElection"
+    assert monday_entry["sched_type"] == "PVPElectionProducer"
     assert monday_entry["sched_is_auto_ph"] is False
 
     sunday = pacific.localize(datetime(2026, 4, 12, 10, 0, 0))
@@ -94,7 +94,7 @@ def test_auto_pvp_schedule_entries_insert_with_expected_shape() -> None:
                     "sched_start": europe_entry["sched_start"],
                     "sched_end": europe_entry["sched_end"],
                     "sched_name": europe_entry["sched_name"],
-                    "sched_type": "PVPElection",
+                    "sched_type": "PVPElectionProducer",
                     "sid": europe_entry["sid"],
                     "sched_is_auto_ph": False,
                 }
@@ -102,7 +102,7 @@ def test_auto_pvp_schedule_entries_insert_with_expected_shape() -> None:
                     "sched_start": pacific_entry["sched_start"],
                     "sched_end": pacific_entry["sched_end"],
                     "sched_name": pacific_entry["sched_name"],
-                    "sched_type": "PVPElection",
+                    "sched_type": "PVPElectionProducer",
                     "sid": pacific_entry["sid"],
                     "sched_is_auto_ph": False,
                 }

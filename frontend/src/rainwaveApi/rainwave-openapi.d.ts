@@ -1496,7 +1496,7 @@ export interface components {
       voting_allowed: boolean;
     };
     /** @enum {string} */
-    _timeline_entry_type: 'Election' | 'OneUp' | 'PVPElection';
+    _timeline_entry_type: 'Election' | 'OneUp' | 'SingleSong';
     _timeline_song: components['schemas']['_song_bare'] & {
       albums: components['schemas']['_song_albums'];
       artists: components['schemas']['_artist_with_order'][];

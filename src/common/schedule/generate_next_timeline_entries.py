@@ -14,20 +14,17 @@ async def generate_next_timeline_entries(
     cursor: RainwaveCursor, sid: int, timeline: TimelineOnStation
 ) -> None:
     while len(timeline.upnext) < 2:
-        if timeline.current:
-            new_upnext_start_time = timeline.current.length() + sum(
-                upnext.length() for upnext in timeline.upnext
-            )
-        else:
-            new_upnext_start_time = int(timestamp()) + sum(
-                upnext.length() for upnext in timeline.upnext
-            )
+        new_upnext_start_time = (
+            int(timestamp())
+            + (timeline.current.length() if timeline.current else 0)
+            + sum(upnext.length() for upnext in timeline.upnext)
+        )
         request_line = await get_request_line(cursor, sid)
         next_schedule_entry = await get_schedule_entry_at_time(
             cursor, sid, new_upnext_start_time
         )
         next_scheduled_entry_start = await cursor.fetch_var(
-            "SELECT sched_start FROM r4_schedule WHERE sid = %s AND sched_used = FALSE AND sched_start > %s AND sched_timed = TRUE",
+            "SELECT sched_start FROM r4_schedule WHERE sid = %s AND sched_used = FALSE AND sched_start > %s AND sched_timed = TRUE ORDER BY sched_start LIMIT 1",
             (sid, new_upnext_start_time),
             var_type=int,
         )
@@ -40,7 +37,7 @@ async def generate_next_timeline_entries(
             next_scheduled_entry_start is not None
             and next_scheduled_entry_start - new_upnext_start_time < 300
         ):
-            target_song_length = min(
+            target_song_length = max(
                 60, next_scheduled_entry_start - new_upnext_start_time
             )
 

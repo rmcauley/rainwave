@@ -1,4 +1,7 @@
 import asyncio
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+from time import time as timestamp
 
 from common.cache import cache
 from common.cache.station_cache import cache_get_station, cache_set_station
@@ -13,12 +16,37 @@ from common.schedule.advance_timeline import (
     format_song_for_liquidsoap,
     process_timeline_advance,
 )
+from common.schedule.create_schedule_entry import create_schedule_entry
+from common.schedule.election.election import Election
+from common.schedule.power_hours.power_hour import PowerHour
+from common.schedule.power_hours.power_hour_song import PowerHourSong
+from common.schedule.schedule_entry_types import ScheduleEntryType
 from common.schedule.timeline import load_timeline
 from common.schedule.timelines import timeline_on_stations
 from common.schedule.timeline_types import TimelineOnStation
+from tests.seed_data import TUNED_IN_LOCKED_TO_OTHER_STATION_USER_ID
 
 SOURCE_SID = 1
 TEST_SID = 2
+
+
+@asynccontextmanager
+async def fresh_connections() -> AsyncGenerator[None]:
+    if db_connection.db_pool is not None:
+        await db_connection.db_pool.close()
+        db_connection.db_pool = None
+    if cache.client is not None:
+        await cache.client.close()
+        cache.client = None
+
+    async with db_connect(auto_retry=False), cache.cache_connect():
+        yield
+        # Every advance brings listeners closer to being unlocked from the station.
+        async with get_cursor() as cursor:
+            await cursor.update(
+                "UPDATE r4_listeners SET listener_lock = TRUE, listener_lock_sid = %s, listener_lock_counter = 5 WHERE user_id = %s",
+                (TEST_SID, TUNED_IN_LOCKED_TO_OTHER_STATION_USER_ID),
+            )
 
 
 async def _reset_station_two_from_station_one() -> None:
@@ -121,14 +149,7 @@ async def _process_timeline_advance_for_test(sid: int) -> None:
 
 
 async def _verify_advance_timeline_progression() -> None:
-    if db_connection.db_pool is not None:
-        await db_connection.db_pool.close()
-        db_connection.db_pool = None
-    if cache.client is not None:
-        await cache.client.close()
-        cache.client = None
-
-    async with db_connect(auto_retry=False), cache.cache_connect():
+    async with fresh_connections():
         await _prepare_station_two_for_advance()
 
         result = await _advance_timeline_for_test(TEST_SID)
@@ -201,14 +222,7 @@ async def _verify_advance_timeline_progression() -> None:
 
 
 async def _verify_phase_one_recovery_from_database() -> None:
-    if db_connection.db_pool is not None:
-        await db_connection.db_pool.close()
-        db_connection.db_pool = None
-    if cache.client is not None:
-        await cache.client.close()
-        cache.client = None
-
-    async with db_connect(auto_retry=False), cache.cache_connect():
+    async with fresh_connections():
         await _prepare_station_two_for_advance()
 
         await _advance_timeline_for_test(TEST_SID)
@@ -241,6 +255,99 @@ async def _verify_phase_one_recovery_from_database() -> None:
                 row_type=int,
             )
         assert history_ids == [first_song_id]
+
+
+async def _advance_and_process() -> TimelineOnStation:
+    await _advance_timeline_for_test(TEST_SID)
+    await _process_timeline_advance_for_test(TEST_SID)
+    return timeline_on_stations[TEST_SID]
+
+
+async def _schedule_hour_that_is_due(
+    sched_type: ScheduleEntryType, song_count: int = 0
+) -> None:
+    async with get_cursor() as cursor:
+        now = int(timestamp())
+        row = await create_schedule_entry(
+            cursor,
+            {
+                "sched_start": now - 30,
+                "sched_end": now + 3600,
+                "sched_type": sched_type,
+                "sched_name": "Due Hour",
+                "sched_url": None,
+                "sid": TEST_SID,
+                "sched_timed": True,
+                "sched_creator_user_id": None,
+                "sched_is_auto_ph": False,
+            },
+        )
+        if song_count:
+            power_hour = PowerHour("OneUpProducer", row)
+            for song_id in await cursor.fetch_list(
+                "SELECT song_id FROM r4_song_sid WHERE sid = %s ORDER BY song_id LIMIT %s",
+                (TEST_SID, song_count),
+                row_type=int,
+            ):
+                await power_hour.add_song_id(cursor, song_id)
+            # add_song_id shortens the hour to the length of its songs
+            await cursor.update(
+                "UPDATE r4_schedule SET sched_end = %s WHERE sched_id = %s",
+                (now + 3600, row["sched_id"]),
+            )
+
+
+async def _verify_running_station_picks_up_pvp_hour() -> None:
+    async with fresh_connections():
+        await _prepare_station_two_for_advance()
+        timeline = await _advance_and_process()
+        assert [entry.sched_name for entry in timeline.upnext] == [None, None]
+
+        await _schedule_hour_that_is_due("PVPElectionProducer")
+        timeline = await _advance_and_process()
+        assert [entry.sched_name for entry in timeline.upnext] == [None, "Due Hour"]
+        timeline = await _advance_and_process()
+        assert [entry.sched_name for entry in timeline.upnext] == ["Due Hour"] * 2
+        for entry in timeline.upnext:
+            assert isinstance(entry, Election)
+            assert entry.data["elec_type"] == "PVPElection"
+            assert len(entry.entries) == 2
+
+
+async def _verify_running_station_picks_up_power_hour_and_survives_restart() -> None:
+    async with fresh_connections():
+        await _prepare_station_two_for_advance()
+        await _advance_and_process()
+
+        await _schedule_hour_that_is_due("OneUpProducer", song_count=4)
+        await _advance_and_process()
+        timeline = await _advance_and_process()
+        first, second = timeline.upnext
+        assert isinstance(first, PowerHourSong) and isinstance(second, PowerHourSong)
+        assert first.data["one_up_order"] == 0
+        assert second.data["one_up_order"] == 1
+
+        await _advance_and_process()
+        timeline = await _advance_and_process()
+        assert isinstance(timeline.current, PowerHourSong)
+        assert timeline.current.id == second.id
+        upnext_ids = [getattr(entry, "id") for entry in timeline.upnext]
+
+        # Restarting must neither repeat the song that is playing nor go back to an older one.
+        timeline_on_stations.pop(TEST_SID, None)
+        async with get_cursor() as cursor:
+            reloaded = await load_timeline(cursor, TEST_SID)
+        assert isinstance(reloaded.current, PowerHourSong)
+        assert reloaded.current.id == second.id
+        assert [getattr(entry, "id") for entry in reloaded.upnext] == upnext_ids
+
+
+def test_running_station_picks_up_pvp_hour() -> None:
+    asyncio.run(_verify_running_station_picks_up_pvp_hour())
+
+
+def test_running_station_picks_up_power_hour_and_survives_restart() -> None:
+    asyncio.run(_verify_running_station_picks_up_power_hour_and_survives_restart())
 
 
 def test_advance_timeline_progression() -> None:

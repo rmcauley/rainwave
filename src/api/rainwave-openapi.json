@@ -3967,7 +3967,7 @@
         "type": "object"
       },
       "_timeline_entry_type": {
-        "enum": ["Election", "OneUp", "PVPElection"],
+        "enum": ["Election", "OneUp", "SingleSong"],
         "type": "string"
       },
       "_timeline_song": {

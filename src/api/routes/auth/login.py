@@ -30,13 +30,13 @@ class PhpbbAuth(OAuthHandler):
             "login.html",
             request=self,
             locale=self.locale,
-            destination=self.get_argument("destination"),
+            destination=self.get_destination(),
         )
 
     async def post(self):
         async with get_cursor() as cursor:
-            username = self.get_argument("username")
-            password = self.get_argument("password")
+            username = self.get_argument("username", "")
+            password = self.get_argument("password", "")
             if not username:
                 raise APIException("username_required")
             if not password:

@@ -1,7 +1,9 @@
 from typing import Literal, TypedDict
 
+# These names are stored in the database in r4_schedule.sched_type.  They are not the
+# types that API clients see on timeline entries, which are "OneUp" and "Election".
 ScheduleOneUpProducerType = Literal["OneUpProducer"]
-SchedulePVPElectionType = Literal["PVPElection"]
+SchedulePVPElectionType = Literal["PVPElectionProducer"]
 
 ScheduleEntryType = ScheduleOneUpProducerType | SchedulePVPElectionType
 

@@ -129,6 +129,8 @@ def _get_next_request_and_mark_as_fulfilled(
 async def get_next_request_ignoring_sequencing(
     sid: int, request_line: list[RequestLineEntry]
 ) -> tuple[RequestLineEntry, TopRequestSongRow] | None:
+    await _check_for_preparedness(sid)
+
     users_with_valid_requests = 0
     for entry in request_line:
         if entry["song"]:

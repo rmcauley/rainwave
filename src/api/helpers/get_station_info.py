@@ -126,22 +126,6 @@ async def get_station_info(
             if optional_user.is_tunedin():
                 sched_current["songs"][0]["rating_allowed"] = True
 
-            if (
-                len(sched_next) > 0
-                and optional_user.is_tunedin()
-                and is_api_timeline_entry_an_election(sched_next[0])
-                and len(sched_next[0]["songs"]) > 1
-            ):
-                sched_next[0]["voting_allowed"] = True
-
-            if optional_user.is_tunedin() and optional_user.has_perks():
-                for i in range(1, len(sched_next)):
-                    if (
-                        is_api_timeline_entry_an_election(sched_next[0])
-                        and len(sched_next[0]["songs"]) > 1
-                    ):
-                        sched_next[i]["voting_allowed"] = True
-
             for upnext in sched_next:
                 for song in upnext["songs"]:
                     attach_rating_to_song(song_ratings, album_ratings, song)
@@ -158,6 +142,15 @@ async def get_station_info(
                         and optional_user.id in user_rating_acl[song["id"]]
                     ):
                         song["rating_allowed"] = True
+
+        # Tuned in listeners, including anonymous ones, can vote on the next election.
+        # Listeners with perks can vote on all upcoming elections.
+        if optional_user and optional_user.is_tunedin():
+            for upnext in sched_next if optional_user.has_perks() else sched_next[:1]:
+                upnext["voting_allowed"] = (
+                    is_api_timeline_entry_an_election(upnext)
+                    and len(upnext["songs"]) > 1
+                )
 
         response["sched_current"] = sched_current
         response["sched_next"] = sched_next

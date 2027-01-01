@@ -73,7 +73,7 @@ class TimelineSingleSongFromHistory(TimelineEntryBase):
             ],
             "start": self.song_history_row["songhist_time"] - self.length(),
             "start_actual": self.song_history_row["songhist_time"] - self.length(),
-            "type": "OneUp",
+            "type": "SingleSong",
             "url": self.sched_url,
             "used": True,
             "voting_allowed": False,

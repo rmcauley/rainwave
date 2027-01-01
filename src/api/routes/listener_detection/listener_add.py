@@ -9,7 +9,7 @@ from api.routes.listener_detection.parse_icecast_mount import (
     parse_icecast_mount,
 )
 from common.db.build_insert import build_insert, build_insert_on_conflict_do_update
-from common.db.cursor import get_cursor
+from common.db.cursor import get_cursor, get_tx_cursor
 
 from api.exceptions import APIException
 from api.handle_url import handle_api_url
@@ -27,6 +27,11 @@ class AddListenerDTO(BaseModel):
 class ListenKeyApiKeyUserLookup(TypedDict):
     radio_listenkey: str
     api_key: str
+
+
+class AnonymousListenerRow(TypedDict):
+    listener_id: int
+    listener_key: str
 
 
 @handle_api_url(r"listener_add/(\d+)")
@@ -60,7 +65,7 @@ class AddListener(IcecastHandler):
                 user_id, sid, listen_key, listener_ip, input.client
             )
         else:
-            await self.add_anonymous(sid, listen_key or "", listener_ip, input.client)
+            await self.add_anonymous(sid, listen_key, listener_ip, input.client)
 
     async def add_registered(
         self,
@@ -106,14 +111,41 @@ class AddListener(IcecastHandler):
             sync_to_front.sync_frontend_user_id(user_id)
 
     async def add_anonymous(
-        self, sid: int, listen_key: str, listener_ip: str, icecast_client_id: int
+        self,
+        sid: int,
+        listen_key: str | None,
+        listener_ip: str,
+        icecast_client_id: int,
     ):
-        async with get_cursor() as cursor:
-            records = await cursor.fetch_list(
-                "SELECT listener_id FROM r4_listeners WHERE (listener_ip = %s OR listener_key = %s) AND user_id = 1",
-                (listener_ip, listen_key),
-                row_type=int,
+        if not listen_key:
+            # Someone who pressed play without a listen key, e.g. from a bookmark in a
+            # media player.  They can listen, but they can't vote, so don't let them
+            # take the record away from someone at the same IP address who can.
+            self.failed = False
+            return
+
+        # Only one anonymous listener is allowed for each IP address, so that one
+        # person gets one vote.  The most recent one to tune in replaces the others.
+        async with get_tx_cursor() as cursor:
+            # Browsers can open the same stream twice at once.  Handle them one by one,
+            # or one of them breaks the unique indexes and gets refused by Icecast.
+            await cursor.fetch_var(
+                "SELECT pg_advisory_xact_lock(hashtext('r4_listeners_anonymous'))",
+                var_type=str,
             )
+            # A record that has voted sorts last, so that it's the one we keep and the
+            # listener can't get a second vote.
+            matches = await cursor.fetch_all(
+                """
+                SELECT listener_id, listener_key
+                FROM r4_listeners
+                WHERE (listener_ip = %s OR listener_key = %s) AND user_id = 1
+                ORDER BY listener_voted_entry IS NOT NULL
+                """,
+                (listener_ip, listen_key),
+                row_type=AnonymousListenerRow,
+            )
+            records = [match["listener_id"] for match in matches]
             if len(records) == 0:
                 to_insert = {
                     "sid": sid,
@@ -149,4 +181,6 @@ class AddListener(IcecastHandler):
                     ),
                 )
                 self.failed = False
-            sync_to_front.sync_frontend_key(listen_key)
+        # Replaced listeners need to know that they are not tuned in anymore.
+        for key in {listen_key, *(match["listener_key"] for match in matches)}:
+            sync_to_front.sync_frontend_key(key)

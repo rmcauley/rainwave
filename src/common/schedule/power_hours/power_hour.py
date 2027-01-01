@@ -35,7 +35,7 @@ class PowerHour(ScheduleEntry):
         self, cursor: RainwaveCursor
     ) -> Sequence[PowerHourSong]:
         power_hour_song_ids = await cursor.fetch_list(
-            "SELECT one_up_id FROM r4_one_ups WHERE sched_id = %s AND one_up_queued = TRUE AND one_up_used = FALSE ORDER BY one_up_order",
+            "SELECT one_up_id FROM r4_one_ups WHERE sched_id = %s AND one_up_queued = TRUE AND one_up_used = FALSE AND one_up_start_actual IS NULL ORDER BY one_up_order",
             (self.id,),
             row_type=int,
         )
@@ -118,7 +118,7 @@ class PowerHour(ScheduleEntry):
         self, cursor: RainwaveCursor
     ) -> PowerHourSong | None:
         next_song_id = await cursor.fetch_var(
-            "SELECT one_up_id FROM r4_one_ups WHERE sched_id = %s AND one_up_queued = TRUE ORDER BY one_up_order ASC LIMIT 1",
+            "SELECT one_up_id FROM r4_one_ups WHERE sched_id = %s AND one_up_used = FALSE AND one_up_start_actual IS NOT NULL ORDER BY one_up_start_actual DESC, one_up_order DESC LIMIT 1",
             (self.id,),
             var_type=int,
         )
@@ -134,7 +134,7 @@ class PowerHour(ScheduleEntry):
     ) -> None:
         if not order:
             order = await cursor.fetch_guaranteed(
-                "SELECT MAX(one_up_order) + 1 FROM r4_one_ups WHERE sched_id = %s",
+                "SELECT COALESCE(MAX(one_up_order) + 1, 0) FROM r4_one_ups WHERE sched_id = %s",
                 (self.id,),
                 default=0,
                 var_type=int,

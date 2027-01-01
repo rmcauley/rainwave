@@ -98,7 +98,7 @@ Once done, open another terminal/command line and start the music
 management backend that LiquidSoap talks to:
 
 ```
-uv run rw_song_change_api.py
+uv run rw_backend.py
 ```
 
 Once that is started successfully, open another terminal/command line

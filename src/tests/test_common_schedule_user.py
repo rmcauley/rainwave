@@ -326,7 +326,7 @@ def test_election_power_hour_and_user_request_management() -> None:
 
                 pvp_row = await _create_schedule_row(
                     cursor,
-                    sched_type="PVPElection",
+                    sched_type="PVPElectionProducer",
                     sid=1,
                     sched_name="PVP Hour",
                 )
@@ -361,6 +361,8 @@ def test_election_power_hour_and_user_request_management() -> None:
 
                 queued = await power_hour.get_next_timeline_entry(cursor, [], None)
                 assert queued is not None
+                assert await power_hour.get_timeline_entry_in_progress(cursor) is None
+                await queued.start(cursor)
                 in_progress = await power_hour.get_timeline_entry_in_progress(cursor)
                 assert in_progress is not None
                 assert in_progress.id == queued.id
@@ -660,8 +662,9 @@ def test_election_fill_and_user_bulk_request_paths() -> None:
                 await secondary_user.add_request(
                     cursor, await SongOnStation.load(cursor, pvp_song_ids[1], 1)
                 )
-                request_sequencing.elections_since_last_request[1] = 0
-                request_sequencing.number_of_elections_to_fulfill_requests[1] = 0
+                # As after a restart, when nothing has prepared the sequencing counters yet.
+                request_sequencing.elections_since_last_request.pop(1, None)
+                request_sequencing.number_of_elections_to_fulfill_requests.pop(1, None)
                 pvp_request_line = await get_request_line(cursor, 1)
                 pvp_election = await Election.create(
                     cursor,
@@ -675,6 +678,11 @@ def test_election_fill_and_user_bulk_request_paths() -> None:
                     entry["entry_type"] == ElectionEntryType.request
                     for entry in pvp_election.entries
                 )
+                # API clients only allow voting when the type is exactly "Election".
+                pvp_api_entry = await pvp_election.to_api(cursor)
+                assert pvp_api_entry["type"] == "Election"
+                assert pvp_api_entry["name"] == "PVP Election"
+                assert pvp_api_entry["voting_allowed"] is False
 
                 empty_election = await Election.create(
                     cursor,
