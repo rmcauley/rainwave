@@ -4,7 +4,7 @@
 
 - Build a dark-mode-only web admin panel in `admin_panel`.
 - Target desktop admin use on 1440p+ monitors.
-- Use React for rendering, React Query for API access, React Router for navigation/history, MUI for UI components, and Luxon for time zone formatting.
+- Use React for rendering, React Query for API access, Tanstack Router for navigation/history, MUI for UI components, and browser built-in Temporal for time zone formatting.
 
 ## Scope
 
@@ -45,8 +45,8 @@
 - If auth is missing or an API call fails, show the backend error state directly.
 - Power Hour timestamps must always be shown in:
   - browser local time
-  - Toronto
-  - London
+  - Toronto at time of scheduled playback (to account for DST)
+  - London at time of scheduled playback (to account for DST)
 
 ## Current Backend Contract Notes
 
@@ -59,7 +59,7 @@
 
 ## Frontend Structure
 
-- Use `react-router-dom` `BrowserRouter` or data router for page navigation.
+- Use Tanstack Router recommended practices for routing
 - Primary routes:
   - `/js-errors`
   - `/music-scan-errors`
@@ -73,7 +73,7 @@
 
 ## Date Handling
 
-- Use `@mui/x-date-pickers` with Luxon.
+- Use `@mui/x-date-pickers`
 - Use MUI date-time pickers for Power Hour editing and creation.
 - Convert picker values to UTC epoch seconds before sending to the API.
 
