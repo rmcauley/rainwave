@@ -36,11 +36,7 @@ class SubmitVote(AuthRequiredAPIHandler):
             TimelineOnStation | None, await cache_get_station(self.sid, "timeline")
         )
         if not timeline:
-            raise APIException(
-                "server_just_started",
-                "Rainwave is Rebooting, Please Try Again in a Few Minutes",
-                status_code=500,
-            )
+            raise APIException("server_just_started", status_code=503)
 
         for timeline_entry in timeline.upnext:
             lock_count += 1

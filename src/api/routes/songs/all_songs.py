@@ -17,6 +17,7 @@ class AllSongsHandler(RegisteredUserAPIHandler):
 
     sid_required = False
     description = "Gets every song including a user's ratings.  Order field can be 'name', sorting by album and song title, or 'rating'."
+    allow_get = True
     pagination = True
 
     async def post(self):

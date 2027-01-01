@@ -5,6 +5,7 @@ from xml.etree import ElementTree
 
 from common import config, log, stations
 from common.config_types import RelayConfig
+from common.db.connection import db_connect
 from common.db.cursor import get_cursor
 
 
@@ -26,10 +27,10 @@ class IcecastSyncCall:
     def get_listeners(self) -> int:
         if not self.response:
             return 0
-        listener_count = 0
-        sources = ElementTree.fromstring(self.response).find("source")
-        if sources:
-            listener_count = len(sources)
+        # <source> also has children that are not listeners, e.g. a total.
+        listener_count = len(
+            ElementTree.fromstring(self.response).findall("source/listener")
+        )
         log.debug(
             "icecast_sync",
             "%s %s %s count: %s"
@@ -60,7 +61,7 @@ class IcecastSyncCall:
                 self.response = await response.read()
 
 
-async def _start() -> None:
+async def sync_listener_counts() -> None:
     loop = asyncio.get_running_loop()
 
     calls: list[IcecastSyncCall] = []
@@ -136,6 +137,11 @@ async def _start() -> None:
             raise
 
 
-def start() -> None:
-    loop = asyncio.get_event_loop()
-    loop.run_until_complete(_start())
+async def main() -> None:
+    log.init("rw_icecast_sync.log")
+    async with db_connect(auto_retry=False):
+        await sync_listener_counts()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

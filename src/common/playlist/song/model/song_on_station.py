@@ -327,6 +327,7 @@ class SongOnStation:
     ) -> rainwave_typeddicts.TimelineSong:
         result: rainwave_typeddicts.TimelineSong = {
             "albums": await self.to_api_albums(cursor),
+            "artist_parseable": self.data["song_artist_parseable"],
             "artists": self.to_api_artists(),
             "cool": self.data["song_cool"],
             "cool_end": self.data["song_cool_end"],

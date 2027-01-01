@@ -31,7 +31,7 @@ class SubmitRequest(RegisteredUserAPIHandler):
                     cursor, input.song_id, self.sid
                 )
             except SongOnStationNotFoundError:
-                raise APIException("song_does_not_exist")
+                raise APIException("song_does_not_exist", status_code=400)
 
             await self.user.add_request(cursor, song_on_station)
             self.response["request_result"] = {

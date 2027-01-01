@@ -101,6 +101,11 @@ def test_backend_server_listen_initializes_and_shuts_down() -> None:
         ),
         patch("backend.server.tornado.ioloop.IOLoop.instance", return_value=ioloop),
         patch("backend.server.asyncio.Event", return_value=StopEvent()),
+        patch(
+            "backend.server.fill_missing_timeline_cache",
+            new=AsyncMock(side_effect=Exception("no songs")),
+        ) as fill,
+        patch("backend.server.log.exception") as log_exception,
     ):
         try:
             asyncio.run(
@@ -116,6 +121,9 @@ def test_backend_server_listen_initializes_and_shuts_down() -> None:
         else:
             raise AssertionError("RuntimeError was not raised")
 
+    # Logged, but the backend still starts
+    fill.assert_awaited_once_with(1)
+    log_exception.assert_called_once()
     log_init.assert_called_once()
     app_ctor.assert_called_once()
     server.listen.assert_called_once()
@@ -155,6 +163,7 @@ def test_backend_server_listen_starts_global_periodic_jobs() -> None:
         ) as periodic_callback,
         patch("backend.server.tornado.ioloop.IOLoop.instance", return_value=Mock()),
         patch("backend.server.asyncio.Event", return_value=StopEvent()),
+        patch("backend.server.fill_missing_timeline_cache", new=AsyncMock()),
     ):
         try:
             asyncio.run(
@@ -196,6 +205,7 @@ def test_backend_server_listen_without_optional_features() -> None:
         patch("backend.server.tornado.ioloop.PeriodicCallback") as periodic_callback,
         patch("backend.server.tornado.ioloop.IOLoop.instance", return_value=Mock()),
         patch("backend.server.asyncio.Event", return_value=StopEvent()),
+        patch("backend.server.fill_missing_timeline_cache", new=AsyncMock()),
     ):
         try:
             asyncio.run(

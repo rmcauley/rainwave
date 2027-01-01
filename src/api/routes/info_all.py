@@ -12,6 +12,7 @@ from common import stations
 class InfoAllRequest(APIHandler):
     auth_required = False
     description = "Returns a basic dict containing rudimentary information on what is currently playing on all stations."
+    allow_get = True
     allow_cors = True
 
     @property

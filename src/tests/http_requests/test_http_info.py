@@ -1,7 +1,10 @@
+import json
 from typing import Any
+from urllib.parse import urlencode
 
 from tornado.testing import gen_test  # pyright: ignore[reportUnknownVariableType]
 
+from common.locale.locale import translations
 from tests.db import get_test_cursor
 from tests.http_requests.base import AuthData, FormValue, RequestClassesTestCase
 from tests.seed_data import (
@@ -109,6 +112,116 @@ class TestInfo(RequestClassesTestCase):
                 assert song["groups"]
 
     @gen_test
+    async def test_info_includes_request_line(self) -> None:
+        payload = self.payload(await self.post_form("/api4/info", self._auth_data()))
+        assert "request_line" in payload
+        assert "album_diff" in payload
+        assert "all_albums" not in payload
+
+    @gen_test
+    async def test_info_adds_requested_lists(self) -> None:
+        payload = self.payload(
+            await self.post_form(
+                "/api4/info",
+                self._auth_data(
+                    all_albums="true",
+                    all_artists="true",
+                    all_groups="true",
+                    current_listeners="true",
+                ),
+            )
+        )
+        for key in ("all_albums", "all_artists", "all_groups", "current_listeners"):
+            assert payload[key]
+        assert "album_diff" not in payload
+
+    @gen_test
+    async def test_timeline_songs_have_artist_parseable(self) -> None:
+        payload = self.payload(await self.post_form("/api4/info", self._auth_data()))
+        song = payload["sched_current"]["songs"][0]
+        assert [artist["name"] for artist in json.loads(song["artist_parseable"])] == [
+            artist["name"] for artist in song["artists"]
+        ]
+
+    @gen_test
+    async def test_read_only_requests_allow_get(self) -> None:
+        for path in (
+            "info",
+            "info_all",
+            "stations",
+            "all_songs",
+            "top_100",
+            "all_faves",
+            "playback_history",
+            "station_song_count",
+        ):
+            query = urlencode(self._auth_data())
+            get = self.payload(await self.get_path(f"/api4/{path}?{query}"))
+            post = self.payload(
+                await self.post_form(f"/api4/{path}", self._auth_data())
+            )
+            get.pop("api_info")
+            post.pop("api_info")
+            assert get == post
+
+        response = await self.get_path(
+            f"/api4/request_line?{urlencode(self._auth_data())}", raise_error=False
+        )
+        assert response.code == 405
+
+    @gen_test
+    async def test_wrong_key_is_forbidden(self) -> None:
+        for user_id in (SITE_ADMIN_USER_ID, ANONYMOUS_USER_ID):
+            response = await self.post_form(
+                "/api4/info",
+                self._auth_data(user_id=user_id, key="wrongkey12"),
+                raise_error=False,
+            )
+            assert response.code == 403
+            assert self.payload(response)["error"]["tl_key"] == "auth_failed"
+
+    @gen_test
+    async def test_unknown_song_and_album_are_bad_requests(self) -> None:
+        for path, tl_key in (
+            ("song", "song_does_not_exist"),
+            ("album", "album_does_not_exist"),
+        ):
+            response = await self.post_form(
+                f"/api4/{path}", self._auth_data(id=99999999), raise_error=False
+            )
+            assert response.code == 400
+            assert self.payload(response)["error"]["tl_key"] == tl_key
+
+    @gen_test
+    async def test_errors_are_in_the_language_of_the_user(self) -> None:
+        for headers, code in (
+            ({"Accept-Language": "de-DE"}, "de-DE"),
+            ({"Accept-Language": "de"}, "de-DE"),
+            ({"Accept-Language": "xx,fi;q=0.5,de;q=0.9"}, "de-DE"),
+            ({"Accept-Language": "xx"}, "en-CA"),
+            # The website's language setting, including how it used to be saved
+            ({"Accept-Language": "fi", "Cookie": "rw_lang=de-DE"}, "de-DE"),
+            ({"Accept-Language": "fi", "Cookie": "rw_lang=de_DE"}, "de-DE"),
+            ({"Accept-Language": "fi", "Cookie": "rw_lang=xx"}, "fi-FI"),
+        ):
+            response = await self.post_form(
+                "/api4/song",
+                self._auth_data(id=99999999),
+                raise_error=False,
+                headers=headers,
+            )
+            assert self.payload(response)["error"]["text"] == translations[
+                code
+            ].translate("song_does_not_exist")
+
+            stations = self.payload(
+                await self.post_form("/api4/stations", {}, headers=headers)
+            )["stations"]
+            assert stations[0]["description"] == translations[code].translate(
+                "station_description_id_1"
+            )
+
+    @gen_test
     async def test_stations_returns_list(self) -> None:
         response = await self.post_form("/api4/stations", self._auth_data())
         payload = self.payload(response)
@@ -116,6 +229,6 @@ class TestInfo(RequestClassesTestCase):
         assert isinstance(stations, list)
         assert len(stations) >= 1
         station_one = next(station for station in stations if station["id"] == 1)
-        assert {"id", "name", "description", "stream", "relays"}.issubset(
+        assert {"id", "name", "description", "stream", "relays", "key"}.issubset(
             station_one.keys()
         )

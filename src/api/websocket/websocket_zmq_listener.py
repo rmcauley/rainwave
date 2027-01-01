@@ -1,6 +1,11 @@
 import fastsimdjson
 import typing
 
+from api.helpers.sync_waiters import (
+    wake_sync_waiters_for_listen_key,
+    wake_sync_waiters_for_registered_user,
+    wake_sync_waiters_for_song_change,
+)
 from api.websocket.live_voting.live_voting import (
     live_voting_broadcast_service,
 )
@@ -31,13 +36,16 @@ async def websocket_on_zmq(messages: list[typing.Any]) -> None:
                 )
             elif message["action"] == "update_all":
                 live_voting_broadcast_service.clear_pending_live_vote(message["sid"])
+                wake_sync_waiters_for_song_change(message["sid"])
                 await websockets_by_sid[message["sid"]].update_all(message["sid"])
             elif message["action"] == "update_listen_key":
+                wake_sync_waiters_for_listen_key(message["listen_key"])
                 for sid in websockets_by_sid:
                     websockets_by_sid[sid].update_anonymous_user_by_listen_key(
                         message["listen_key"]
                     )
             elif message["action"] == "update_user":
+                wake_sync_waiters_for_registered_user(message["user_id"])
                 for sid in websockets_by_sid:
                     websockets_by_sid[sid].update_registered_user(message["user_id"])
             elif message["action"] == "ping":

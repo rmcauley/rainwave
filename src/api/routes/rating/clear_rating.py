@@ -29,7 +29,7 @@ class ClearRating(RegisteredUserAPIHandler):
                 var_type=int,
             )
             if not song_id:
-                raise APIException("song_does_not_exist")
+                raise APIException("song_does_not_exist", status_code=400)
 
             updated_albums = await set_song_rating(
                 cursor, self.sid, song_id, self.user.id, None

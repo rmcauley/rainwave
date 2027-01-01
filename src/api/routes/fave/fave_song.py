@@ -30,7 +30,7 @@ class SubmitSongFave(RegisteredUserAPIHandler):
                 var_type=int,
             )
             if not song_id:
-                raise APIException("song_does_not_exist")
+                raise APIException("song_does_not_exist", status_code=400)
             to_upsert = {
                 "song_id": song_id,
                 "user_id": self.user.id,

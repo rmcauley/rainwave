@@ -15,3 +15,5 @@
     - Locked to station message
 
 - external link icon color is fill: $text, stroke: $blue
+
+- retry on bootstrap API call fail (maybe a bootstrap-promise?)

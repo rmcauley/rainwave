@@ -4,6 +4,7 @@ import os
 from typing import Any, Callable, cast
 from unittest.mock import AsyncMock, patch
 
+import aiomcache
 import fastsimdjson
 from tornado.httpclient import HTTPRequest, HTTPResponse
 from tornado.testing import gen_test  # pyright: ignore[reportUnknownVariableType]
@@ -192,17 +193,20 @@ class TestWebsocket(RequestClassesTestCase):
         try:
             await self._auth_websocket(
                 connection,
-                user_id=TUNED_IN_LOGGED_IN_USER_ID,
-                key=TUNED_IN_LOGGED_IN_API_KEY,
+                user_id=SITE_ADMIN_USER_ID,
+                key=SITE_ADMIN_API_KEY,
             )
 
-            connection.write_message(json.dumps({"action": "ping", "message_id": 123}))
-
-            message = await self._wait_for_message(
-                connection, lambda payload: "pong" in payload, timeout=5.0
-            )
-            assert message["pong"] is True
-            assert message["message_id"]["message_id"] == 123
+            # 0 is the first message_id that some clients use
+            for message_id in (0, 123):
+                for action, key in (("ping", "pong"), ("stations", "stations")):
+                    connection.write_message(
+                        json.dumps({"action": action, "message_id": message_id})
+                    )
+                    message = await self._wait_for_message(
+                        connection, lambda payload: key in payload, timeout=5.0
+                    )
+                    assert message["message_id"]["message_id"] == message_id
         finally:
             connection.close()
 
@@ -377,6 +381,12 @@ class TestWebsocket(RequestClassesTestCase):
             info_response = await self.post_form("/api4/info", self._auth_data())
             info_payload = self.payload(info_response)
             current_title = info_payload["sched_current"]["songs"][0]["title"]
+
+            # As if memcached was restarted: the station looks offline until it
+            # plays the next song.
+            cache_client = aiomcache.Client(config.memcache_host, config.memcache_port)
+            await cache_client.delete(b"sid1_backend_ok")
+            await cache_client.close()
 
             backend_response = await self._backend_advance_station(1)
             assert backend_response.code == 200

@@ -8,6 +8,7 @@ from common.db.cursor import get_cursor
 @handle_api_url("station_song_count")
 class StationSongCountRequest(APIHandler):
     description = "Get the total number of songs in the playlist on each station."
+    allow_get = True
 
     @property
     def return_name(self) -> RainwaveResponseKey:

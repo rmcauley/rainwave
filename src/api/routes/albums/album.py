@@ -7,7 +7,10 @@ from api.rainwave_return_key_to_open_api import RainwaveResponseKey
 from api.handler_classes.auth_required_handler import AuthRequiredAPIHandler
 
 from common.db.cursor import get_cursor
-from common.playlist.album.get_album_on_station import get_album_on_station
+from common.playlist.album.get_album_on_station import (
+    AlbumNotFoundError,
+    get_album_on_station,
+)
 from common.playlist.album.get_song_list_for_album_display import (
     get_songs_for_album_display,
 )
@@ -29,13 +32,10 @@ class AlbumHandler(AuthRequiredAPIHandler):
     async def post(self) -> None:
         input = self.get_validated_input(rainwave_dto.AlbumPostRequest)
         async with get_cursor() as cursor:
-            album = await get_album_on_station(
-                cursor,
-                input.id,
-                self.sid,
-            )
-            if not album:
-                raise APIException("404")
+            try:
+                album = await get_album_on_station(cursor, input.id, self.sid)
+            except AlbumNotFoundError:
+                raise APIException("album_does_not_exist", status_code=400)
 
             extra_detail = await album.load_extra_detail(cursor)
 

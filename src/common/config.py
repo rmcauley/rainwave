@@ -29,12 +29,17 @@ api_url = "127.0.0.1"
 # Start the web API at this port, increase by 1 for each process spawned.
 api_base_port = int(os.getenv("RW_TEST_API_PORT", "24000"))
 
+# What address the web API accepts connections on.
+# Leave it at 127.0.0.1 if your web server (e.g. nginx) is on the same machine.
+# Set to "" to accept connections from anywhere.
+api_listen_address = "127.0.0.1"
+
 # How many web processes (not threads) to start
 api_num_processes = 1
 
 # What IPs do connections from the backend (music) come from as the API (web) sees it?
 # If everything is on the same machine, leave it at this!
-api_trusted_ip_addresses = ["127.0.0.1", ":1"]
+api_trusted_ip_addresses = ["127.0.0.1", "::1"]
 
 # What does the API address look like for end-user browsers?
 api_external_url_prefix = f"//localhost:{api_base_port}/api4/"

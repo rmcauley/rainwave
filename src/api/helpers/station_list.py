@@ -9,7 +9,7 @@ station_mounts: dict[str, int] = {}
 for station_id, station in config.stations.items():
     station_list[str(station_id)] = {
         "id": station_id,
-        # "name": config.station_id_friendly[station_id],
+        "name": station["name"],
         "url": "{}{}/".format(
             config.base_site_url, config.stations[station_id]["stream_filename"]
         ),

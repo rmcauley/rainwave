@@ -28,7 +28,7 @@ class SubmitFaveAllSongs(RegisteredUserAPIHandler):
                 var_type=int,
             )
             if not album_id:
-                raise APIException("album_does_not_exist")
+                raise APIException("album_does_not_exist", status_code=400)
 
             song_ids = await cursor.fetch_list(
                 "SELECT r4_song_sid.song_id FROM r4_songs JOIN r4_song_sid USING (song_id) WHERE album_id = %s AND sid = %s",

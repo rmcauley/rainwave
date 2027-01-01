@@ -1710,6 +1710,41 @@
         "tags": ["Core"]
       }
     },
+    "/bootstrap": {
+      "post": {
+        "description": "Everything a client needs to start: user with API key, stations, relays, locales, and the same information as info.  A GET request responds with the same data as Javascript, in a variable called BOOTSTRAP.",
+        "operationId": "bootstrap",
+        "responses": {
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_bootstrap_response"
+                }
+              }
+            },
+            "description": ""
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "$ref": "#/components/schemas/error"
+                    }
+                  },
+                  "required": ["error"],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The station has just started and does not know what is playing yet.  Try again in a few seconds."
+          }
+        },
+        "tags": ["Core"]
+      }
+    },
     "/check_sched_current_id": {
       "post": {
         "operationId": "checkSchedCurrentId",
@@ -1985,11 +2020,14 @@
               "application/json": {
                 "schema": {
                   "properties": {
+                    "delete_request_result": {
+                      "$ref": "#/components/schemas/delete_request_result"
+                    },
                     "requests": {
                       "$ref": "#/components/schemas/requests"
                     }
                   },
-                  "required": ["requests"],
+                  "required": ["delete_request_result", "requests"],
                   "type": "object"
                 }
               }
@@ -2203,6 +2241,69 @@
         "tags": ["Core"]
       }
     },
+    "/info": {
+      "post": {
+        "description": "Returns current user and station information.  Asking for complete lists slows down the request.",
+        "operationId": "getInfo",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "all_albums": {
+                    "description": "Add all_albums to the response.",
+                    "type": "boolean"
+                  },
+                  "all_artists": {
+                    "description": "Add all_artists to the response.",
+                    "type": "boolean"
+                  },
+                  "all_groups": {
+                    "description": "Add all_groups to the response.",
+                    "type": "boolean"
+                  },
+                  "current_listeners": {
+                    "description": "Add current_listeners to the response.",
+                    "type": "boolean"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_info_response"
+                }
+              }
+            },
+            "description": ""
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "$ref": "#/components/schemas/error"
+                    }
+                  },
+                  "required": ["error"],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The station has just started and does not know what is playing yet.  Try again in a few seconds."
+          }
+        },
+        "tags": ["Core"]
+      }
+    },
     "/info_all": {
       "post": {
         "operationId": "getAllStationsInfo",
@@ -2211,7 +2312,7 @@
             "application/json": {
               "schema": {
                 "properties": {},
-                "required": [""],
+                "required": [],
                 "type": "object"
               }
             }
@@ -2464,11 +2565,14 @@
               "application/json": {
                 "schema": {
                   "properties": {
+                    "request_result": {
+                      "$ref": "#/components/schemas/request_result"
+                    },
                     "requests": {
                       "$ref": "#/components/schemas/requests"
                     }
                   },
-                  "required": ["requests"],
+                  "required": ["request_result", "requests"],
                   "type": "object"
                 }
               }
@@ -2705,6 +2809,110 @@
                     }
                   },
                   "required": ["stations"],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": ["Core"]
+      }
+    },
+    "/sync": {
+      "post": {
+        "description": "Long poll, for clients that do not use the websocket.  Gives the same information as info, but waits for the next song change before responding, and sends whitespace every 20 seconds until then.  If only the user changes, only user is sent.  Problems are described in sync_result, and are not always an HTTP error.  Requires user_id and key.",
+        "operationId": "sync",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "known_event_id": {
+                    "description": "Respond immediately if this is not the ID of sched_current.",
+                    "type": "integer"
+                  },
+                  "offline_ack": {
+                    "description": "Wait for the station to be back online, rather than responding that it is offline.",
+                    "type": "boolean"
+                  },
+                  "resync": {
+                    "description": "Respond immediately.",
+                    "type": "boolean"
+                  },
+                  "all_albums": {
+                    "description": "Add all_albums to the response.",
+                    "type": "boolean"
+                  },
+                  "all_artists": {
+                    "description": "Add all_artists to the response.",
+                    "type": "boolean"
+                  },
+                  "all_groups": {
+                    "description": "Add all_groups to the response.",
+                    "type": "boolean"
+                  },
+                  "current_listeners": {
+                    "description": "Add current_listeners to the response.",
+                    "type": "boolean"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "album_diff": {
+                      "$ref": "#/components/schemas/album_diff"
+                    },
+                    "all_albums": {
+                      "$ref": "#/components/schemas/all_albums"
+                    },
+                    "all_artists": {
+                      "$ref": "#/components/schemas/all_artists"
+                    },
+                    "all_groups": {
+                      "$ref": "#/components/schemas/all_groups"
+                    },
+                    "all_stations_info": {
+                      "$ref": "#/components/schemas/all_stations_info"
+                    },
+                    "already_voted": {
+                      "$ref": "#/components/schemas/already_voted"
+                    },
+                    "current_listeners": {
+                      "$ref": "#/components/schemas/current_listeners"
+                    },
+                    "request_line": {
+                      "$ref": "#/components/schemas/request_line"
+                    },
+                    "requests": {
+                      "$ref": "#/components/schemas/requests"
+                    },
+                    "sched_current": {
+                      "$ref": "#/components/schemas/sched_current"
+                    },
+                    "sched_history": {
+                      "$ref": "#/components/schemas/sched_history"
+                    },
+                    "sched_next": {
+                      "$ref": "#/components/schemas/sched_next"
+                    },
+                    "user": {
+                      "$ref": "#/components/schemas/user"
+                    },
+                    "sync_result": {
+                      "$ref": "#/components/schemas/sync_result"
+                    }
+                  },
+                  "required": [],
                   "type": "object"
                 }
               }
@@ -3224,6 +3432,77 @@
         "required": ["success", "tl_key", "text"],
         "type": "object"
       },
+      "_bootstrap_user": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/user"
+          },
+          {
+            "properties": {
+              "api_key": {
+                "description": "Use this as key, together with id as user_id, to authenticate.",
+                "type": "string"
+              }
+            },
+            "required": ["api_key"],
+            "type": "object"
+          }
+        ]
+      },
+      "_bootstrap_response": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/_station_state"
+          },
+          {
+            "properties": {
+              "api_info": {
+                "$ref": "#/components/schemas/api_info"
+              },
+              "build_version": {
+                "$ref": "#/components/schemas/build_version"
+              },
+              "cookie_domain": {
+                "$ref": "#/components/schemas/cookie_domain"
+              },
+              "locale": {
+                "$ref": "#/components/schemas/locale"
+              },
+              "locales": {
+                "$ref": "#/components/schemas/locales"
+              },
+              "relays": {
+                "$ref": "#/components/schemas/relays"
+              },
+              "station_list": {
+                "$ref": "#/components/schemas/station_list"
+              },
+              "stream_filename": {
+                "$ref": "#/components/schemas/stream_filename"
+              },
+              "websocket_host": {
+                "$ref": "#/components/schemas/websocket_host"
+              },
+              "user": {
+                "$ref": "#/components/schemas/_bootstrap_user"
+              }
+            },
+            "required": [
+              "api_info",
+              "build_version",
+              "cookie_domain",
+              "locale",
+              "locales",
+              "relays",
+              "station_list",
+              "stream_filename",
+              "user",
+              "websocket_host"
+            ],
+            "type": "object"
+          }
+        ]
+      },
       "_elec_blocked_by": {
         "oneOf": [
           {
@@ -3261,6 +3540,34 @@
         },
         "required": ["code", "success", "tl_key", "text"],
         "type": "object"
+      },
+      "_info_response": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/_station_state"
+          },
+          {
+            "properties": {
+              "all_albums": {
+                "$ref": "#/components/schemas/all_albums"
+              },
+              "all_artists": {
+                "$ref": "#/components/schemas/all_artists"
+              },
+              "all_groups": {
+                "$ref": "#/components/schemas/all_groups"
+              },
+              "current_listeners": {
+                "$ref": "#/components/schemas/current_listeners"
+              },
+              "user": {
+                "$ref": "#/components/schemas/user"
+              }
+            },
+            "required": [],
+            "type": "object"
+          }
+        ]
       },
       "_listener_rating_spread_item": {
         "properties": {
@@ -3878,10 +4185,53 @@
           },
           "url": {
             "type": "string"
+          },
+          "name": {
+            "type": "string"
           }
         },
-        "required": ["id", "url"],
+        "required": ["id", "name", "url"],
         "type": "object"
+      },
+      "_station_state": {
+        "properties": {
+          "album_diff": {
+            "$ref": "#/components/schemas/album_diff"
+          },
+          "all_stations_info": {
+            "$ref": "#/components/schemas/all_stations_info"
+          },
+          "already_voted": {
+            "$ref": "#/components/schemas/already_voted"
+          },
+          "live_voting": {
+            "$ref": "#/components/schemas/live_voting"
+          },
+          "request_line": {
+            "$ref": "#/components/schemas/request_line"
+          },
+          "requests": {
+            "$ref": "#/components/schemas/requests"
+          },
+          "sched_current": {
+            "$ref": "#/components/schemas/sched_current"
+          },
+          "sched_history": {
+            "$ref": "#/components/schemas/sched_history"
+          },
+          "sched_next": {
+            "$ref": "#/components/schemas/sched_next"
+          }
+        },
+        "required": [
+          "all_stations_info",
+          "request_line",
+          "sched_current",
+          "sched_history",
+          "sched_next"
+        ],
+        "type": "object",
+        "description": "What is happening on a station, as seen by the user making the request."
       },
       "_time": {
         "description": "Epoch Time - seconds since Jan 1st 00:00 1970",
@@ -3974,6 +4324,9 @@
         "allOf": [
           {
             "$ref": "#/components/schemas/_song_bare"
+          },
+          {
+            "$ref": "#/components/schemas/_song_artist_parseable"
           },
           {
             "properties": {
@@ -4994,6 +5347,9 @@
             "$ref": "#/components/schemas/_song_bare"
           },
           {
+            "$ref": "#/components/schemas/_song_artist_parseable"
+          },
+          {
             "properties": {
               "albums": {
                 "$ref": "#/components/schemas/_song_albums"
@@ -5183,9 +5539,13 @@
             },
             "stream": {
               "type": "string"
+            },
+            "key": {
+              "description": "The station's stream filename and URL path, e.g. 'game'.",
+              "type": "string"
             }
           },
-          "required": ["description", "id", "name", "relays", "stream"],
+          "required": ["description", "id", "name", "relays", "stream", "key"],
           "type": "object"
         },
         "type": "array"

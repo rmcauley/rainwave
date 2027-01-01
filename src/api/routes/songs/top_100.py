@@ -8,6 +8,7 @@ from common.db.cursor import get_cursor
 @handle_api_url("top_100")
 class Top100Songs(APIHandler):
     description = "Get the 100 highest-rated songs on the entirety of Rainwave, or by station if a station ID is specified in the arguments."
+    allow_get = True
 
     @property
     def return_name(self) -> RainwaveResponseKey:

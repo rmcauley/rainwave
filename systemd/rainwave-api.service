@@ -2,7 +2,7 @@
 Description=Rainwave Internet Radio Web API
 Wants=network.target
 Requires=postgresql.service memcached.service memcached_ratings.service rainwave-zmq-proxy.service
-After=rainwave-zmq-proxy.service
+After=postgresql.service memcached.service memcached_ratings.service rainwave-zmq-proxy.service
 
 [Service]
 Type=simple
@@ -10,6 +10,8 @@ User=rainwave
 Group=www-data
 WorkingDirectory=/home/rainwave/rainwave
 ExecStart=/home/rainwave/.local/bin/uv run python src/rw_api.py
+Restart=on-failure
+RestartSec=5
 LimitNOFILE=32767
 
 [Install]

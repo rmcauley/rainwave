@@ -76,7 +76,7 @@ class RegisteredUser(UserBase):
             log.debug(
                 "auth", "Invalid user ID %s and/or API key %s." % (user_id, api_key)
             )
-            raise APIException("auth_failed")
+            raise APIException("auth_failed", status_code=403)
 
         avatar = solve_avatar(refresh_data["avatar_type"], refresh_data["avatar"])
         perks = refresh_data["group_id"] in (5, 4, 8, 18)

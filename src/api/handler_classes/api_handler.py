@@ -9,9 +9,11 @@ from api.handler_classes.rainwave_handler import RainwaveHandler
 class APIHandler(RainwaveHandler):
     content_type = "application/json"
     sync_across_sessions: bool = False
+    # Should GET requests be answered the same way as POST requests?
+    allow_get: bool = False
 
     async def get(self) -> None:
-        if self.pretty_print_html:
+        if self.allow_get or self.pretty_print_html:
             await self.post()
             return
         raise HTTPError(405)

@@ -646,6 +646,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/bootstrap': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Everything a client needs to start: user with API key, stations, relays, locales, and the same information as info.  A GET request responds with the same data as Javascript, in a variable called BOOTSTRAP. */
+    post: operations['bootstrap'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/check_sched_current_id': {
     parameters: {
       query?: never;
@@ -849,6 +866,23 @@ export interface paths {
     get?: never;
     put?: never;
     post: operations['getGroup'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/info': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Returns current user and station information.  Asking for complete lists slows down the request. */
+    post: operations['getInfo'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1079,6 +1113,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/sync': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Long poll, for clients that do not use the websocket.  Gives the same information as info, but waits for the next song change before responding, and sends whitespace every 20 seconds until then.  If only the user changes, only user is sent.  Problems are described in sync_result, and are not always an HTTP error.  Requires user_id and key. */
+    post: operations['sync'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/top_100': {
     parameters: {
       query?: never;
@@ -1303,6 +1354,22 @@ export interface components {
       text: string;
       tl_key: components['schemas']['_translation_key'];
     };
+    _bootstrap_user: components['schemas']['user'] & {
+      /** @description Use this as key, together with id as user_id, to authenticate. */
+      api_key: string;
+    };
+    _bootstrap_response: components['schemas']['_station_state'] & {
+      api_info: components['schemas']['api_info'];
+      build_version: components['schemas']['build_version'];
+      cookie_domain: components['schemas']['cookie_domain'];
+      locale: components['schemas']['locale'];
+      locales: components['schemas']['locales'];
+      relays: components['schemas']['relays'];
+      station_list: components['schemas']['station_list'];
+      stream_filename: components['schemas']['stream_filename'];
+      websocket_host: components['schemas']['websocket_host'];
+      user: components['schemas']['_bootstrap_user'];
+    };
     _elec_blocked_by: ('in_election' | 'album' | 'group') | null;
     /**
      * @description 2 for normal song, 4 for request.  Other numbers are no longer used.
@@ -1316,6 +1383,13 @@ export interface components {
       text: string;
       tl_key: components['schemas']['_api_error_key'];
       traceback?: string;
+    };
+    _info_response: components['schemas']['_station_state'] & {
+      all_albums?: components['schemas']['all_albums'];
+      all_artists?: components['schemas']['all_artists'];
+      all_groups?: components['schemas']['all_groups'];
+      current_listeners?: components['schemas']['current_listeners'];
+      user?: components['schemas']['user'];
     };
     _listener_rating_spread_item: {
       rating: number;
@@ -1478,6 +1552,19 @@ export interface components {
     _station_list_station: {
       id: number;
       url: string;
+      name: string;
+    };
+    /** @description What is happening on a station, as seen by the user making the request. */
+    _station_state: {
+      album_diff?: components['schemas']['album_diff'];
+      all_stations_info: components['schemas']['all_stations_info'];
+      already_voted?: components['schemas']['already_voted'];
+      live_voting?: components['schemas']['live_voting'];
+      request_line: components['schemas']['request_line'];
+      requests?: components['schemas']['requests'];
+      sched_current: components['schemas']['sched_current'];
+      sched_history: components['schemas']['sched_history'];
+      sched_next: components['schemas']['sched_next'];
     };
     /** @description Epoch Time - seconds since Jan 1st 00:00 1970 */
     _time: number;
@@ -1497,27 +1584,28 @@ export interface components {
     };
     /** @enum {string} */
     _timeline_entry_type: 'Election' | 'OneUp' | 'SingleSong';
-    _timeline_song: components['schemas']['_song_bare'] & {
-      albums: components['schemas']['_song_albums'];
-      artists: components['schemas']['_artist_with_order'][];
-      cool: boolean;
-      cool_end: number | null;
-      elec_blocked: boolean;
-      elec_blocked_by: components['schemas']['_elec_blocked_by'];
-      elec_request_user_id: number | null;
-      elec_request_username: string | null;
-      entry_id: number;
-      entry_position: number;
-      entry_type: components['schemas']['_election_song_type'];
-      entry_votes: number;
-      groups: components['schemas']['_song_group'][];
-      origin_sid: components['schemas']['_station_id'];
-      rating_allowed: boolean;
-      rating_count: number;
-      request_count: number;
-      request_id?: number | null;
-      sid: components['schemas']['_station_id'];
-    };
+    _timeline_song: components['schemas']['_song_bare'] &
+      components['schemas']['_song_artist_parseable'] & {
+        albums: components['schemas']['_song_albums'];
+        artists: components['schemas']['_artist_with_order'][];
+        cool: boolean;
+        cool_end: number | null;
+        elec_blocked: boolean;
+        elec_blocked_by: components['schemas']['_elec_blocked_by'];
+        elec_request_user_id: number | null;
+        elec_request_username: string | null;
+        entry_id: number;
+        entry_position: number;
+        entry_type: components['schemas']['_election_song_type'];
+        entry_votes: number;
+        groups: components['schemas']['_song_group'][];
+        origin_sid: components['schemas']['_station_id'];
+        rating_allowed: boolean;
+        rating_count: number;
+        request_count: number;
+        request_id?: number | null;
+        sid: components['schemas']['_station_id'];
+      };
     _updated_album_rating: {
       id: number;
       rating_complete: boolean;
@@ -1738,27 +1826,28 @@ export interface components {
     sched_current: components['schemas']['_timeline_entry'];
     sched_history: components['schemas']['_timeline_entry'][];
     sched_next: components['schemas']['_timeline_entry'][];
-    song: components['schemas']['_song_bare'] & {
-      albums: components['schemas']['_song_albums'];
-      artists: components['schemas']['_artist_with_order'][];
-      cool: boolean;
-      elec_blocked: boolean;
-      elec_blocked_by: components['schemas']['_elec_blocked_by'];
-      groups: components['schemas']['_song_group'][];
-      origin_sid: components['schemas']['_station_id'];
-      rating_allowed: boolean;
-      rating_count: number;
-      rating_rank: number;
-      rating_rank_percentile: number;
-      /** @deprecated */
-      request_count: number;
-      /** @deprecated */
-      request_rank: number;
-      /** @deprecated */
-      request_rank_percentile: number;
-      sid: components['schemas']['_station_id'];
-      rating_histogram: components['schemas']['_rating_histogram'];
-    };
+    song: components['schemas']['_song_bare'] &
+      components['schemas']['_song_artist_parseable'] & {
+        albums: components['schemas']['_song_albums'];
+        artists: components['schemas']['_artist_with_order'][];
+        cool: boolean;
+        elec_blocked: boolean;
+        elec_blocked_by: components['schemas']['_elec_blocked_by'];
+        groups: components['schemas']['_song_group'][];
+        origin_sid: components['schemas']['_station_id'];
+        rating_allowed: boolean;
+        rating_count: number;
+        rating_rank: number;
+        rating_rank_percentile: number;
+        /** @deprecated */
+        request_count: number;
+        /** @deprecated */
+        request_rank: number;
+        /** @deprecated */
+        request_rank_percentile: number;
+        sid: components['schemas']['_station_id'];
+        rating_histogram: components['schemas']['_rating_histogram'];
+      };
     _search_song: components['schemas']['_song_bare'] & {
       added_on: components['schemas']['_time'];
       album_id: number;
@@ -1786,6 +1875,8 @@ export interface components {
       name: string;
       relays: components['schemas']['relays'];
       stream: string;
+      /** @description The station's stream filename and URL path, e.g. 'game'. */
+      key: string;
     }[];
     stream_filename: string;
     sync_result: components['schemas']['_error'];
@@ -3403,6 +3494,36 @@ export interface operations {
       };
     };
   };
+  bootstrap: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The station has just started and does not know what is playing yet.  Try again in a few seconds. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            error: components['schemas']['error'];
+          };
+        };
+      };
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['_bootstrap_response'];
+        };
+      };
+    };
+  };
   checkSchedCurrentId: {
     parameters: {
       query?: never;
@@ -3601,6 +3722,7 @@ export interface operations {
         };
         content: {
           'application/json': {
+            delete_request_result: components['schemas']['delete_request_result'];
             requests: components['schemas']['requests'];
           };
         };
@@ -3739,6 +3861,49 @@ export interface operations {
           'application/json': {
             group: components['schemas']['group'];
           };
+        };
+      };
+    };
+  };
+  getInfo: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        'application/json': {
+          /** @description Add all_albums to the response. */
+          all_albums?: boolean;
+          /** @description Add all_artists to the response. */
+          all_artists?: boolean;
+          /** @description Add all_groups to the response. */
+          all_groups?: boolean;
+          /** @description Add current_listeners to the response. */
+          current_listeners?: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description The station has just started and does not know what is playing yet.  Try again in a few seconds. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            error: components['schemas']['error'];
+          };
+        };
+      };
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['_info_response'];
         };
       };
     };
@@ -3923,6 +4088,7 @@ export interface operations {
         };
         content: {
           'application/json': {
+            request_result: components['schemas']['request_result'];
             requests: components['schemas']['requests'];
           };
         };
@@ -4095,6 +4261,59 @@ export interface operations {
         content: {
           'application/json': {
             stations: components['schemas']['stations'];
+          };
+        };
+      };
+    };
+  };
+  sync: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        'application/json': {
+          /** @description Respond immediately if this is not the ID of sched_current. */
+          known_event_id?: number;
+          /** @description Wait for the station to be back online, rather than responding that it is offline. */
+          offline_ack?: boolean;
+          /** @description Respond immediately. */
+          resync?: boolean;
+          /** @description Add all_albums to the response. */
+          all_albums?: boolean;
+          /** @description Add all_artists to the response. */
+          all_artists?: boolean;
+          /** @description Add all_groups to the response. */
+          all_groups?: boolean;
+          /** @description Add current_listeners to the response. */
+          current_listeners?: boolean;
+        };
+      };
+    };
+    responses: {
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            album_diff?: components['schemas']['album_diff'];
+            all_albums?: components['schemas']['all_albums'];
+            all_artists?: components['schemas']['all_artists'];
+            all_groups?: components['schemas']['all_groups'];
+            all_stations_info?: components['schemas']['all_stations_info'];
+            already_voted?: components['schemas']['already_voted'];
+            current_listeners?: components['schemas']['current_listeners'];
+            request_line?: components['schemas']['request_line'];
+            requests?: components['schemas']['requests'];
+            sched_current?: components['schemas']['sched_current'];
+            sched_history?: components['schemas']['sched_history'];
+            sched_next?: components['schemas']['sched_next'];
+            user?: components['schemas']['user'];
+            sync_result?: components['schemas']['sync_result'];
           };
         };
       };

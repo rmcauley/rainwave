@@ -28,7 +28,7 @@ class SubmitAlbumFave(RegisteredUserAPIHandler):
                 var_type=int,
             )
             if not album_id:
-                raise APIException("album_does_not_exist")
+                raise APIException("album_does_not_exist", status_code=400)
             to_upsert = {
                 "album_id": album_id,
                 "user_id": self.user.id,

@@ -1,13 +1,17 @@
 from typing import cast
 
 from api import rainwave_dto
+from api.exceptions import APIException
 from api.handle_url import handle_api_url
 from api.helpers.rating_preload import attach_rating_to_song, get_rating_preload
 from api.rainwave_return_key_to_open_api import RainwaveResponseKey
 from api.handler_classes.api_handler import APIHandler
 from api.rainwave_typeddicts import ElecBlockedBy, Song
 from common.db.cursor import get_cursor
-from common.playlist.song.model.song_on_station import SongOnStation
+from common.playlist.song.model.song_on_station import (
+    SongOnStation,
+    SongOnStationNotFoundError,
+)
 
 
 @handle_api_url("song")
@@ -21,10 +25,14 @@ class SongHandler(APIHandler):
     async def post(self):
         input = self.get_validated_input(rainwave_dto.SongPostRequest)
         async with get_cursor() as cursor:
-            song_on_station = await SongOnStation.load(cursor, input.id, self.sid)
+            try:
+                song_on_station = await SongOnStation.load(cursor, input.id, self.sid)
+            except SongOnStationNotFoundError:
+                raise APIException("song_does_not_exist", status_code=400)
             extra_detail = await song_on_station.load_extra_detail(cursor)
             song: Song = {
                 "albums": await song_on_station.to_api_albums(cursor),
+                "artist_parseable": song_on_station.data["song_artist_parseable"],
                 "artists": song_on_station.to_api_artists(),
                 "cool": song_on_station.data["song_cool"],
                 "elec_blocked": song_on_station.data["song_elec_blocked"],

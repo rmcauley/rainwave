@@ -22,32 +22,11 @@ type RainwaveResponse<A extends RainwaveAction> =
 type TimelineEntry = components['schemas']['_timeline_entry'];
 type TimelineSong = components['schemas']['_timeline_song'];
 type RainwaveUser = components['schemas']['user'];
+type RainwaveBootstrap = components['schemas']['_bootstrap_response'];
 
 type RainwaveCallback<T extends keyof components['schemas']> = (
   result: components['schemas'][T],
 ) => void;
-
-interface RainwaveBootstrap {
-  all_stations_info: components['schemas']['all_stations_info'];
-  already_voted: components['schemas']['already_voted'];
-  api_info: components['schemas']['api_info'];
-  build_version: components['schemas']['build_version'];
-  cookie_domain: components['schemas']['cookie_domain'];
-  live_voting: components['schemas']['live_voting'];
-  locale: components['schemas']['locale'];
-  locales: components['schemas']['locales'];
-  mobile: boolean;
-  relays: components['schemas']['relays'];
-  request_line: components['schemas']['request_line'];
-  requests: components['schemas']['requests'];
-  sched_current: components['schemas']['sched_current'];
-  sched_history: components['schemas']['sched_history'];
-  sched_next: components['schemas']['sched_next'];
-  station_list: components['schemas']['station_list'];
-  stream_filename: components['schemas']['stream_filename'];
-  user: components['schemas']['user'] & { api_key: string };
-  websocket_host: components['schemas']['websocket_host'];
-}
 
 export type {
   RainwaveAction,

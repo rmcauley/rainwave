@@ -1,20 +1,22 @@
 import re
-from typing import cast
+import time
+from typing import Any, cast
 import urllib.parse
 
 import fastsimdjson
 
-from api.exceptions import APIException
 from api.handler_classes.rainwave_handler import RainwaveHandler
 from api.helpers.public_relays import api_relays
 from api.helpers.station_list import station_list
 from api.helpers.get_station_info import get_station_info
+from api.rainwave_typeddicts import BootstrapResponse
 from common.db.cursor import get_cursor
 import common.locale.locale
 from api.handle_url import handle_api_url
 
 from common import config, stations
 from common.user.model.anonymous_user import AnonymousUser
+from common.user.model.user_base import UserBase
 
 STATION_REGEX = "|".join(
     stream_filename for stream_filename in stations.stream_filename_to_sid.keys()
@@ -69,44 +71,47 @@ class Bootstrap(RainwaveHandler):
                     )
                 )
 
+    def write_error(self, status_code: int, **kwargs: Any) -> None:
+        self.set_header("Content-Type", "application/json")
+        super().write_error(status_code, **kwargs)
+
     async def get(self):
+        payload = await self._make_payload()
         self.set_header("Content-Type", "text/javascript")
         self.write("var BOOTSTRAP=")
-        await self._make_payload()
-        self.write(fastsimdjson.dumpb(self.response))
+        self.write(fastsimdjson.dumpb(payload))
         self.write(";if(window.rainwaveInit){window.rainwaveInit();}")
 
     async def post(self):
+        payload = await self._make_payload()
         self.set_header("Content-Type", "application/json")
-        await self._make_payload()
-        self.write(fastsimdjson.dumpb(self.response))
+        self.write(fastsimdjson.dumpb(payload))
 
-    async def _make_payload(self):
-        try:
-            async with get_cursor() as cursor:
-                self.response.update(
-                    await get_station_info(
-                        cursor,
-                        self.optional_user,
-                        self.sid,
-                        include_request_line=True,
-                        include_live_voting=True,
-                        request_locale=self.rainwave_locale,
-                    )
-                )
-        except APIException as e:
-            self.response.update(
-                self.get_json_error_response(
-                    e.status_code, exc_info=(APIException, e, None)
-                )
+    async def _make_payload(self) -> BootstrapResponse:
+        # prepare() always creates a user if there is none
+        user = cast(UserBase, self.optional_user)
+        async with get_cursor() as cursor:
+            station_state = await get_station_info(
+                cursor, user, self.sid, include_live_voting=True
             )
-        self.response["build_version"] = 1000
-        self.response["locale"] = self.locale.code
-        self.response["locales"] = common.locale.locale.locale_names
-        self.response["cookie_domain"] = config.cookie_domain
-        self.response["websocket_host"] = config.websocket_host
-        self.response["stream_filename"] = config.stations[
-            self.sid or config.default_station
-        ]["stream_filename"]
-        self.response["station_list"] = station_list
-        self.response["relays"] = api_relays[self.sid or config.default_station]
+        return {
+            # Only bootstrap gives out the API key, which clients need to
+            # authenticate every other request with.
+            "user": {
+                **user.to_api_with_private_data(),
+                "api_key": user.private_data["api_key"],
+            },
+            **station_state,
+            "api_info": {
+                "exectime": time.monotonic() - self.startclock,
+                "time": int(time.time()),
+            },
+            "build_version": 1000,
+            "locale": self.locale.code,
+            "locales": common.locale.locale.locale_names,
+            "cookie_domain": config.cookie_domain,
+            "websocket_host": config.websocket_host,
+            "stream_filename": config.stations[self.sid]["stream_filename"],
+            "station_list": station_list,
+            "relays": api_relays[self.sid],
+        }

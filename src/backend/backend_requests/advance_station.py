@@ -2,6 +2,7 @@ import tornado.web
 
 from api import fieldtypes
 from common import log
+from common.cache.station_cache import cache_set_station
 from common.db.cursor import get_tx_cursor
 from common.schedule.advance_timeline import (
     advance_timeline,
@@ -26,6 +27,9 @@ class AdvanceScheduleRequest(tornado.web.RequestHandler):
         self.finish()
 
         try:
+            # Repeated on every song, as the cache can be emptied while we're running.
+            # Clients are told that the station is offline without this.
+            await cache_set_station(sid, "backend_ok", True)
             async with get_tx_cursor() as cursor:
                 await process_timeline_advance(cursor, sid)
         except Exception as e:

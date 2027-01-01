@@ -152,8 +152,8 @@ class WebsocketEndpoint(RainwaveWebsocketHandler):
         return len(times)
 
     def _write_throttle_response(self, message: RainwaveWebsocketMessage) -> None:
-        message_id = fieldtypes.zero_or_greater_integer(message.get("message_id", 0))
-        if message_id:
+        message_id = fieldtypes.zero_or_greater_integer(message.get("message_id", None))
+        if message_id is not None:
             self.write_rainwave_response(
                 {
                     "wsthrottle": {
@@ -295,7 +295,7 @@ class WebsocketEndpoint(RainwaveWebsocketHandler):
             return
         if message["action"] == "ping":
             response: RainwaveResponse = {"pong": True}
-            if message_id:
+            if message_id is not None:
                 response["message_id"] = {"message_id": message_id}
             self.write_rainwave_response(response)
             return
@@ -380,7 +380,7 @@ class WebsocketEndpoint(RainwaveWebsocketHandler):
             endpoint.write_error(500, exc_info=sys.exc_info(), no_finish=True)
             log.exception("websocket", "API Exception during operation.", e)
         finally:
-            if message_id:
+            if message_id is not None:
                 endpoint.response["message_id"] = {"message_id": message_id}
             self.write_rainwave_response(endpoint.response)
 
@@ -398,22 +398,28 @@ class WebsocketEndpoint(RainwaveWebsocketHandler):
         try:
             async with get_cursor() as cursor:
                 startclock = time.monotonic()
-                response = await get_station_info(
-                    cursor,
-                    self.user,
-                    self.sid,
-                    include_request_line=True,
-                    include_live_voting=True,
-                    request_locale=self.rainwave_locale,
-                    rating_preload=rating_preload,
-                )
+                response: RainwaveResponse = {}
                 if self.user:
                     response["user"] = user_to_api_private(self.user)
+                response = {
+                    **response,
+                    **await get_station_info(
+                        cursor,
+                        self.user,
+                        self.sid,
+                        include_live_voting=True,
+                        rating_preload=rating_preload,
+                    ),
+                }
                 response["api_info"] = {
                     "exectime": time.monotonic() - startclock,
                     "time": int(timestamp()),
                 }
                 await self.write_rainwave_response_async(response)
+        except APIException as e:
+            await self.write_rainwave_response_async(
+                {"sync_result": e.to_api(self.rainwave_locale)}
+            )
         except Exception as e:
             try:
                 await self.write_rainwave_response_async(

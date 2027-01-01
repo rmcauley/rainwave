@@ -60,13 +60,23 @@ for _root, _subdir, files in LANG_DIR.walk():
 locale_names_json = tornado.escape.json_encode(locale_names)
 
 
-def get_closest(code: str) -> RainwaveLocale:
-    global translations
+def find_closest(code: str) -> RainwaveLocale | None:
+    # Clients that saved their language a while ago use "de_DE" instead of "de-DE"
+    code = code.strip().replace("_", "-")
 
     if code in translations:
         return translations[code]
 
-    if code[:2] in translations:
-        return translations[code[:2]]
+    language = code[:2].lower()
+    if language in translations:
+        return translations[language]
 
-    return translations["en-CA"]
+    for locale_code, translation in translations.items():
+        if locale_code[:2] == language:
+            return translation
+
+    return None
+
+
+def get_closest(code: str) -> RainwaveLocale:
+    return find_closest(code) or translations["en-CA"]

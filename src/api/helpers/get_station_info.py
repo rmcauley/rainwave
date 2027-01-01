@@ -7,11 +7,10 @@ from api.helpers.rating_preload import (
     collect_timeline_song_album_ids,
 )
 from api.helpers.user_vote_cache import get_user_vote_cache
-from api.rainwave_return_key_to_open_api import RainwaveResponse
+from api.rainwave_typeddicts import StationState
 from common.cache.station_cache import cache_get_station
 from common.cache.timeline_cache import get_timeline_api_cache
 from common.db.cursor import RainwaveCursor
-from common.locale.rainwave_locale import RainwaveLocale
 from common.requests.get_user_requests import get_user_requests, user_requests_to_api
 from common.schedule.is_api_timeline_entry_an_election import (
     is_api_timeline_entry_an_election,
@@ -36,154 +35,141 @@ async def get_station_info(
     cursor: RainwaveCursor,
     optional_user: UserBase | None,
     sid: int,
-    include_request_line: bool,
     include_live_voting: bool,
-    request_locale: RainwaveLocale,
     rating_preload: RatingPreload | None = None,
-) -> RainwaveResponse:
-    response: RainwaveResponse = {}
-    if optional_user:
-        response["user"] = optional_user.to_api_with_private_data()
-
-    if include_request_line:
-        response["request_line"] = await cache_get_station(sid, "request_line")
-
+) -> StationState:
     timeline_api, album_diff, all_station_info, user_rating_acl = (
         await get_timeline_api_cache(sid)
     )
-    if timeline_api is not None:
-        sched_current = timeline_api["sched_current"]
-        sched_history = timeline_api["sched_history"]
-        sched_next = timeline_api["sched_next"]
+    if timeline_api is None:
+        # The API doesn't start without this, so the cache has been emptied since.
+        # The next song change fills it again.
+        raise APIException("server_just_started", status_code=503)
 
-        if optional_user and not optional_user.is_anonymous():
-            song_requests = await get_user_requests(cursor, sid, optional_user.id)
-            response["requests"] = user_requests_to_api(song_requests)
+    sched_current = timeline_api["sched_current"]
+    sched_history = timeline_api["sched_history"]
+    sched_next = timeline_api["sched_next"]
 
-            if rating_preload and optional_user.id in rating_preload.user_ids:
-                song_ratings = rating_preload.song_ratings_by_user.get(
-                    optional_user.id, {}
-                )
-                album_ratings = rating_preload.album_ratings_by_user.get(
-                    optional_user.id, {}
-                )
-            else:
-                song_ids, album_ids = collect_timeline_song_album_ids(
-                    sched_current, sched_next, sched_history
-                )
-                song_rating_rows = await cursor.fetch_all(
-                    """
-                    SELECT 
-                        song_id, 
-                        song_rating_user, 
-                        song_fave 
-                    FROM r4_song_ratings 
-                    WHERE 
-                        song_id = ANY (%s) 
-                        AND user_id = %s
-                    """,
-                    (song_ids, optional_user.id),
-                    row_type=SongRatingRow,
-                )
-                album_rating_rows = await cursor.fetch_all(
-                    """
-                    SELECT 
-                        r4_album_sid.album_id AS album_id,
-                        album_rating_user, 
-                        album_rating_complete,
-                        album_fave 
-                    FROM r4_album_sid 
-                        LEFT JOIN r4_album_ratings ON (
-                            r4_album_sid.album_id = r4_album_ratings.album_id
-                            AND r4_album_sid.sid = r4_album_ratings.sid
-                            AND r4_album_ratings.user_id = %s
-                        )
-                        LEFT JOIN r4_album_faves ON (
-                            r4_album_sid.album_id = r4_album_faves.album_id
-                            AND r4_album_faves.user_id = %s
-                        )
-                    WHERE
-                        r4_album_sid.album_id = ANY (%s)
-                        AND r4_album_sid.sid = %s
-                    """,
-                    (optional_user.id, optional_user.id, album_ids, sid),
-                    row_type=AlbumRatingRow,
-                )
+    response: StationState = {
+        "album_diff": album_diff or [],
+        "all_stations_info": all_station_info or {},
+        "request_line": await cache_get_station(sid, "request_line"),
+        "sched_current": sched_current,
+        "sched_next": sched_next,
+        "sched_history": sched_history,
+    }
 
-                song_ratings = {
-                    row["song_id"]: (row["song_rating_user"], row["song_fave"])
-                    for row in song_rating_rows
-                }
-                album_ratings = {
-                    row["album_id"]: (
-                        row["album_rating_user"],
-                        row["album_fave"],
-                        row["album_rating_complete"] or False,
+    if optional_user and not optional_user.is_anonymous():
+        song_requests = await get_user_requests(cursor, sid, optional_user.id)
+        response["requests"] = user_requests_to_api(song_requests)
+
+        if rating_preload and optional_user.id in rating_preload.user_ids:
+            song_ratings = rating_preload.song_ratings_by_user.get(optional_user.id, {})
+            album_ratings = rating_preload.album_ratings_by_user.get(
+                optional_user.id, {}
+            )
+        else:
+            song_ids, album_ids = collect_timeline_song_album_ids(
+                sched_current, sched_next, sched_history
+            )
+            song_rating_rows = await cursor.fetch_all(
+                """
+                SELECT 
+                    song_id, 
+                    song_rating_user, 
+                    song_fave 
+                FROM r4_song_ratings 
+                WHERE 
+                    song_id = ANY (%s) 
+                    AND user_id = %s
+                """,
+                (song_ids, optional_user.id),
+                row_type=SongRatingRow,
+            )
+            album_rating_rows = await cursor.fetch_all(
+                """
+                SELECT 
+                    r4_album_sid.album_id AS album_id,
+                    album_rating_user, 
+                    album_rating_complete,
+                    album_fave 
+                FROM r4_album_sid 
+                    LEFT JOIN r4_album_ratings ON (
+                        r4_album_sid.album_id = r4_album_ratings.album_id
+                        AND r4_album_sid.sid = r4_album_ratings.sid
+                        AND r4_album_ratings.user_id = %s
                     )
-                    for row in album_rating_rows
-                }
+                    LEFT JOIN r4_album_faves ON (
+                        r4_album_sid.album_id = r4_album_faves.album_id
+                        AND r4_album_faves.user_id = %s
+                    )
+                WHERE
+                    r4_album_sid.album_id = ANY (%s)
+                    AND r4_album_sid.sid = %s
+                """,
+                (optional_user.id, optional_user.id, album_ids, sid),
+                row_type=AlbumRatingRow,
+            )
 
-            if optional_user.is_tunedin():
-                sched_current["songs"][0]["rating_allowed"] = True
-
-            for upnext in sched_next:
-                for song in upnext["songs"]:
-                    attach_rating_to_song(song_ratings, album_ratings, song)
-            for song in sched_current["songs"]:
-                attach_rating_to_song(song_ratings, album_ratings, song)
-            for history_entry in sched_history:
-                for song in history_entry["songs"]:
-                    attach_rating_to_song(song_ratings, album_ratings, song)
-                    if optional_user.has_perks():
-                        song["rating_allowed"] = True
-                    elif (
-                        user_rating_acl
-                        and song["id"] in user_rating_acl
-                        and optional_user.id in user_rating_acl[song["id"]]
-                    ):
-                        song["rating_allowed"] = True
-
-        # Tuned in listeners, including anonymous ones, can vote on the next election.
-        # Listeners with perks can vote on all upcoming elections.
-        if optional_user and optional_user.is_tunedin():
-            for upnext in sched_next if optional_user.has_perks() else sched_next[:1]:
-                upnext["voting_allowed"] = (
-                    is_api_timeline_entry_an_election(upnext)
-                    and len(upnext["songs"]) > 1
+            song_ratings = {
+                row["song_id"]: (row["song_rating_user"], row["song_fave"])
+                for row in song_rating_rows
+            }
+            album_ratings = {
+                row["album_id"]: (
+                    row["album_rating_user"],
+                    row["album_fave"],
+                    row["album_rating_complete"] or False,
                 )
+                for row in album_rating_rows
+            }
 
-        response["sched_current"] = sched_current
-        response["sched_next"] = sched_next
-        response["sched_history"] = sched_history
+        if optional_user.is_tunedin():
+            sched_current["songs"][0]["rating_allowed"] = True
 
-        if optional_user:
-            if optional_user.is_anonymous():
-                if (
-                    len(sched_next) > 0
-                    and optional_user.private_data["voted_entry"] is not None
-                    and optional_user.private_data["voted_entry"] > 0
-                    and optional_user.private_data["lock_sid"] == sid
+        for upnext in sched_next:
+            for song in upnext["songs"]:
+                attach_rating_to_song(song_ratings, album_ratings, song)
+        for song in sched_current["songs"]:
+            attach_rating_to_song(song_ratings, album_ratings, song)
+        for history_entry in sched_history:
+            for song in history_entry["songs"]:
+                attach_rating_to_song(song_ratings, album_ratings, song)
+                if optional_user.has_perks():
+                    song["rating_allowed"] = True
+                elif (
+                    user_rating_acl
+                    and song["id"] in user_rating_acl
+                    and optional_user.id in user_rating_acl[song["id"]]
                 ):
-                    response["already_voted"] = [
-                        [
-                            sched_next[0]["id"],
-                            optional_user.private_data["voted_entry"],
-                        ]
-                    ]
-            else:
-                user_vote_cache = await get_user_vote_cache(optional_user.id)
-                if user_vote_cache:
-                    response["already_voted"] = user_vote_cache
-    else:
-        rainwave_rebooting_error = APIException(
-            "server_just_started",
-            "Rainwave is Rebooting, Please Try Again in a Few Minutes",
-            status_code=500,
-        )
-        response["error"] = rainwave_rebooting_error.to_api(request_locale)
+                    song["rating_allowed"] = True
 
-    response["all_stations_info"] = all_station_info or {}
-    response["album_diff"] = album_diff or []
+    # Tuned in listeners, including anonymous ones, can vote on the next election.
+    # Listeners with perks can vote on all upcoming elections.
+    if optional_user and optional_user.is_tunedin():
+        for upnext in sched_next if optional_user.has_perks() else sched_next[:1]:
+            upnext["voting_allowed"] = (
+                is_api_timeline_entry_an_election(upnext) and len(upnext["songs"]) > 1
+            )
+
+    if optional_user:
+        if optional_user.is_anonymous():
+            if (
+                len(sched_next) > 0
+                and optional_user.private_data["voted_entry"] is not None
+                and optional_user.private_data["voted_entry"] > 0
+                and optional_user.private_data["lock_sid"] == sid
+            ):
+                response["already_voted"] = [
+                    [
+                        sched_next[0]["id"],
+                        optional_user.private_data["voted_entry"],
+                    ]
+                ]
+        else:
+            user_vote_cache = await get_user_vote_cache(optional_user.id)
+            if user_vote_cache:
+                response["already_voted"] = user_vote_cache
 
     if include_live_voting:
         response["live_voting"] = await cache_get_station(sid, "live_voting")

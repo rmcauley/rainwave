@@ -5,6 +5,7 @@ import tornado.ioloop
 import tornado.web
 
 from backend.backend_requests.advance_station import AdvanceScheduleRequest
+from backend.fill_missing_timeline_cache import fill_missing_timeline_cache
 from backend.periodic_callbacks.api_key_pruning import api_key_pruning
 from backend.periodic_callbacks.mark_users_radio_inactive import (
     mark_users_radio_inactive,
@@ -90,6 +91,12 @@ class BackendServer:
             from common.zeromq import zeromq
 
             zeromq.connect_publisher()
+
+            try:
+                await fill_missing_timeline_cache(sid)
+            except Exception as e:
+                # Keep going: other stations would stop if this station kept failing.
+                log.exception("start", f"Station {sid} has nothing to play.", e)
 
             app = tornado.web.Application(
                 [

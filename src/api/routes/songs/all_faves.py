@@ -10,6 +10,7 @@ from psycopg import sql
 @handle_api_url("all_faves")
 class AllFavHandler(RegisteredUserAPIHandler):
     description = "Get all songs that have been faved by the user."
+    allow_get = True
 
     @property
     def return_name(self) -> RainwaveResponseKey:

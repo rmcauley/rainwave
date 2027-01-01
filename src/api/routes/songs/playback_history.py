@@ -16,6 +16,7 @@ from common.libs.pretty_date import pretty_date
 @handle_api_url("playback_history")
 class PlaybackHistory(APIHandler):
     description = "Get the last 100 songs that played on the station."
+    allow_get = True
 
     @property
     def return_name(self) -> RainwaveResponseKey:

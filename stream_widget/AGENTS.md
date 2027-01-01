@@ -1,5 +1,17 @@
 # Rainwave Stream Widget Rewrite Requirements
 
+## Status
+
+The rewrite has not started and is not part of the current deployment. Until it is done, the existing widget stays in use as it is:
+
+- `src/api/routes/twitch_widget.py` serves it, with the templates `stream_widget.html`, `stream_help.html`, and `stream_js/stream_form.html` from `src/api/templates`.
+- Its Javascript is in `frontend_r5/static`: `old-http-api.js`, `stream_utility.js`, and `js5/libs/Fx.js`.
+- It depends on `/api4/bootstrap`, on the long poll at `/api4/sync`, and on `artist_parseable` in timeline songs.
+
+Streamers have these URLs saved in OBS, so they must keep working, including all of their parameters: `/widget`, `/twitch`, `/widget/widget`, and `/twitch/widget`.
+
+The `/sync` endpoint must stay after the rewrite, as the Android app also uses it.
+
 ## Intention
 
 The stream widget is a browser-source overlay for Twitch streamers. Its job is to show Rainwave's current track cleanly on top of a live stream scene, with enough customization that it remains readable over games, static images, and solid-color layouts.

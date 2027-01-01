@@ -1,7 +1,9 @@
 import uuid
 
+from pydantic import TypeAdapter
 from tornado.testing import gen_test  # pyright: ignore[reportUnknownVariableType]
 
+from api.rainwave_typeddicts import BootstrapResponse
 from common.db.build_insert import build_insert
 from tests.db import get_test_cursor
 from tests.http_requests.base import AuthData, FormValue, RequestClassesTestCase
@@ -11,6 +13,8 @@ from tests.seed_data import (
     SITE_ADMIN_API_KEY,
     SITE_ADMIN_USER_ID,
 )
+
+bootstrap_validator = TypeAdapter(BootstrapResponse)
 
 
 class TestAdditionalContracts(RequestClassesTestCase):
@@ -56,6 +60,7 @@ class TestAdditionalContracts(RequestClassesTestCase):
     async def test_bootstrap_post_and_get(self) -> None:
         post_response = await self.post_form("/api4/bootstrap", {"sid": 1})
         payload = self.payload(post_response)
+        bootstrap_validator.validate_json(post_response.body, strict=True)
         assert payload["build_version"] == 1000
         assert payload["stream_filename"] == "station"
         assert payload["station_list"]
@@ -65,6 +70,50 @@ class TestAdditionalContracts(RequestClassesTestCase):
         body = get_response.body.decode("utf-8")
         assert body.startswith("var BOOTSTRAP=")
         assert "window.rainwaveInit" in body
+        assert get_response.headers["Content-Type"].startswith("text/javascript")
+
+        # Websites synchronize their clock with this
+        assert payload["api_info"]["time"]
+        assert all(station["name"] for station in payload["station_list"].values())
+
+    @gen_test
+    async def test_unavailable_when_what_is_playing_is_unknown(self) -> None:
+        # Nothing has ever played on this station during tests
+        query = "?sid=2"
+        for response in (
+            await self.get_path(f"/api4/bootstrap{query}", raise_error=False),
+            await self.post_form(f"/api4/bootstrap{query}", {}, raise_error=False),
+            await self.get_path(f"/api4/info{query}", raise_error=False),
+        ):
+            assert response.code == 503
+            assert response.headers["Content-Type"].startswith("application/json")
+            payload = self.payload(response)
+            assert payload["error"]["tl_key"] == "server_just_started"
+            assert payload["error"]["code"] == 503
+            assert "sched_current" not in payload
+
+    @gen_test
+    async def test_bootstrap_user_can_make_requests(self) -> None:
+        registered = await self._session_cookie()
+        for headers, user_id in (
+            ({}, ANONYMOUS_USER_ID),
+            ({"Cookie": registered}, SITE_ADMIN_USER_ID),
+        ):
+            bootstrap = self.payload(
+                await self.post_form("/api4/bootstrap", {"sid": 1}, headers=headers)
+            )
+            user = bootstrap["user"]
+            assert user["id"] == user_id
+            # No cookie, only what was in the response
+            info = self.payload(
+                await self.post_form(
+                    "/api4/info",
+                    {"sid": 1, "user_id": user["id"], "key": user["api_key"]},
+                )
+            )
+            assert info["user"]["id"] == user_id
+            assert info["user"]["listen_key"] == user["listen_key"]
+            assert "api_key" not in info["user"]
 
     @gen_test
     async def test_auth_widget_and_tune_in_pages(self) -> None:

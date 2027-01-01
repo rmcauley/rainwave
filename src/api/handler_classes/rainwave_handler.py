@@ -64,6 +64,9 @@ class RainwaveHandler(RequestHandler, ABC):
 
     optional_user: UserBase | None = None
     locale: RainwaveLocale = translations["en-CA"]  # type: ignore
+    # The locale of whoever is making the request. "locale" is always set to the same,
+    # as that is the name that Tornado and HTML templates use.
+    rainwave_locale: RainwaveLocale = translations["en-CA"]
     response: RainwaveResponse = {}
     startclock: float
     sid: int
@@ -111,7 +114,7 @@ class RainwaveHandler(RequestHandler, ABC):
         if websocket_user is not None:
             self.optional_user = websocket_user
         if websocket_locale is not None:
-            self.rainwave_locale = websocket_locale
+            self._set_locale(websocket_locale)
 
         super().__init__(application, request, *args, **kwargs)
 
@@ -144,7 +147,7 @@ class RainwaveHandler(RequestHandler, ABC):
             self.set_header("Access-Control-Max-Age", "600")
             self.set_header("Access-Control-Allow-Credentials", "false")
 
-        self.rainwave_locale = get_browser_locale(self)
+        self._set_locale(get_browser_locale(self))
 
         sid = fieldtypes.integer(self.get_cookie("r4_sid", None))
 
@@ -168,6 +171,11 @@ class RainwaveHandler(RequestHandler, ABC):
         async with get_cursor() as cursor:
             user = await self.rainwave_auth(cursor, self.sid)
         return user
+
+    def _set_locale(self, locale: RainwaveLocale) -> None:
+        self.rainwave_locale = locale
+        # Tornado's type for this is not a RainwaveLocale
+        cast(Any, self).locale = locale
 
     def set_default_headers(self) -> None:
         self.set_header("Content-Type", self.content_type)
@@ -558,6 +566,17 @@ class RainwaveHandler(RequestHandler, ABC):
 
             # fallback (normally unreachable because loop handles all errors)
             raise APIException("invalid_argument", argument="request", status_code=400)
+
+    def get_request_data(self) -> dict[str, object]:
+        """
+        What the client sent, without validation.  Prefer get_validated_input.
+        """
+        data = (
+            self.websocket_message
+            if self.websocket_message is not None
+            else self._get_request_validation_data()
+        )
+        return cast(dict[str, object], data) if isinstance(data, dict) else {}
 
     def _get_request_validation_data(self) -> Any:
         content_type = self.request.headers.get("Content-Type", "")

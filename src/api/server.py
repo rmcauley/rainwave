@@ -13,17 +13,12 @@ from api.handler_classes.json404 import Error404Handler
 from api.helpers.cached_all_artists import update_all_artists_cache
 from api.helpers.cached_all_groups import update_all_groups_cache
 from api.websocket.websocket_zmq_listener import setup_websocket_zmq
-from common import config, log, stations
+from common import config, log
 from common.cache.cache import cache_connect
-from common.cache.timeline_cache import (
-    get_station_timeline_from_cache,
-    update_timeline_api_cache,
-)
+from common.cache.timeline_cache import get_station_timeline_from_cache
 from common.db.connection import db_connect
-from common.db.cursor import get_cursor
 from common.playlist.object_counts import update_playlist_object_counts
 from common.processes.supervisor import ProcessSpec, run_forked_processes
-from common.schedule.advance_timeline import get_timeline
 
 app: tornado.web.Application | None = None
 
@@ -101,7 +96,7 @@ class APIServer:
             setup_websocket_zmq()
             app = self._build_application()
             http_server = tornado.httpserver.HTTPServer(app, xheaders=True)
-            http_server.listen(port_no)
+            http_server.listen(port_no, address=config.api_listen_address)
 
             if enable_periodic_jobs:
                 self._start_periodic_jobs()
@@ -118,7 +113,7 @@ class APIServer:
                 http_server.stop()
                 log.info("stop", "Server has been shutdown.")
 
-    async def warmup(self):
+    async def warmup(self, station_id_list: list[int]) -> None:
         async with db_connect(auto_retry=False), cache_connect():
             await asyncio.gather(
                 update_playlist_object_counts(),
@@ -126,27 +121,21 @@ class APIServer:
                 update_all_groups_cache(),
             )
 
-            async with get_cursor() as cursor:
-                for sid in stations.station_ids:
-                    timeline_from_cache_check = await get_station_timeline_from_cache(
-                        sid
-                    )
-                    if timeline_from_cache_check:
-                        continue
-
-                    try:
-                        log.info(
-                            "warmup",
-                            f"Station {sid} missing cached timeline, backfilling.",
-                        )
-                        timeline = await get_timeline(cursor, sid)
-                        await update_timeline_api_cache(cursor, sid, timeline, [])
-                    except Exception as e:
-                        log.exception(
-                            "warmup",
-                            f"Failed to warm timeline API cache for station {sid}.",
-                            e,
-                        )
+            # Every client relies on sched_current, so don't start without it.
+            # The backend fills this when it starts.  If the backend is not done yet,
+            # systemd tries to start the API again a few seconds later.
+            missing_sids = [
+                sid
+                for sid in station_id_list
+                if not await get_station_timeline_from_cache(sid)
+            ]
+            if missing_sids:
+                message = (
+                    "Cannot start, the backend has not set what is playing on station(s) %s."
+                    % ", ".join(str(sid) for sid in missing_sids)
+                )
+                log.critical("warmup", message)
+                raise RuntimeError(message)
 
     def start(
         self, per_port_logging: bool, api_num_processes: int, enable_periodic_jobs: bool

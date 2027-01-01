@@ -195,29 +195,3 @@ RainwaveResponseKey = Literal[
     "set_song_cooldown_result",
     "set_album_cooldown_result",
 ]
-
-
-class BootstrapUser(rainwave_typeddicts.User):
-    api_key: str
-
-
-class RainwaveBootstrapResponse(TypedDict):
-    all_stations_info: rainwave_typeddicts.AllStationsInfo
-    already_voted: rainwave_typeddicts.AlreadyVoted
-    api_info: rainwave_typeddicts.ApiInfo
-    build_version: int
-    cookie_domain: str
-    live_voting: rainwave_typeddicts.LiveVoting
-    locale: rainwave_typeddicts.Locale
-    locales: rainwave_typeddicts.Locales
-    mobile: bool
-    relays: rainwave_typeddicts.Relays
-    request_line: rainwave_typeddicts.RequestLine
-    requests: rainwave_typeddicts.Requests
-    sched_current: rainwave_typeddicts.SchedCurrent
-    sched_history: rainwave_typeddicts.SchedHistory
-    sched_next: rainwave_typeddicts.SchedNext
-    station_list: rainwave_typeddicts.StationList
-    stream_filename: rainwave_typeddicts.StreamFilename
-    user: BootstrapUser
-    websocket_host: str

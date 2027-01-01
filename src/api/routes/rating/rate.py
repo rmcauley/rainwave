@@ -31,7 +31,7 @@ class SubmitRatingRequest(RegisteredUserAPIHandler):
                 var_type=int,
             )
             if not song_id:
-                raise APIException("song_does_not_exist")
+                raise APIException("song_does_not_exist", status_code=400)
 
             if not self.user.private_data["rate_anything"]:
                 acl = await get_user_rating_acl(self.sid)

@@ -50,7 +50,7 @@ class AnonymousUser(UserBase):
 
         if not refresh_data:
             log.debug("auth", "Invalid anonymous API key combination.")
-            raise APIException("auth_failed")
+            raise APIException("auth_failed", status_code=403)
 
         avatar = DEFAULT_AVATAR
         perks = False
