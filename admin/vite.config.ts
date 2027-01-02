@@ -4,7 +4,7 @@ import { defineConfig, loadEnv } from 'vite';
 import { checker } from 'vite-plugin-checker';
 
 // Sub path the panel is hosted below.  Also used as the router's base path.
-const BASE_PATH = '/admin_panel/';
+const BASE_PATH = '/admin/';
 
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, import.meta.dirname, 'RAINWAVE_');

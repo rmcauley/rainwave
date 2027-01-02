@@ -6,7 +6,7 @@
   "exclude": [
     "**/__pycache__",
     "frontend",
-    "admin_panel",
+    "admin",
     "stream_widget",
     "**/node_modules",
     "**/.*",

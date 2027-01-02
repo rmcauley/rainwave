@@ -7,8 +7,8 @@ After=network.target
 Type=simple
 User=rainwave
 Group=www-data
-WorkingDirectory=/home/rainwave/rainwave
-ExecStart=/home/rainwave/.local/bin/uv run python src/rw_zmq_proxy.py
+WorkingDirectory=/opt/rainwave6
+ExecStart=/opt/rainwave6/.venv/bin/python src/rw_zmq_proxy.py
 Restart=on-failure
 RestartSec=5
 

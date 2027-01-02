@@ -14,13 +14,13 @@ Copy `.env.example` to `.env.local` (or set the same variables in the environmen
 - `RAINWAVE_API_KEY`: your API key
 - `RAINWAVE_BACKEND_ORIGIN`: backend to use, default `http://127.0.0.1:24000`
 
-Then run `npm run dev` and open http://localhost:5173/admin_panel/. The app bar shows which backend
+Then run `npm run dev` and open http://localhost:5173/admin/. The app bar shows which backend
 you are editing.
 
 ## Build
 
     npm run build
 
-The output is in `dist`. It is served below `/admin_panel/` (change `BASE_PATH` in `vite.config.ts`
+The output is in `dist`. It is served below `/admin/` (change `BASE_PATH` in `vite.config.ts`
 to move it), and the web server must answer unknown paths below it with `index.html`. Production
 uses the site's session cookie.

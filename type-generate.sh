@@ -41,7 +41,7 @@ npx oxfmt --write ./src/api/rainwave-openapi.json
 npx openapi-typescript ./src/api/rainwave-openapi.json -o ./frontend/src/rainwaveApi/rainwave-openapi.d.ts
 (cd frontend && npx oxfmt --write ./src/rainwaveApi/rainwave-openapi.d.ts)
 
-npx openapi-typescript ./src/api/rainwave-openapi.json -o ./admin_panel/src/rainwave-openapi.d.ts
-(cd admin_panel && npx oxfmt --write ./src/rainwave-openapi.d.ts)
+npx openapi-typescript ./src/api/rainwave-openapi.json -o ./admin/src/rainwave-openapi.d.ts
+(cd admin && npx oxfmt --write ./src/rainwave-openapi.d.ts)
 
 echo "Done."

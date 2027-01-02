@@ -7,8 +7,10 @@ Requires=postgresql.service memcached.service memcached_ratings.service
 Type=simple
 User=rainwave
 Group=www-data
-WorkingDirectory=/home/rainwave/rainwave
-ExecStart=/home/rainwave/.local/bin/uv run python src/rw_scanner.py
+WorkingDirectory=/opt/rainwave6
+ExecStart=/opt/rainwave6/.venv/bin/python src/rw_scanner.py
+# Rainwave never writes to the music library. Staff, the library site and auto_copy.py do.
+ReadOnlyPaths=/icecast
 
 [Install]
 WantedBy=multi-user.target

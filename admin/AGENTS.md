@@ -2,7 +2,7 @@
 
 ## Purpose
 
-- Build a dark-mode-only web admin panel in `admin_panel`.
+- Build a dark-mode-only web admin panel in `admin`.
 - Target desktop admin use on 1440p+ monitors.
 - Use React for rendering, React Query for API access, Tanstack Router for navigation/history, MUI for UI components, and browser built-in Temporal for time zone formatting.
 

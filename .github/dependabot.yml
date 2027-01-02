@@ -12,7 +12,7 @@ updates:
 
   - package-ecosystem: npm
     directories:
-      - /admin_panel
+      - /admin
       - /frontend
       - /stream_widget
     schedule:

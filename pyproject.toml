@@ -48,7 +48,7 @@ dev = [
 [tool.mypy]
 files = "src/**/*.py"
 mypy_path = ["src", "src/typestubs"]
-exclude = ["frontend", "admin_panel", "stream_widget"]
+exclude = ["frontend", "^admin/", "stream_widget"]
 explicit_package_bases = true
 # Without this, mypy silently skips every function that has no annotations.
 check_untyped_defs = true
