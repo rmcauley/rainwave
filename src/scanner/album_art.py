@@ -1,9 +1,7 @@
 from dataclasses import dataclass
 import os
-import shutil
-import subprocess
 
-from PIL import Image, ImageFile, AvifImagePlugin, WebPImagePlugin, JpegImagePlugin
+from PIL import Image
 
 from common import config, log
 from common.db.cursor import RainwaveCursor
@@ -17,19 +15,19 @@ class AlbumArt:
     sid: int
 
 
-MAX_IMAGE_DIMENSION = 640
 MIN_IMAGE_DIMENSION = 320
-COPY_FORMATS = [
-    AvifImagePlugin.AvifImageFile.format,
-    WebPImagePlugin.WebPImageFile.format,
-]
+# Size in the file name -> largest width or height of the image in pixels.
+# _320 is allowed to be larger than its name, for high-density screens.
+# _240 and _120 are only used by the rainwave5 website, which a rollback would bring back.
+# Remove them here before deleting the existing files.
+ALBUM_ART_SIZES = {320: 640, 240: 240, 120: 120}
 unmatched_art: list[AlbumArt] = []
 
 
-def get_album_art_path(sid: int, album_id: int) -> str:
+def get_album_art_path(sid: int, album_id: int, size: int = 320) -> str:
     return os.path.join(
         config.album_art_file_path,
-        "%s_%s_320.jpg" % (sid, album_id),
+        "%s_%s_%s.jpg" % (sid, album_id, size),
     )
 
 
@@ -52,9 +50,22 @@ async def reconcile_album_art(cursor: RainwaveCursor, album_id: int) -> None:
             if os.path.exists(art_path):
                 await cursor.update(
                     "UPDATE r4_album_sid SET album_art_url = %s WHERE album_id = %s AND sid = %s",
-                    (f"{art_priority_sid}_{album_id}", album_id, sid),
+                    (
+                        f"{config.album_art_url_path}/{art_priority_sid}_{album_id}",
+                        album_id,
+                        sid,
+                    ),
                 )
                 break
+
+
+async def reconcile_all_album_art(cursor: RainwaveCursor) -> None:
+    for album_id in await cursor.fetch_list(
+        "SELECT DISTINCT album_id FROM r4_album_sid ORDER BY album_id",
+        params=None,
+        row_type=int,
+    ):
+        await reconcile_album_art(cursor, album_id)
 
 
 async def process_album_art(
@@ -73,47 +84,32 @@ async def process_album_art(
                 unmatched_art.append(AlbumArt(filename, sid))
             return
 
-        with Image.open(filename) as imgfile:
-            img: Image.Image | ImageFile.ImageFile = imgfile
-            copy_file = True
-
-            if img.size[0] > MAX_IMAGE_DIMENSION or img.size[1] > MAX_IMAGE_DIMENSION:
-                img.thumbnail(
-                    (MAX_IMAGE_DIMENSION, MAX_IMAGE_DIMENSION), Image.Resampling.LANCZOS
-                )
-                copy_file = False
-
-            if img.size[0] < MIN_IMAGE_DIMENSION or img.size[1] < MIN_IMAGE_DIMENSION:
+        with Image.open(filename) as original:
+            if (
+                original.size[0] < MIN_IMAGE_DIMENSION
+                or original.size[1] < MIN_IMAGE_DIMENSION
+            ):
                 await add_scan_error(
                     filename,
                     NonFatalScannerError(
-                        "Small Art Warning: %sx%s" % (img.size[0], img.size[1])
+                        "Small Art Warning: %sx%s"
+                        % (original.size[0], original.size[1])
                     ),
                 )
 
+            # Clients expect real JPEG files, which have to be RGB.
+            rgb = original.convert("RGB")
+            images: dict[int, Image.Image] = {}
+            for size, max_dimension in ALBUM_ART_SIZES.items():
+                images[size] = rgb.copy()
+                # Only ever shrinks, smaller images keep their size.
+                images[size].thumbnail(
+                    (max_dimension, max_dimension), Image.Resampling.LANCZOS
+                )
+
             for album_id in album_ids:
-                destination = get_album_art_path(sid, album_id)
-                if copy_file and img.format in COPY_FORMATS:
-                    shutil.copy(filename, destination)
-                elif copy_file and img.format == JpegImagePlugin.JpegImageFile.format:
-                    with subprocess.Popen(
-                        ["cjxl", filename, destination],
-                        stdout=subprocess.PIPE,
-                        encoding="utf-8",
-                    ) as process:
-                        _outs, errs = process.communicate(timeout=5)
-                        if errs:
-                            await add_scan_error(
-                                filename,
-                                NonFatalScannerError(f"{filename} cjxl: {errs}"),
-                            )
-                else:
-                    if img.mode != "RGB":
-                        img = img.convert("RGB")
-                    img.save(
-                        get_album_art_path(sid, album_id),
-                        format=AvifImagePlugin.AvifImageFile.format,
-                    )
+                for size, img in images.items():
+                    img.save(get_album_art_path(sid, album_id, size), format="JPEG")
                 await reconcile_album_art(cursor, album_id)
 
                 log.debug(

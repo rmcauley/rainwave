@@ -4,10 +4,14 @@ import asyncio
 import sys
 from contextlib import asynccontextmanager
 from enum import IntEnum
+from pathlib import Path
 from types import ModuleType
 from types import SimpleNamespace
 from typing import Any
 from unittest.mock import AsyncMock, call, mock_open, patch
+
+import pytest
+from PIL import Image
 
 
 def _install_watchfiles_stub() -> None:
@@ -75,9 +79,13 @@ class _BrokenSongDirs:
         raise RuntimeError("boom")
 
 
-def test_get_tag_returns_last_non_empty_value() -> None:
-    tags = _FakeTags({"TIT2": ["  ", "Song Title "]})
+def test_get_tag_returns_first_value() -> None:
+    tags = _FakeTags(
+        {"TIT2": [" Song Title "], "COMM": ["Get @ OCR", " 0000 0001"], "TCON": ["  "]}
+    )
     assert get_tag(tags, "TIT2") == "Song Title"
+    assert get_tag(tags, "COMM") == "Get @ OCR"
+    assert get_tag(tags, "TCON") is None
     assert get_tag(tags, "TPE1") is None
 
 
@@ -608,6 +616,9 @@ def test_full_scan_and_full_art_update() -> None:
             "scanner.full_art_scan.process_unmatched_art", new=AsyncMock()
         ) as process_unmatched_art_mock,
         patch(
+            "scanner.full_art_scan.reconcile_all_album_art", new=AsyncMock()
+        ) as reconcile_all_album_art_mock,
+        patch(
             "scanner.full_art_scan.write_unmatched_art_log"
         ) as write_unmatched_art_log,
     ):
@@ -615,6 +626,7 @@ def test_full_scan_and_full_art_update() -> None:
 
     scan_all_directories_mock.assert_awaited_once_with(read_cursor, art_only=True)
     process_unmatched_art_mock.assert_awaited_once_with(read_cursor)
+    reconcile_all_album_art_mock.assert_awaited_once_with(read_cursor)
     write_unmatched_art_log.assert_called_once()
 
 
@@ -658,15 +670,15 @@ def test_album_art_helpers_and_reconcile() -> None:
         [
             call(
                 "UPDATE r4_album_sid SET album_art_url = %s WHERE album_id = %s AND sid = %s",
-                ("2_9", 9, 2),
+                ("/static/album_art/2_9", 9, 2),
             ),
             call(
                 "UPDATE r4_album_sid SET album_art_url = %s WHERE album_id = %s AND sid = %s",
-                ("3_9", 9, 3),
+                ("/static/album_art/3_9", 9, 3),
             ),
             call(
                 "UPDATE r4_album_sid SET album_art_url = %s WHERE album_id = %s AND sid = %s",
-                ("2_9", 9, 5),
+                ("/static/album_art/2_9", 9, 5),
             ),
         ]
     )
@@ -708,35 +720,32 @@ def test_write_unmatched_art_log_and_process_unmatched_art() -> None:
         write_unmatched_art_log()
 
 
-def test_process_album_art_success_and_error_paths() -> None:
-    class FakeImage:
-        def __init__(self) -> None:
-            self.mode = "RGBA"
-            self.size = (800, 300)
-            self.format = "PNG"
-
-        def convert(self, mode: str) -> "FakeImage":
-            self.mode = mode
-            return self
-
-        def thumbnail(self, size: tuple[int, int], resample: object) -> None:
-            self.size = (640, 240)
-
-        def save(self, path: str, format: str | None = None) -> None:
-            self.saved_path = path
-
-        def __enter__(self) -> "FakeImage":
-            return self
-
-        def __exit__(self, exc_type: object, exc: object, tb: object) -> None:
-            return None
-
+@pytest.mark.parametrize(
+    ("file_format", "mode", "size", "expected_sizes", "warns"),
+    [
+        ("JPEG", "RGB", (500, 500), {320: 500, 240: 240, 120: 120}, False),
+        ("JPEG", "RGB", (1200, 1200), {320: 640, 240: 240, 120: 120}, False),
+        ("JPEG", "CMYK", (400, 400), {320: 400, 240: 240, 120: 120}, False),
+        ("PNG", "RGBA", (320, 320), {320: 320, 240: 240, 120: 120}, False),
+        ("PNG", "P", (200, 200), {320: 200, 240: 200, 120: 120}, True),
+        ("WEBP", "RGB", (400, 400), {320: 400, 240: 240, 120: 120}, False),
+        ("AVIF", "RGB", (400, 400), {320: 400, 240: 240, 120: 120}, False),
+    ],
+)
+def test_process_album_art_writes_jpeg_in_every_size(
+    tmp_path: Path,
+    file_format: str,
+    mode: str,
+    size: tuple[int, int],
+    expected_sizes: dict[int, int],
+    warns: bool,
+) -> None:
+    source = tmp_path / "cover"
+    Image.new(mode, size).save(source, format=file_format)
     cursor = AsyncMock()
     cursor.fetch_list = AsyncMock(return_value=[9])
-    fake_image = FakeImage()
-    unmatched_art.clear()
     with (
-        patch("scanner.album_art.Image.open", return_value=fake_image),
+        patch("scanner.album_art.config.album_art_file_path", str(tmp_path)),
         patch(
             "scanner.album_art.reconcile_album_art", new=AsyncMock()
         ) as reconcile_mock,
@@ -744,42 +753,19 @@ def test_process_album_art_success_and_error_paths() -> None:
             "scanner.album_art.add_scan_error", new=AsyncMock()
         ) as add_scan_error_mock,
     ):
-        asyncio.run(process_album_art(cursor, "/music/station/cover.png", 1, True))
+        asyncio.run(process_album_art(cursor, str(source), 1, True))
 
     reconcile_mock.assert_awaited_once_with(cursor, 9)
-    add_scan_error_mock.assert_awaited_once()
+    assert add_scan_error_mock.await_count == (1 if warns else 0)
+    for name_size, pixels in expected_sizes.items():
+        with Image.open(tmp_path / f"1_9_{name_size}.jpg") as result:
+            assert result.format == "JPEG"
+            assert result.mode == "RGB"
+            assert result.size == (pixels, pixels)
+
+
+def test_process_album_art_error_paths() -> None:
     unmatched_art.clear()
-
-    class SmallRgbImage:
-        def __init__(self) -> None:
-            self.mode = "RGB"
-            self.size = (320, 320)
-            self.format = "PNG"
-
-        def save(self, path: str, format: str | None = None) -> None:
-            self.saved_path = path
-
-        def __enter__(self) -> "SmallRgbImage":
-            return self
-
-        def __exit__(self, exc_type: object, exc: object, tb: object) -> None:
-            return None
-
-    cursor = AsyncMock()
-    cursor.fetch_list = AsyncMock(return_value=[5])
-    with (
-        patch("scanner.album_art.Image.open", return_value=SmallRgbImage()),
-        patch(
-            "scanner.album_art.reconcile_album_art", new=AsyncMock()
-        ) as reconcile_mock,
-        patch(
-            "scanner.album_art.add_scan_error", new=AsyncMock()
-        ) as add_scan_error_mock,
-    ):
-        asyncio.run(process_album_art(cursor, "/music/station/exact.png", 1, True))
-    reconcile_mock.assert_awaited_once_with(cursor, 5)
-    add_scan_error_mock.assert_not_called()
-
     cursor = AsyncMock()
     cursor.fetch_list = AsyncMock(return_value=[])
     with (

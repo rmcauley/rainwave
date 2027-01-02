@@ -9,6 +9,8 @@ it depends on nothing else here. There is no build step.
   every station path (`/game/`, `/ocremix/`, `/covers/`, `/chiptune/`, `/all/`, `/chill/`).
 - `static/baked/rainwave.js` and `static/baked/style.css` are the finished bundles. They were
   generated from sources that exist only on the `rainwave5` branch. Do not edit them by hand.
+  One exception was made in `rainwave.js`: all album art uses the `_320.jpg` files. The original
+  also asked for `_120.jpg` and `_240.jpg`.
 - `static/images4/`, `static/js5/libs/Fx.js` and the `.js` files directly in `static/` are
   also used by pages the backend renders (login, stream widget) and by third-party apps.
 

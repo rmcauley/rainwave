@@ -2494,6 +2494,31 @@
         "tags": ["Statistics"]
       }
     },
+    "/power_hours": {
+      "post": {
+        "operationId": "getPowerHours",
+        "responses": {
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "power_hours": {
+                      "$ref": "#/components/schemas/power_hours"
+                    }
+                  },
+                  "required": ["power_hours"],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": ["Core"],
+        "description": "Power Hours that have yet to start, on all stations, soonest first."
+      }
+    },
     "/rate": {
       "post": {
         "operationId": "rateSong",

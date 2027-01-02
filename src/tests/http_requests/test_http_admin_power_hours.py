@@ -213,6 +213,30 @@ class TestAdminPowerHours(RequestClassesTestCase):
         )
 
     @gen_test
+    async def test_public_power_hours(self) -> None:
+        created = await self._create_power_hour()
+        expected = {
+            "sid": 1,
+            "id": created["sched_id"],
+            "name": "Test Power Hour",
+            "start": created["sched_start"],
+            "end": created["sched_end"],
+            "url": "test-power-hour",
+        }
+        for response in (
+            await self.get_path("/api4/power_hours"),
+            await self.post_form("/api4/power_hours", {}),
+        ):
+            power_hours = self.payload(response)["power_hours"]
+            assert expected in power_hours
+            starts = [power_hour["start"] for power_hour in power_hours]
+            assert starts == sorted(starts)
+
+        page = (await self.get_path("/pages/power_hours")).body.decode()
+        assert "<td>Test Power Hour</td>" in page
+        assert "JST</div>" in page
+
+    @gen_test
     async def test_admin_power_hour_routes_require_admin(self) -> None:
         created = await self._create_power_hour()
         sched_id = int(created["sched_id"])

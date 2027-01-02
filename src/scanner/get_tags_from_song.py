@@ -25,8 +25,10 @@ class TagsFromFile:
 
 def get_tag(tags: Any, tag: str) -> str | None:
     frame = tags.getall(tag)
-    if len(frame) > 0 and len(str(frame[-1]).strip()) > 0:
-        return str(frame[-1]).strip()
+    # Files can have several frames of the same kind, such as the volume data iTunes
+    # stores as extra comments.  The first one is the one meant for people.
+    if len(frame) > 0 and len(str(frame[0]).strip()) > 0:
+        return str(frame[0]).strip()
     return None
 
 

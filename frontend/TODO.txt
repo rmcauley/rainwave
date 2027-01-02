@@ -7,6 +7,7 @@
 - Test functionality of autovoting
 - Respect no motion accessibility
 - Longer API keys
+- Show power hour schedule somewhere, will require new power
 
 -------
 
