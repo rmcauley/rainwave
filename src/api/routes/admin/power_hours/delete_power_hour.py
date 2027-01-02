@@ -12,7 +12,7 @@ class DeletePowerHour(APIHandler):
 
     @property
     def return_name(self) -> RainwaveResponseKey:
-        return "admin_power_hour"
+        return "delete_power_hour_result"
 
     admin_required = True
     sid_required = False
@@ -30,3 +30,8 @@ class DeletePowerHour(APIHandler):
                 "DELETE FROM r4_schedule WHERE sched_id = %s",
                 (input.sched_id,),
             )
+        self.response["delete_power_hour_result"] = {
+            "success": True,
+            "text": "Power Hour deleted.",
+            "tl_key": "success",
+        }

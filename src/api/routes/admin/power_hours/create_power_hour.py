@@ -31,7 +31,7 @@ class CreatePowerHour(RegisteredUserAPIHandler):
                     "sched_name": input.name,
                     "sched_timed": True,
                     "sched_type": "OneUpProducer",
-                    "sched_url": input.name,
+                    "sched_url": input.url,
                     "sid": input.sid,
                     "sched_is_auto_ph": False,
                 },

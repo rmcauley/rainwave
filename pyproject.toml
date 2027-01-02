@@ -7,23 +7,21 @@ requires-python = "~=3.14.0"
 dependencies = [
   "aiohttp==3.14.5",
   "aiomcache==0.8.2",
-  "babel==2.18.0",
-  "bcrypt==5.0.0",
+  "babel==2.19.0",
+  "bcrypt==5.1.0",
   "mutagen==1.48.1",
   "pillow==13.0.0",
-  "psycopg-pool==3.3.3",
-  "psycopg[binary]==3.3.6",
-  "pydantic==2.14.1",
+  "psycopg-pool==3.3.4",
+  "psycopg[binary]==3.3.11",
+  "pydantic==2.14.4",
   "watchfiles==1.3.0",
   "python-dotenv==1.2.4",
-  "pytz>=2026.5",
-  "pyzmq==27.2.0",
-  "qrcode==8.2",
+  "pyzmq==27.3.0",
+  "qrcode==8.3.1",
   "requests==2.34.2",
-  "tornado==6.6.0",
-  "types-pytz==2026.5.0.20261006",
-  "types-requests==2.33.0.20261006",
-  "fastsimdjson==2.1.1",
+  "tornado==6.6.2",
+  "types-requests==2.33.0.20261030",
+  "fastsimdjson==2.4.0",
 ]
 
 [build-system]
@@ -38,13 +36,13 @@ where = ["src"]
 
 [dependency-groups]
 dev = [
-  "black==26.10.1",
-  "datamodel-code-generator==0.83.0",
-  "mypy==2.4.0",
+  "black==26.12.0",
+  "datamodel-code-generator==0.116.0",
+  "mypy==2.5.0",
   "pyright==1.1.414",
-  "pytest==9.1.1",
+  "pytest==9.2.0",
   "pytest-cov==7.1.0",
-  "testcontainers==4.15.0",
+  "testcontainers==4.16.0",
 ]
 
 [tool.mypy]

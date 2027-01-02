@@ -1,9 +1,12 @@
 import time
+from datetime import datetime
 from typing import TypedDict
 
+import pytest
 from tornado.testing import gen_test  # pyright: ignore[reportUnknownVariableType]
 
 from api.rainwave_typeddicts import AdminPowerHour, AdminPowerHours, AdminPowerHourSong
+from api.routes.admin.power_hours.europify_power_hour import get_europified_start
 from tests.http_requests.base import AuthData, FormValue, RequestClassesTestCase
 from tests.seed_data import (
     SITE_ADMIN_API_KEY,
@@ -73,6 +76,8 @@ class TestAdminPowerHours(RequestClassesTestCase):
     @gen_test
     async def test_admin_power_hour_crud_and_listing(self) -> None:
         created = await self._create_power_hour()
+        assert created["sched_name"] == "Test Power Hour"
+        assert created["sched_url"] == "test-power-hour"
         sched_id = int(created["sched_id"])
 
         response = await self.post_form(
@@ -93,6 +98,7 @@ class TestAdminPowerHours(RequestClassesTestCase):
             self._auth_data(sched_id=sched_id),
         )
         assert response.code == 200
+        assert self.payload(response)["delete_power_hour_result"]["success"] is True
 
         response = await self.post_form(
             "/api4/admin/power_hour",
@@ -173,6 +179,9 @@ class TestAdminPowerHours(RequestClassesTestCase):
         created_start = created["sched_start"]
         assert created_start is not None
         new_start = created_start + 7200
+        # Adding and removing songs changed the end
+        length = (payload["admin_power_hour"]["sched_end"] or 0) - created_start
+        assert length > 0
         response = await self.post_form(
             "/api4/admin/change_power_hour_start_time",
             self._auth_data(sched_id=sched_id, utc_time=new_start),
@@ -181,6 +190,7 @@ class TestAdminPowerHours(RequestClassesTestCase):
         updated_start = payload["admin_power_hour"]["sched_start"]
         assert updated_start is not None
         assert updated_start == new_start
+        assert payload["admin_power_hour"]["sched_end"] == new_start + length
 
         response = await self.post_form(
             "/api4/admin/duplicate_power_hour",
@@ -198,6 +208,9 @@ class TestAdminPowerHours(RequestClassesTestCase):
         sched_name = payload["admin_power_hour"]["sched_name"]
         assert sched_name is not None
         assert sched_name.endswith("Reprisal")
+        assert payload["admin_power_hour"]["sched_start"] == get_europified_start(
+            created["sched_start"] or 0
+        )
 
     @gen_test
     async def test_admin_power_hour_routes_require_admin(self) -> None:
@@ -225,3 +238,26 @@ class TestAdminPowerHours(RequestClassesTestCase):
             raise_error=False,
         )
         assert response.code == 403
+
+
+@pytest.mark.parametrize(
+    ("original", "expected"),
+    [
+        # Winter: London is on UTC
+        ("2027-01-10T14:00-08:00", "2027-01-11T10:00+00:00"),
+        # Evening in America, which is already the next day in London
+        ("2027-01-10T18:00-08:00", "2027-01-11T10:00+00:00"),
+        # Summer: London is on UTC+1
+        ("2027-07-10T18:00+00:00", "2027-07-11T10:00+01:00"),
+        # The night the clocks go forward, and the night they go back
+        ("2027-03-27T18:00+00:00", "2027-03-28T10:00+01:00"),
+        ("2027-10-30T18:00+00:00", "2027-10-31T10:00+00:00"),
+    ],
+)
+def test_europified_start_is_always_10am_in_london(
+    original: str, expected: str
+) -> None:
+    assert (
+        get_europified_start(int(datetime.fromisoformat(original).timestamp()))
+        == datetime.fromisoformat(expected).timestamp()
+    )

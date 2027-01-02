@@ -21,19 +21,19 @@
     "lint:fix": "oxlint --fix . && stylelint --fix \"src/**/*.scss\" && oxfmt --write ."
   },
   "devDependencies": {
-    "@types/node": "26.4.1",
+    "@types/node": "26.6.12",
     "domhandler": "6.0.1",
     "happy-dom": "21.0.4",
     "htmlparser2": "12.0.0",
-    "oxfmt": "0.79.0",
-    "oxlint": "1.93.0",
-    "oxlint-tsgolint": "7.0.2006",
-    "stylelint": "18.0.0",
-    "stylelint-config-standard": "41.0.0",
-    "stylelint-order": "8.1.3",
-    "typescript": "7.0.2",
-    "vite": "8.3.5",
-    "vitest": "5.1.0"
+    "oxfmt": "0.84.0",
+    "oxlint": "1.99.0",
+    "oxlint-tsgolint": "7.1.2000",
+    "stylelint": "18.3.0",
+    "stylelint-config-standard": "41.1.0",
+    "stylelint-order": "9.0.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
   },
   "allowScripts": {
     "fsevents": false

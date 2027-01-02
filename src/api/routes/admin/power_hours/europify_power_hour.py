@@ -1,5 +1,5 @@
 from datetime import datetime, timedelta
-from pytz import timezone
+from zoneinfo import ZoneInfo
 
 from api.exceptions import APIException
 from api.handle_url import handle_api_url
@@ -12,7 +12,25 @@ from api.routes.admin.power_hours.get_power_hour_by_id import (
     get_power_hour_by_id,
 )
 from common.db.cursor import get_cursor
+from common.schedule.next_start import AMERICA
 from common.schedule.power_hours.duplicate_power_hour import duplicate_power_hour
+
+
+def get_europified_start(start: int) -> int:
+    """
+    10am in London, in both winter and summer, on the day after the original plays
+    in America.
+    """
+    day_after = datetime.fromtimestamp(start, AMERICA).date() + timedelta(days=1)
+    return int(
+        datetime(
+            day_after.year,
+            day_after.month,
+            day_after.day,
+            hour=10,
+            tzinfo=ZoneInfo("Europe/London"),
+        ).timestamp()
+    )
 
 
 @handle_api_url("admin/europify_power_hour")
@@ -37,15 +55,8 @@ class EuropifyPowerHour(RegisteredUserAPIHandler):
                 cursor, existing_schedule_entry, self.user.id
             )
 
-            start_eu = datetime.fromtimestamp(
-                existing_schedule_entry.data["sched_start"], timezone("UTC")
-            ).replace(tzinfo=timezone("Europe/London")).replace(
-                hour=10, minute=0, second=0, microsecond=0
-            ) + timedelta(
-                days=1
-            )
-            start_epoch_eu = int(
-                (start_eu - datetime.fromtimestamp(0, timezone("UTC"))).total_seconds()
+            start_epoch_eu = get_europified_start(
+                existing_schedule_entry.data["sched_start"]
             )
             await new_schedule_entry.change_start(cursor, start_epoch_eu)
             await cursor.update(

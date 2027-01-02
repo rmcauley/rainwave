@@ -71,10 +71,10 @@ class PowerHour(ScheduleEntry):
 
     async def change_start(self, cursor: RainwaveCursor, new_start: int) -> None:
         if not self.data["sched_used"]:
-            self.data["sched_start"] = new_start
             if self.data["sched_end"] and self.data["sched_start"]:
                 length = max(0, self.data["sched_end"] - self.data["sched_start"])
-                self.data["sched_end"] = self.data["sched_start"] + length
+                self.data["sched_end"] = new_start + length
+            self.data["sched_start"] = new_start
             await cursor.update(
                 "UPDATE r4_schedule SET sched_start = %s, sched_end = %s WHERE sched_id = %s",
                 (self.data["sched_start"], self.data["sched_end"], self.id),

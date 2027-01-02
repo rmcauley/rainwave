@@ -1,21 +1,22 @@
 import asyncio
 import math
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import TypedDict
-from pytz import timezone
 
 from common import log
 from common.cache.cache import cache_connect
 from common.db.connection import db_connect
 from common.db.cursor import RainwaveCursor, get_tx_cursor
 from common.schedule.create_schedule_entry import create_schedule_entry
+from common.schedule.next_start import AMERICA, EUROPE, get_next_start
 from common.schedule.power_hours.power_hour import PowerHour
 
 TARGET_LENGTH = 120 * 60
 MIN_LENGTH = 20 * 60
 
 # For scheduling reasoning see auto_pvp.py.
-# Auto PHs run on Mon, Tue, Wed, and Thurs.
+PH_START_HOUR = 11
+# Auto PHs play on Mon, Tue, Wed, and Thurs in America, and the day after in Europe.
 # These weekdays are `datetime.weekday` 0-index.
 ALLOWED_DAYS_OF_WEEK = (0, 1, 2, 3)
 
@@ -25,19 +26,26 @@ class SongsTodayRow(TypedDict):
     song_length: int
 
 
-async def get_furthest_future_new_music_power_hour_start(
-    cursor: RainwaveCursor,
-) -> int | None:
-    return await cursor.fetch_var(
+async def is_start_free(cursor: RainwaveCursor, sid: int, start: datetime) -> bool:
+    """
+    Something that staff scheduled on this station is in the way, and so is an auto PH on
+    any station: All and Chill never have their new music at the same time.
+    """
+    start_epoch = int(start.timestamp())
+    conflict = await cursor.fetch_var(
         """
-        SELECT sched_start
+        SELECT sched_id
         FROM r4_schedule
-        WHERE sched_is_auto_ph = FALSE AND sched_used = FALSE
-        ORDER BY sched_start DESC
+        WHERE (sid = %s OR sched_is_auto_ph = TRUE)
+            AND sched_used = FALSE
+            AND sched_start < %s
+            AND sched_end > %s
         LIMIT 1
         """,
+        (sid, start_epoch + TARGET_LENGTH, start_epoch),
         var_type=int,
     )
+    return conflict is None
 
 
 async def get_newly_added_songs(
@@ -63,19 +71,26 @@ async def get_newly_added_songs(
     )
 
 
-def get_next_start(
-    original_start: datetime, furthest_future_start: datetime | None
-) -> datetime:
-    if not furthest_future_start:
-        return original_start
+def get_europe_start(america_start: datetime) -> datetime:
+    return (america_start + timedelta(days=1)).replace(
+        hour=PH_START_HOUR, tzinfo=EUROPE
+    )
 
-    next_start = original_start
+
+async def get_next_free_start(
+    cursor: RainwaveCursor, sid: int, now: datetime
+) -> datetime:
+    """
+    The next start in America where both it and the reprisal in Europe are free.
+    """
+    start = get_next_start(now, PH_START_HOUR, AMERICA)
     while (
-        next_start < (furthest_future_start + timedelta(hours=23))
-        or next_start.weekday() not in ALLOWED_DAYS_OF_WEEK
+        start.weekday() not in ALLOWED_DAYS_OF_WEEK
+        or not await is_start_free(cursor, sid, start)
+        or not await is_start_free(cursor, sid, get_europe_start(start))
     ):
-        next_start += timedelta(days=1)
-    return next_start
+        start += timedelta(days=1)
+    return start
 
 
 async def make_auto_power_hours(
@@ -83,6 +98,7 @@ async def make_auto_power_hours(
     sid: int,
     songs_today: list[SongsTodayRow],
     total_seconds: int,
+    now: datetime,
 ) -> None:
     number_of_ph = int(math.ceil(float(total_seconds) / float(TARGET_LENGTH)))
     length_of_each_ph = total_seconds / number_of_ph
@@ -91,46 +107,16 @@ async def make_auto_power_hours(
     log.debug("auto_ph", "Number of PH:    : %s" % number_of_ph)
     log.debug("auto_ph", "Length of each PH: %s" % (length_of_each_ph / 60))
 
-    furthest_future_start_epoch = await get_furthest_future_new_music_power_hour_start(
-        cursor
-    )
-    furthest_future_start = (
-        datetime.fromtimestamp(furthest_future_start_epoch, tz=timezone("US/Pacific"))
-        if furthest_future_start_epoch is not None
-        else None
-    )
-    date_for_ph_name = datetime.now(timezone("US/Pacific")).replace(
-        hour=11, minute=0, second=0, microsecond=0
-    )
-    ph_name = date_for_ph_name.strftime("%b %d New Music")
+    ph_name: str | None = None
 
     for part in range(number_of_ph):
-        start_na = get_next_start(
-            datetime.now(timezone("US/Pacific")).replace(
-                hour=11, minute=0, second=0, microsecond=0
-            ),
-            furthest_future_start,
-        )
-        start_epoch_na = int(
-            (
-                start_na - datetime.fromtimestamp(0, timezone("US/Pacific"))
-            ).total_seconds()
-        )
+        start_na = await get_next_free_start(cursor, sid, now)
+        start_epoch_na = int(start_na.timestamp())
+        start_epoch_eu = int(get_europe_start(start_na).timestamp())
 
-        start_eu = get_next_start(
-            datetime.now(timezone("Europe/Amsterdam")).replace(
-                hour=11, minute=0, second=0, microsecond=0
-            ),
-            furthest_future_start,
-        ) + timedelta(days=1)
-        start_epoch_eu = int(
-            (
-                start_eu - datetime.fromtimestamp(0, timezone("Europe/Amsterdam"))
-            ).total_seconds()
-        )
-
-        furthest_future_start = start_na
-
+        # Every part is named after the day that the first part plays
+        if ph_name is None:
+            ph_name = start_na.strftime("%b %d New Music")
         name = ph_name
         if number_of_ph > 1:
             name += " (Part %s)" % (part + 1)
@@ -196,12 +182,14 @@ async def make_auto_power_hours(
 async def main() -> None:
     log.init("rw_auto_ph.log")
 
-    day_of_week = datetime.now().weekday()
-    if day_of_week not in ALLOWED_DAYS_OF_WEEK:
+    now = datetime.now(UTC)
+    next_start = get_next_start(now, PH_START_HOUR, AMERICA)
+    if next_start.weekday() not in ALLOWED_DAYS_OF_WEEK:
         log.debug("auto_ph", "Not running any new music PHs today.")
         return
 
     async with db_connect(auto_retry=False), cache_connect(), get_tx_cursor() as cursor:
+        # The first station gets the first free day, the next one has to wait for another day
         for sid in (5, 6):
             songs_today = await get_newly_added_songs(cursor, sid)
 
@@ -218,7 +206,9 @@ async def main() -> None:
                         f"Added songs on {sid} do not add up to enough time to make a Power Hour",
                     )
                 else:
-                    await make_auto_power_hours(cursor, sid, songs_today, total_seconds)
+                    await make_auto_power_hours(
+                        cursor, sid, songs_today, total_seconds, now
+                    )
 
 
 if __name__ == "__main__":

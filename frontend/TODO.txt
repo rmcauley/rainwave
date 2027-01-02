@@ -6,6 +6,7 @@
 - Auto close on exit
 - Test functionality of autovoting
 - Respect no motion accessibility
+- Longer API keys
 
 -------
 
