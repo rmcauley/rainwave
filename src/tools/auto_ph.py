@@ -189,7 +189,8 @@ async def main() -> None:
         return
 
     async with db_connect(auto_retry=False), cache_connect(), get_tx_cursor() as cursor:
-        # The first station gets the first free day, the next one has to wait for another day
+        # No break needed: is_start_free sees the Power Hours made for the previous station,
+        # so this one gets a later day.
         for sid in (5, 6):
             songs_today = await get_newly_added_songs(cursor, sid)
 
