@@ -29,3 +29,11 @@ class TestSearch(RequestClassesTestCase):
         response = await self.post_form("/api4/search", self._auth_data(search="Song"))
         payload = self.payload(response)
         assert payload["songs"]
+
+    @gen_test
+    async def test_search_ignores_punctuation_and_accents(self) -> None:
+        response = await self.post_form(
+            "/api4/search", self._auth_data(search="S'öng:")
+        )
+        payload = self.payload(response)
+        assert payload["songs"]

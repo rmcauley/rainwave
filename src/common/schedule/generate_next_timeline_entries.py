@@ -44,7 +44,10 @@ async def generate_next_timeline_entries(
         next_timeline_entry: TimelineEntryBase | None = None
         if next_schedule_entry:
             next_timeline_entry = await next_schedule_entry.get_next_timeline_entry(
-                cursor, request_line, target_song_length
+                cursor,
+                request_line,
+                target_song_length,
+                [entry.id for entry in timeline.upnext if isinstance(entry, Election)],
             )
 
         if next_timeline_entry is None:

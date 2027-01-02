@@ -9,6 +9,7 @@ import mutagen.id3 as mutagen_id3
 import pytest
 
 from common import stations
+from common.playlist.get_searchable_string import get_searchable_string
 from common.playlist.remove_all_locks import remove_all_locks
 from common.playlist.song.get_album_for_song import get_album_for_song
 from common.playlist.song.get_artists_for_song import get_artists_for_song
@@ -21,6 +22,20 @@ from tests.db import get_test_cursor
 TEMP_HELPER_SID = 98
 
 id3: Any = mutagen_id3
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("Yoshi's Island", "yoshis island"),
+        ("Mega Man X: Command Mission", "mega man x command mission"),
+        ("Pokémon Ruby/Sapphire", "pokemon rubysapphire"),
+        ("zircon & Jillian", "zircon  jillian"),
+        ("東方", "東方"),
+    ],
+)
+def test_searchable_string(name: str, expected: str) -> None:
+    assert get_searchable_string(name) == expected
 
 
 def test_playlist_helper_queries_and_sid_reconciliation(tmp_path: Path) -> None:
@@ -62,6 +77,16 @@ def test_playlist_helper_queries_and_sid_reconciliation(tmp_path: Path) -> None:
                         var_type=bool,
                     )
                     is True
+                )
+                # Also for an album that wasn't on the station before.
+                assert await cursor.fetch_var(
+                    "SELECT album_newest_song_time FROM r4_album_sid WHERE album_id = %s AND sid = %s",
+                    (album.id, TEMP_HELPER_SID),
+                    var_type=int,
+                ) == await cursor.fetch_var(
+                    "SELECT song_added_on FROM r4_songs WHERE song_id = %s",
+                    (song_id,),
+                    var_type=int,
                 )
                 if groups:
                     assert (
@@ -202,6 +227,44 @@ def test_song_file_create_matches_moved_file_by_title_artist_and_length(
             )
             different_length = await SongFile.create(cursor, str(moved))
             assert different_length.existing_song_row is None
+
+    asyncio.run(_run())
+
+
+def test_song_file_trims_tags_before_inserting(tmp_path: Path) -> None:
+    async def _run() -> None:
+        async with get_test_cursor() as cursor:
+            song_path = tmp_path / "untrimmed.mp3"
+            shutil.copy2(
+                Path("src/tests/fixtures/song_file/fixture_song.mp3").resolve(),
+                song_path,
+            )
+            tags = id3.ID3(song_path)
+            for frame in ("TIT2", "TPE1", "TALB", "TCON"):
+                tags.delall(frame)
+            tags.add(id3.TIT2(encoding=3, text=" Trim Title "))
+            tags.add(id3.TPE1(encoding=3, text=" Trim One , Trim Two, "))
+            tags.add(id3.TALB(encoding=3, text=" Trim Album "))
+            tags.add(id3.TCON(encoding=3, text=" Trim Genre ,, "))
+            tags.save()
+
+            song_file = await SongFile.create(cursor, str(song_path))
+            await song_file.upsert(cursor, [1], 1)
+            assert song_file.existing_song_row is not None
+            song_id = song_file.existing_song_row["song_id"]
+            assert song_file.existing_song_row["song_title"] == "Trim Title"
+            assert (
+                song_file.existing_song_row["song_artist_tag"] == "Trim One , Trim Two,"
+            )
+            album = await get_album_for_song(cursor, song_id)
+            assert album.data["album_name"] == "Trim Album"
+            artists = await get_artists_for_song(cursor, song_id)
+            assert [artist.data["artist_name"] for artist in artists] == [
+                "Trim One",
+                "Trim Two",
+            ]
+            groups = await get_groups_for_song(cursor, song_id)
+            assert [group.data["group_name"] for group in groups] == ["Trim Genre"]
 
     asyncio.run(_run())
 

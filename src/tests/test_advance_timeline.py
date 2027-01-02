@@ -313,6 +313,26 @@ async def _verify_running_station_picks_up_pvp_hour() -> None:
             assert entry.data["elec_type"] == "PVPElection"
             assert len(entry.entries) == 2
 
+        # Every election plays once.
+        played_ids: list[int] = []
+        for _ in range(4):
+            upnext_ids = [getattr(entry, "id") for entry in timeline.upnext]
+            assert len(set(upnext_ids)) == 2
+            timeline = await _advance_and_process()
+            assert isinstance(timeline.current, Election)
+            assert timeline.current.data["elec_type"] == "PVPElection"
+            played_ids.append(timeline.current.id)
+        assert played_ids == sorted(set(played_ids))
+
+        # Also after a restart.
+        upnext_ids = [getattr(entry, "id") for entry in timeline.upnext]
+        timeline_on_stations.pop(TEST_SID, None)
+        async with get_cursor() as cursor:
+            reloaded = await load_timeline(cursor, TEST_SID)
+        assert isinstance(reloaded.current, Election)
+        assert reloaded.current.id == played_ids[-1]
+        assert [getattr(entry, "id") for entry in reloaded.upnext] == upnext_ids
+
 
 async def _verify_running_station_picks_up_power_hour_and_survives_restart() -> None:
     async with fresh_connections():

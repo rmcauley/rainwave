@@ -49,6 +49,7 @@ class PowerHour(ScheduleEntry):
         cursor: RainwaveCursor,
         request_line: list[RequestLineEntry],
         target_song_length: int | None = None,
+        queued_elec_ids: Sequence[int] = (),
     ) -> PowerHourSong | None:
         next_up_id = await cursor.fetch_var(
             "SELECT one_up_id FROM r4_one_ups WHERE sched_id = %s AND one_up_queued = FALSE AND one_up_used = FALSE ORDER BY one_up_order LIMIT 1",

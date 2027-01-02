@@ -30,10 +30,6 @@ async def set_song_sids(
                 "UPDATE r4_song_sid SET song_exists = FALSE WHERE song_id = %s AND sid = %s",
                 (song_id, sid),
             )
-            if existing_album:
-                await AlbumOnStation.update_newest_song_time(
-                    cursor, existing_album.id, sid
-                )
     for sid in new_sids:
         to_insert = {"song_id": song_id, "sid": sid, "song_exists": True}
         await cursor.update(
@@ -42,11 +38,12 @@ async def set_song_sids(
             ),
             to_insert,
         )
-        if existing_album:
-            await AlbumOnStation.update_newest_song_time(cursor, existing_album.id, sid)
 
     if existing_album:
+        # This adds the album to new stations, so it has to happen before updating the album there.
         await existing_album.reconcile_sids(cursor)
+        for sid in {*current_sids, *new_sids}:
+            await AlbumOnStation.update_newest_song_time(cursor, existing_album.id, sid)
 
     for group in existing_groups:
         await group.reconcile_sids(cursor)

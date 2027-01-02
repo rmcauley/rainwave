@@ -66,6 +66,7 @@ class ScheduleEntry:
         cursor: RainwaveCursor,
         request_line: list[RequestLineEntry],
         target_song_length: int | None = None,
+        queued_elec_ids: Sequence[int] = (),
     ) -> TimelineEntryBase | None:
         raise NotImplementedError()
 

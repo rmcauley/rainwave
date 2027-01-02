@@ -38,10 +38,12 @@ class ElectionHour(ScheduleEntry):
         cursor: RainwaveCursor,
         request_line: list[RequestLineEntry],
         target_song_length: int | None = None,
+        queued_elec_ids: Sequence[int] = (),
     ) -> Election:
+        # Elections waiting in the timeline are unused too, and must not be queued twice.
         elec_id = await cursor.fetch_var(
-            "SELECT elec_id FROM r4_elections WHERE elec_used = FALSE AND sched_id = %s ORDER BY elec_id LIMIT 1",
-            (self.id,),
+            "SELECT elec_id FROM r4_elections WHERE elec_used = FALSE AND sched_id = %s AND NOT (elec_id = ANY(%s)) ORDER BY elec_id LIMIT 1",
+            (self.id, list(queued_elec_ids)),
             var_type=int,
         )
         log.debug(

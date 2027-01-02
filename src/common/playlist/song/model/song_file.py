@@ -98,6 +98,7 @@ class SongFile:
         artists = [
             await Artist.upsert(cursor, artist.strip())
             for artist in self.tags.artist.split(",")
+            if artist.strip()
         ]
         artist_parseable: list[ArtistParseable] = [
             {"id": artist.data["artist_id"], "name": artist.data["artist_name"]}
@@ -108,6 +109,7 @@ class SongFile:
             [
                 await SongGroup.upsert(cursor, group.strip())
                 for group in self.tags.genre.split(",")
+                if group.strip()
             ]
             if self.tags.genre
             else []
