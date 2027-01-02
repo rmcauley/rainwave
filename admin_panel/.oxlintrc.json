@@ -1,0 +1,29 @@
+{
+  "ignorePatterns": ["dist/**", "src/routeTree.gen.ts"],
+  "plugins": ["typescript", "unicorn", "oxc", "import"],
+  "categories": {
+    "correctness": "error",
+    "nursery": "error",
+    "perf": "error",
+    "suspicious": "error"
+  },
+  "rules": {
+    "no-underscore-dangle": "off",
+    "import/no-unassigned-import": [
+      "error",
+      { "allow": ["**/*.css", "**/*.scss", "temporal-extra/week-info/polyfill"] }
+    ],
+    "no-unused-vars": ["error", { "fix": { "imports": "safe-fix" }, "argsIgnorePattern": "^_" }],
+    "no-await-in-loop": "off"
+  },
+  "globals": { "__DEV_AUTH__": "readonly", "__DEV_BACKEND__": "readonly" },
+  "env": {
+    "browser": true
+  },
+  "overrides": [
+    {
+      "files": ["vite.config.ts"],
+      "env": { "node": true }
+    }
+  ]
+}
